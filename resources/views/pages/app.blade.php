@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'دانلود اپلیکیشن طلالایو | نرم‌افزار تابلوی طلافروشی و تلویزیون هوشمند Android TV')
-@section('meta_description', 'دانلود مستقیم اپلیکیشن طلالایو نسخه ۱.۱.۰ ویژه تلویزیون هوشمند و اندروید باکس. مدیریت آنلاین تابلوی نرخ لحظه‌ای طلا، سکه و ارز مغازه با نمودار و تم خودکار بدون مینی‌کیس.')
+@section('meta_description', 'دانلود مستقیم اپلیکیشن طلالایو نسخه ۱.۲.۰ ویژه تلویزیون هوشمند و اندروید باکس (اندروید ۷ تا ۱۶) همراه با نسخه سبک اندروید ۵ و ۶. نمایش پایان اشتراک، نمودار قیمت‌ها و تم خودکار بدون مینی‌کیس.')
 @section('canonical', 'https://talalive.ir/app')
 
 {{-- استانداردهای سئوی تصویر پیش‌نمایش در شبکه‌های اجتماعی و پیام‌رسان‌ها (Open Graph / Twitter) --}}
@@ -93,7 +93,7 @@
                     {{-- بج نسخه جدید شیشه‌ای --}}
                     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full tl-glass-badge text-stone-800 dark:text-stone-200 text-xs font-bold">
                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span>نسخه ۱.۱.۰ • نمودار قیمت‌ها، تم خودکار روز و شب و سازگاری گسترده‌تر</span>
+                        <span>نسخه ۱.۲.۰ • پشتیبانی اندروید ۵ تا ۱۶، تشخیص پایان اشتراک و گواهی SSL داخلی</span>
                     </div>
 
                     {{-- تیتر اصلی H1 --}}
@@ -127,15 +127,15 @@
                         {{-- دکمه‌های دانلود --}}
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <!-- دانلود مستقیم APK برای تلویزیون -->
-                            <a href="/downloads/talalive-tv.apk?v=1.1.0" 
+                            <a href="/downloads/talalive-tv.apk?v=1.2.0" 
                                 class="min-h-11 flex items-center gap-3.5 px-5 py-4 tl-btn-bullion rounded-2xl font-bold text-right group">
                                 <span class="text-stone-950 shrink-0">
                                     @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-7 h-7'])
                                 </span>
                                 <div class="min-w-0 flex-1">
                                     <span class="block text-[11px] font-semibold text-stone-900">دانلود مستقیم اپلیکیشن تلویزیون</span>
-                                    <span class="block text-base font-black truncate">طلالایو TV (نسخه ۱.۱.۰)</span>
-                                    <span class="block text-[10px] text-stone-800 font-semibold">حجم ۴۶.۹ مگابایت • اندروید ۷ به بالا و باکس</span>
+                                    <span class="block text-base font-black truncate">طلالایو TV (نسخه ۱.۲.۰)</span>
+                                    <span class="block text-[10px] text-stone-800 font-semibold">حجم ۴۷.۳ مگابایت • اندروید ۷ به بالا و باکس</span>
                                 </div>
                             </a>
 
@@ -159,6 +159,28 @@
                                 </div>
                             </button>
                         </div>
+
+                        {{-- نسخه سبک مخصوص تلویزیون‌ها و اندروید باکس‌های قدیمی (اندروید ۵ و ۶) --}}
+                        <a href="/downloads/talalive-tv-legacy.apk?v=1.0.0"
+                           class="min-h-11 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 rounded-2xl tl-neu-inset hover:border-amber-500/50 transition-colors text-right">
+                            <div class="flex items-start sm:items-center gap-3 min-w-0">
+                                <span class="w-9 h-9 rounded-xl tl-neu-icon-orb text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                    @include('partials.ui-icon', ['name' => 'bolt', 'class' => 'w-4 h-4'])
+                                </span>
+                                <div class="min-w-0">
+                                    <span class="block text-xs sm:text-sm font-black text-stone-900 dark:text-stone-50">
+                                        نسخه سبک مخصوص تلویزیون و باکس قدیمی (اندروید ۵ و ۶)
+                                    </span>
+                                    <span class="block text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed">
+                                        بدون موتور سنگین فلاتر • سازگار با تمام پردازنده‌ها و حافظه رم پایین • همراه با نمودار و گواهی SSL داخلی
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl tl-glass-badge text-[11px] font-bold text-amber-800 dark:text-amber-300 tabular-nums">
+                                <span>دانلود سبک</span>
+                                <span>(۲۴۱ کیلوبایت)</span>
+                            </span>
+                        </a>
 
                         {{-- لینک‌های کمکی: اتصال سریع و دموی زنده --}}
                         <div class="pt-2 flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -223,7 +245,7 @@
                                 {{-- برچسب زنده بودن و اتصال در گوشه تصویر --}}
                                 <div class="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-950/85 backdrop-blur-md border border-white/15 text-[10px] font-bold text-stone-100">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                                    <span>پیش‌نمایش زنده اپلیکیشن (v1.1.0)</span>
+                                    <span>پیش‌نمایش زنده اپلیکیشن (v1.2.0)</span>
                                 </div>
                             </figure>
                         </div>
@@ -237,7 +259,7 @@
                             </span>
                             <span>کنترل کامل بزرگ‌نمایی و تنظیمات با ریموت تلویزیون</span>
                         </div>
-                        <span class="px-2.5 py-1 rounded-lg tl-neu-inset text-stone-600 dark:text-stone-300 font-bold tabular-nums">v1.1.0</span>
+                        <span class="px-2.5 py-1 rounded-lg tl-neu-inset text-stone-600 dark:text-stone-300 font-bold tabular-nums">v1.2.0</span>
                     </div>
                 </div>
 
@@ -450,7 +472,7 @@
                         </h3>
                     </div>
                     <p class="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
-                        نسخه جدید طلالایو (۱.۱.۰) روی اندروید ۷ به بالا با امضای دوگانه v1/v2 نصب می‌شود و در صورت قدیمی بودن WebView به‌طور خودکار با موتور نیتیو پیشرفته (نمودار و هواشناسی) اجرا می‌گردد؛ برای فعال شدن کامل حالت وب‌اپ، <strong>Android System WebView</strong> نسخه ۸۵ به بالا پیشنهاد می‌شود:
+                        نسخه اصلی طلالایو (۱.۲.۰) روی اندروید ۷ تا ۱۶ با امضای دوگانه v1/v2 و گواهی SSL داخلی (ISRG Root X1) نصب می‌شود و در صورت قدیمی بودن WebView به‌طور خودکار با موتور نیتیو پیشرفته (نمودار و هواشناسی) اجرا می‌گردد. برای تلویزیون‌ها و اندروید باکس‌های اندروید ۵.۰، ۵.۱ و ۶.۰ از <strong>نسخه سبک ۲۴۱ کیلوبایتی</strong> در بالای همین صفحه استفاده کنید. برای فعال شدن کامل حالت وب‌اپ روی اندروید ۷ به بالا، <strong>Android System WebView</strong> نسخه ۸۵ به بالا پیشنهاد می‌شود:
                     </p>
                     <div class="p-4 rounded-2xl tl-neu-inset text-xs text-stone-700 dark:text-stone-300 space-y-1.5">
                         <p>۱. فروشگاه <strong>Google Play Store</strong> یا <strong>بازار</strong> را در تلویزیون باز کنید.</p>
@@ -577,8 +599,8 @@
       "operatingSystem": "Android TV, Google TV, Android Box, Web Browser",
       "applicationCategory": "BusinessApplication",
       "description": "نرم‌افزار هوشمند مدیریت تابلوی طلافروشی، نمایش لحظه‌ای نرخ طلا و سکه روی تلویزیون مغازه بدون نیاز به کامپیوتر یا مینی‌کیس.",
-      "softwareVersion": "1.1.0",
-      "fileSize": "49189058",
+      "softwareVersion": "1.2.0",
+      "fileSize": "49619347",
       "downloadUrl": "https://talalive.ir/downloads/talalive-tv.apk",
       "image": {
         "@@type": "ImageObject",

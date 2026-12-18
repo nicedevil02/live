@@ -28,16 +28,34 @@ class PublicDisplayController extends Controller
 
         // بررسی تایید بودن اکانت
         if (!$user->is_approved && !$user->is_super_admin) {
-            return response("<div style='font-family: Tahoma, sans-serif; direction: rtl; text-align: center; padding: 100px 20px; background: #fffbeb; min-height: 100vh; display: flex; align-items: center; justify-content: center;'><div style='max-width: 500px; background: #fff; border: 1px solid #fef3c7; padding: 40px 30px; border-radius: 24px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);'><div style='font-size: 56px; margin-bottom: 24px;'>⏳</div><h2 style='color: #b45309; margin-bottom: 12px; font-weight: 800;'>حساب در انتظار تأیید</h2><p style='color: #78350f; font-size: 15px; line-height: 1.7; margin: 0;'>حساب کاربری این گالری هنوز توسط مدیریت سامانه تأیید نشده است. لطفاً منتظر بمانید یا با مدیریت تماس بگیرید.</p></div></div>", 403, [
+            return response($this->renderTvAccountNoticeHtml(
+                'حساب در انتظار تایید مدیریت',
+                'حساب کاربری این گالری هنوز توسط مدیریت سامانه تایید نشده است. پس از تایید، تابلو به‌صورت خودکار فعال می‌شود.',
+                'https://talalive.ir/admin',
+                'پنل مدیریت: talalive.ir/admin',
+                '#f59e0b'
+            ), 403, [
                 'X-Robots-Tag' => 'noindex, follow',
+                'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
             ]);
         }
 
         // بررسی انقضای زمانی حساب
         $isExpired = ($user->expires_at && $user->expires_at->isPast() && !$user->is_super_admin);
         if ($isExpired) {
-            return response("<div style='font-family: Tahoma, sans-serif; direction: rtl; text-align: center; padding: 100px 20px; background: #fef2f2; min-height: 100vh; display: flex; align-items: center; justify-content: center;'><div style='max-width: 500px; background: #fff; border: 1px solid #fecaca; padding: 40px 30px; border-radius: 24px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);'><div style='font-size: 56px; margin-bottom: 24px;'>⚠️</div><h2 style='color: #991b1b; margin-bottom: 12px; font-weight: 800;'>پایان اعتبار نمایشگر</h2><p style='color: #7f1d1d; font-size: 15px; line-height: 1.7; margin: 0;'>اعتبار زمانی استفاده از تابلوی این گالری به پایان رسیده است. لطفاً جهت تمدید اعتبار و فعال‌سازی مجدد با مدیریت سامانه تماس حاصل فرمایید.</p></div></div>", 402, [
+            $expiryLabel = $user->expires_at ? \App\Models\User::toJalali($user->expires_at, false) : '';
+            $desc = 'اعتبار اشتراک تابلوی این گالری به پایان رسیده است'
+                . ($expiryLabel ? " (تاریخ انقضا: {$expiryLabel})" : '')
+                . '. جهت فعال‌سازی مجدد و ادامه پخش نرخ‌های لحظه‌ای، از طریق پنل مدیریت اقدام به تمدید اشتراک نمایید. پس از تمدید، این صفحه به‌صورت خودکار دوباره باز می‌شود.';
+            return response($this->renderTvAccountNoticeHtml(
+                'پایان اعتبار اشتراک نمایشگر',
+                $desc,
+                'https://talalive.ir/admin/subscription',
+                'تمدید اشتراک: talalive.ir/admin/subscription',
+                '#ef4444'
+            ), 402, [
                 'X-Robots-Tag' => 'noindex, follow',
+                'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
             ]);
         }
 
@@ -1051,21 +1069,70 @@ class PublicDisplayController extends Controller
             'fallback_reason' => $request->input('fallback_reason'),
         ]);
 
+        $user = \App\Models\User::find($device->user_id);
+        $isUnapproved = $user && !$user->is_approved && !$user->is_super_admin;
+        $isExpired = $user && $user->expires_at && $user->expires_at->isPast() && !$user->is_super_admin;
+        $expiryJalali = ($isExpired && $user->expires_at) ? \App\Models\User::toJalali($user->expires_at, false) : null;
+        $statusMessage = null;
+        if ($isUnapproved) {
+            $statusMessage = 'حساب کاربری این گالری در انتظار تایید مدیریت است.';
+        } elseif ($isExpired) {
+            $statusMessage = 'اعتبار اشتراک تابلوی این گالری به پایان رسیده است'
+                . ($expiryJalali ? " (تاریخ انقضا: {$expiryJalali})" : '')
+                . '. لطفاً از پنل مدیریت تمدید نمایید.';
+        }
+
         $baseUrl = rtrim(config('app.url', url('/')), '/');
         $boardUrl = $baseUrl . '/' . $device->username . '?tv=1';
         $tvConfig = config('tv', []);
 
         return response()->json([
             'revoked'                    => false,
+            'expired'                    => (bool) $isExpired,
+            'unapproved'                 => (bool) $isUnapproved,
+            'status_message'             => $statusMessage,
+            'expires_at'                 => $user?->expires_at?->toIso8601String(),
+            'renew_url'                  => $baseUrl . '/admin/subscription',
             'username'                   => $device->username,
             'board_url'                  => $boardUrl,
             'base_urls'                  => $tvConfig['base_urls'] ?? [$baseUrl],
-            'latest_version_code'        => (int) ($tvConfig['latest_version_code'] ?? 1),
-            'min_version_code'           => (int) ($tvConfig['min_version_code'] ?? 1),
+            'latest_version_code'        => (int) ($tvConfig['latest_version_code'] ?? 12),
+            'min_version_code'           => (int) ($tvConfig['min_version_code'] ?? 2),
             'apk_url'                    => $tvConfig['apk_url'] ?? ($baseUrl . '/downloads/talalive-tv.apk'),
             'heartbeat_interval_seconds' => (int) ($tvConfig['heartbeat_interval_seconds'] ?? 30),
-            'render_mode'                => $tvConfig['render_mode'] ?? 'native',
+            'render_mode'                => $tvConfig['render_mode'] ?? 'web',
         ]);
+    }
+
+    private function renderTvAccountNoticeHtml(string $title, string $description, string $ctaUrl, string $ctaLabel, string $accentHex): string
+    {
+        $safeTitle = e($title);
+        $safeDesc = e($description);
+        $safeUrl = e($ctaUrl);
+        $safeCta = e($ctaLabel);
+        $safeAccent = e($accentHex);
+
+        return "<!DOCTYPE html><html lang='fa' dir='rtl'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'><title>{$safeTitle} | طلالایو</title><style>"
+            . "body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#020617;color:#f8fafc;font-family:Vazirmatn,Tahoma,sans-serif;}"
+            . ".card{max-width:640px;width:100%;background:#0f172a;border:2px solid {$safeAccent};border-radius:28px;padding:40px 32px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.6);}"
+            . ".badge{display:inline-block;padding:6px 16px;border-radius:999px;background:rgba(245,158,11,0.16);color:#fbbf24;font-size:13px;font-weight:800;margin-bottom:18px;border:1px solid rgba(245,158,11,0.4);}"
+            . "h1{margin:0 0 14px;font-size:28px;font-weight:900;color:#ffffff;}"
+            . "p{margin:0 0 26px;font-size:16px;line-height:1.9;color:#cbd5e1;}"
+            . ".actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;}"
+            . "a.btn,button.btn{display:inline-block;padding:12px 24px;border-radius:14px;font-family:inherit;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;border:none;}"
+            . "a.btn{background:#f59e0b;color:#020617;direction:ltr;}"
+            . "button.btn{background:#1e293b;color:#f8fafc;border:1px solid #475569;}"
+            . ".note{margin-top:20px;font-size:12px;color:#94a3b8;}"
+            . "</style></head><body><main class='card'>"
+            . "<div class='badge'>طلالایو TV</div>"
+            . "<h1>{$safeTitle}</h1>"
+            . "<p>{$safeDesc}</p>"
+            . "<div class='actions'>"
+            . "<a class='btn' href='{$safeUrl}'>{$safeCta}</a>"
+            . "<button class='btn' type='button' onclick='location.reload()'>بررسی مجدد وضعیت</button>"
+            . "</div>"
+            . "<div class='note'>این صفحه هر ۶۰ ثانیه به‌صورت خودکار وضعیت اشتراک را بررسی می‌کند.</div>"
+            . "</main><script>setTimeout(function(){location.reload();},60000);</script></body></html>";
     }
 
     /**
@@ -1092,12 +1159,13 @@ class PublicDisplayController extends Controller
             }
         }
 
-        $versionCode = $manifest['version_code'] ?? ($tvConfig['latest_version_code'] ?? 11);
-        $versionName = $manifest['version_name'] ?? ($tvConfig['latest_version'] ?? '1.1.0');
-        $fileSize = $manifest['size_formatted'] ?? ($tvConfig['file_size'] ?? '46.9 MB');
+        $versionCode = $manifest['version_code'] ?? ($tvConfig['latest_version_code'] ?? 12);
+        $versionName = $manifest['version_name'] ?? ($tvConfig['latest_version'] ?? '1.2.0');
+        $fileSize = $manifest['size_formatted'] ?? ($tvConfig['file_size'] ?? '47.3 MB');
         $downloadUrl = $manifest['download_url'] ?? ($tvConfig['apk_url'] ?? ($baseUrl . '/downloads/talalive-tv.apk'));
         $minVersionCode = $manifest['min_version_code'] ?? ($tvConfig['min_version_code'] ?? 2);
         $releasedAt = $manifest['released_at'] ?? now()->toDateString();
+        $sha256 = $manifest['sha256'] ?? '';
 
         return response()->json([
             'success'            => true,
@@ -1106,9 +1174,10 @@ class PublicDisplayController extends Controller
             'min_version_code'   => (int) $minVersionCode,
             'download_url'       => (string) $downloadUrl,
             'file_size'          => (string) $fileSize,
+            'sha256'             => (string) $sha256,
             'mandatory'          => false,
             'title'              => 'نسخه جدید طلالایو TV آماده نصب است',
-            'changelog'          => "• همگام‌سازی کامل با امکانات جدید سایت (حالت پیش‌فرض نسخه زنده وب با فال‌بک خودکار بومی)\n• افزودن نمودار تعاملی تغییرات قیمت (۱ روزه دقیقه‌ای، ۷ روزه ساعتی، ۳۰ روزه و ۱ ساله) با لمس یا کلیک کارت‌ها\n• پشتیبانی از ویجت آب‌وهوا، تغییر خودکار تم روز و شب، مخفی‌سازی ویترین و پیام نوار پایین\n• سازگاری کامل نصب روی تلویزیون‌ها و اندروید باکس‌ها (اندروید ۷ تا ۱۶، targetSdk 34 و امضای دوگانه v1+v2)",
+            'changelog'          => "• نمایش دقیق پایان اعتبار اشتراک (۴۰۲) و بازگشت خودکار تابلو پس از تمدید\n• رفع مشکل بررسی آپدیت آنلاین (حذف دامنه نامعتبر fallback) و تایید SHA-256 فایل نصبی\n• بررسی مجوز نصب در اندروید ۸ به بالا و افزودن اجرای خودکار پس از روشن شدن تلویزیون\n• اصلاح کلیدهای ریموت کنترل، آیکون واقعی آب‌وهوا، تنظیمات نمایش ویترین و گواهی SSL اندروید ۷.۰",
             'released_at'        => (string) $releasedAt,
         ])->withHeaders([
             'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',

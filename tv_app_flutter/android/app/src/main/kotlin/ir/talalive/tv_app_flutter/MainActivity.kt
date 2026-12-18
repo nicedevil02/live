@@ -1,5 +1,6 @@
 package ir.talalive.tv_app_flutter
 
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -12,6 +13,8 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.io.FileInputStream
+import java.security.MessageDigest
 
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "ir.talalive.tv/updater"
@@ -137,6 +140,46 @@ class MainActivity : FlutterActivity() {
                         }
                     } catch (e: Exception) {
                         result.error("PERMISSION_ERROR", e.localizedMessage, null)
+                    }
+                }
+
+                "getAutoLaunchOnBoot" -> {
+                    val prefs = getSharedPreferences("talalive_native_prefs", Context.MODE_PRIVATE)
+                    result.success(prefs.getBoolean("auto_launch_on_boot", false))
+                }
+
+                "setAutoLaunchOnBoot" -> {
+                    val enabled = call.argument<Boolean>("enabled") ?: false
+                    val prefs = getSharedPreferences("talalive_native_prefs", Context.MODE_PRIVATE)
+                    prefs.edit().putBoolean("auto_launch_on_boot", enabled).apply()
+                    result.success(true)
+                }
+
+                "getFileSha256" -> {
+                    val filePath = call.argument<String>("filePath")
+                    if (filePath.isNullOrEmpty()) {
+                        result.success("")
+                        return@setMethodCallHandler
+                    }
+                    try {
+                        val file = File(filePath)
+                        if (!file.exists()) {
+                            result.success("")
+                            return@setMethodCallHandler
+                        }
+                        val digest = MessageDigest.getInstance("SHA-256")
+                        FileInputStream(file).use { fis ->
+                            val buffer = ByteArray(8192)
+                            var read = fis.read(buffer)
+                            while (read != -1) {
+                                digest.update(buffer, 0, read)
+                                read = fis.read(buffer)
+                            }
+                        }
+                        val hex = digest.digest().joinToString("") { "%02X".format(it) }
+                        result.success(hex)
+                    } catch (_: Exception) {
+                        result.success("")
                     }
                 }
 

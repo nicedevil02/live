@@ -7,8 +7,9 @@ import '../models/board_model.dart';
 class ApiService {
   static const List<String> baseUrls = [
     'https://talalive.ir',
-    'https://talalive.com',
   ];
+
+  static const String userAgent = 'TalaLiveTV-Flutter/1.2.0';
 
   static const String _prefKeyUsername = 'tv_username';
   static const String _prefKeyDeviceToken = 'tv_device_token';
@@ -57,7 +58,7 @@ class ApiService {
         final headers = {
           'Content-Type': 'application/json; charset=UTF-8',
           'Accept': 'application/json',
-          if (!kIsWeb) 'User-Agent': 'TalaLiveTV-Flutter/2.0',
+          if (!kIsWeb) 'User-Agent': userAgent,
         };
         final response = await http.post(
           url,
@@ -82,7 +83,7 @@ class ApiService {
         final url = Uri.parse('$base/api/tv/check/$sessionCode');
         final headers = {
           'Accept': 'application/json',
-          if (!kIsWeb) 'User-Agent': 'TalaLiveTV-Flutter/2.0',
+          if (!kIsWeb) 'User-Agent': userAgent,
         };
         final response = await http.get(
           url,
@@ -101,66 +102,83 @@ class ApiService {
   }
 
   // =========================================================================
-  // Board Snapshot API
+  // Board Snapshot API (distinguishes 402 expired & 403 unapproved from offline)
   // =========================================================================
-  static Future<BoardModel?> fetchSnapshot(String username) async {
+  static Future<SnapshotResult> fetchSnapshotResult(String username) async {
     final prefs = await SharedPreferences.getInstance();
 
     for (final base in baseUrls) {
       try {
         final url = Uri.parse('$base/api/display/snapshot/$username?t=${DateTime.now().millisecondsSinceEpoch}');
-        debugPrint('[TalaLiveTV] Fetching snapshot from: $url');
         final headers = {
           'Accept': 'application/json',
           'Cache-Control': 'no-cache',
-          if (!kIsWeb) 'User-Agent': 'TalaLiveTV-Flutter/2.0',
+          if (!kIsWeb) 'User-Agent': userAgent,
         };
         final response = await http.get(
           url,
           headers: headers,
         ).timeout(const Duration(seconds: 8));
 
-        debugPrint('[TalaLiveTV] Snapshot response HTTP ${response.statusCode} from $base');
+        if (response.statusCode == 402) {
+          String message = 'اعتبار اشتراک تابلوی این گالری به پایان رسیده است. لطفاً جهت تمدید به پنل مدیریت مراجعه فرمایید.';
+          try {
+            final errBody = json.decode(response.body);
+            if (errBody is Map && errBody['message'] is String && (errBody['message'] as String).trim().isNotEmpty) {
+              message = (errBody['message'] as String).trim();
+            }
+          } catch (_) {}
+          return SnapshotResult(status: SnapshotStatus.expired, message: message);
+        }
+
+        if (response.statusCode == 403) {
+          String message = 'حساب کاربری این گالری در انتظار تایید مدیریت است.';
+          try {
+            final errBody = json.decode(response.body);
+            if (errBody is Map && errBody['message'] is String && (errBody['message'] as String).trim().isNotEmpty) {
+              message = (errBody['message'] as String).trim();
+            }
+          } catch (_) {}
+          return SnapshotResult(status: SnapshotStatus.unapproved, message: message);
+        }
 
         if (response.statusCode == 200) {
           final rawBody = response.body;
-          debugPrint('[TalaLiveTV] Snapshot body length: ${rawBody.length}');
           try {
             final jsonMap = json.decode(rawBody) as Map<String, dynamic>;
             final model = BoardModel.fromJson(jsonMap, rawBody);
-
-            // Save last good snapshot to offline cache
             await prefs.setString(_prefKeyLastSnapshot, rawBody);
-            debugPrint('[TalaLiveTV] Successfully parsed BoardModel: ${model.rows.length} rows, ${model.products.length} products');
-            return model;
-          } catch (parseErr, stack) {
+            return SnapshotResult(status: SnapshotStatus.ok, model: model);
+          } catch (parseErr) {
             debugPrint('[TalaLiveTV] ERROR parsing snapshot JSON: $parseErr');
-            debugPrint('$stack');
           }
-        } else {
-          debugPrint('[TalaLiveTV] Snapshot HTTP ${response.statusCode}: ${response.body.substring(0, response.body.length.clamp(0, 300))}');
         }
-      } catch (e, stack) {
+      } catch (e) {
         debugPrint('[TalaLiveTV] Snapshot fetch error on $base: $e');
-        debugPrint('$stack');
       }
     }
 
-    // Offline Fallback: Load cached snapshot
+    // Offline fallback only for network/server errors, never for 402/403.
     final cached = prefs.getString(_prefKeyLastSnapshot);
     if (cached != null && cached.isNotEmpty) {
       try {
-        debugPrint('[TalaLiveTV] Attempting offline fallback from cache');
         final jsonMap = json.decode(cached) as Map<String, dynamic>;
         jsonMap['isStale'] = true;
-        return BoardModel.fromJson(jsonMap, cached);
+        return SnapshotResult(
+          status: SnapshotStatus.offlineWithCache,
+          model: BoardModel.fromJson(jsonMap, cached),
+        );
       } catch (e) {
         debugPrint('[TalaLiveTV] Offline fallback error: $e');
-        return null;
       }
     }
 
-    return null;
+    return const SnapshotResult(status: SnapshotStatus.error);
+  }
+
+  static Future<BoardModel?> fetchSnapshot(String username) async {
+    final res = await fetchSnapshotResult(username);
+    return res.model;
   }
 
   // =========================================================================
@@ -181,7 +199,7 @@ class ApiService {
           headers: {
             'Accept': 'application/json',
             'Cache-Control': 'no-cache',
-            if (!kIsWeb) 'User-Agent': 'TalaLiveTV-Flutter/2.1',
+            if (!kIsWeb) 'User-Agent': userAgent,
           },
         ).timeout(const Duration(seconds: 10));
 
@@ -207,6 +225,7 @@ class ApiService {
     required String androidRelease,
     required String webviewVersion,
     required String renderMode,
+    String? fallbackReason,
   }) async {
     final token = await getSavedDeviceToken();
     if (token == null || token.trim().isEmpty) {
@@ -221,7 +240,7 @@ class ApiService {
           headers: {
             'Content-Type': 'application/json; charset=UTF-8',
             'Accept': 'application/json',
-            if (!kIsWeb) 'User-Agent': 'TalaLiveTV-Flutter/2.1',
+            if (!kIsWeb) 'User-Agent': userAgent,
           },
           body: json.encode({
             'device_token': token,
@@ -230,6 +249,7 @@ class ApiService {
             'android_release': androidRelease,
             'webview_version': webviewVersion,
             'render_mode': renderMode,
+            if (fallbackReason != null && fallbackReason.isNotEmpty) 'fallback_reason': fallbackReason,
           }),
         ).timeout(const Duration(seconds: 8));
 
@@ -245,4 +265,24 @@ class ApiService {
     }
     return null;
   }
+}
+
+enum SnapshotStatus {
+  ok,
+  offlineWithCache,
+  expired,
+  unapproved,
+  error,
+}
+
+class SnapshotResult {
+  final SnapshotStatus status;
+  final BoardModel? model;
+  final String? message;
+
+  const SnapshotResult({
+    required this.status,
+    this.model,
+    this.message,
+  });
 }

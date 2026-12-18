@@ -1,11 +1,14 @@
 <?php
 
 return [
-    'latest_version'      => env('TV_LATEST_VERSION', '1.1.0'),
-    'latest_version_code' => (int) env('TV_LATEST_VERSION_CODE', 11),
+    'latest_version'      => env('TV_LATEST_VERSION', '1.2.0'),
+    'latest_version_code' => (int) env('TV_LATEST_VERSION_CODE', 12),
     'min_version_code'    => (int) env('TV_MIN_VERSION_CODE', 2),
     'apk_url'             => env('TV_APK_URL', 'https://talalive.ir/downloads/talalive-tv.apk'),
-    'file_size'           => '46.9 MB',
+    'file_size'           => '47.3 MB',
+    'legacy_version'      => '1.0.0',
+    'legacy_apk_url'      => env('TV_LEGACY_APK_URL', 'https://talalive.ir/downloads/talalive-tv-legacy.apk'),
+    'legacy_file_size'    => '0.24 MB',
     'base_urls'           => [
         'https://talalive.ir',
         'https://www.talalive.ir',

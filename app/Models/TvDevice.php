@@ -17,6 +17,8 @@ class TvDevice extends Model
         'app_version',
         'android_release',
         'webview_version',
+        'render_mode',
+        'fallback_reason',
         'last_seen_at',
         'revoked_at',
     ];

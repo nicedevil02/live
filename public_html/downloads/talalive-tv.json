@@ -1,10 +1,10 @@
 {
-  "version_code": 11,
-  "version_name": "1.1.0",
-  "sha256": "F5978A5125337D95CD57B05B614D4025AA2C262F86CD9253DBBC0AE8F18791C7",
-  "size_bytes": 49189058,
-  "size_formatted": "46.9 MB",
-  "released_at": "2026-11-27T21:13:00+03:30",
+  "version_code": 12,
+  "version_name": "1.2.0",
+  "sha256": "AFC5E9358F4D45F48C4FD56D6D7420EAA15656101EB16E5EE473FF8707403089",
+  "size_bytes": 49619347,
+  "size_formatted": "47.3 MB",
+  "released_at": "2026-12-18T22:36:00+03:30",
   "min_version_code": 2,
   "download_url": "https://talalive.ir/downloads/talalive-tv.apk"
 }

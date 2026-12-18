@@ -128,7 +128,11 @@ class BoardModel {
   final String nightStartTime;
   final int? tehranMinutes;
   final bool hideShowcase;
+  final bool showWeight;
+  final bool showLabor;
+  final bool showProfit;
   final bool showWeather;
+  final bool showWeatherBg;
   final WeatherInfo? weather;
   final String footerTickerText;
   final String? subscriptionWarningMessage;
@@ -168,7 +172,11 @@ class BoardModel {
     this.nightStartTime = '18:30',
     this.tehranMinutes,
     this.hideShowcase = false,
+    this.showWeight = true,
+    this.showLabor = true,
+    this.showProfit = true,
     this.showWeather = true,
+    this.showWeatherBg = true,
     this.weather,
     this.footerTickerText = '',
     this.subscriptionWarningMessage,
@@ -276,7 +284,11 @@ class BoardModel {
         : '18:30';
     final tehranMinutes = json['tehranMinutes'] != null ? _parseInt(json['tehranMinutes'], 0) : null;
     final hideShowcase = _parseBool(settings?['hide_showcase'], false);
+    final showWeight = _parseBool(settings?['show_weight'], true);
+    final showLabor = _parseBool(settings?['show_labor'], true);
+    final showProfit = _parseBool(settings?['show_profit'], true);
     final showWeather = _parseBool(settings?['show_weather'], true);
+    final showWeatherBg = _parseBool(settings?['show_weather_bg'], true);
     final footerTickerText = settings?['footer_ticker_text']?.toString().trim() ?? '';
 
     WeatherInfo? weatherInfo;
@@ -285,7 +297,7 @@ class BoardModel {
       final wMap = Map<String, dynamic>.from(rawWeather);
       final rawTemp = wMap['temp'] ?? wMap['temp_c'] ?? wMap['temperature'];
       final desc = wMap['description']?.toString().trim() ?? wMap['label']?.toString().trim() ?? '';
-      final cond = wMap['condition']?.toString().trim() ?? '';
+      final cond = wMap['icon']?.toString().trim() ?? wMap['condition']?.toString().trim() ?? '';
       if (rawTemp != null || desc.isNotEmpty) {
         final tNum = num.tryParse(rawTemp?.toString() ?? '');
         final tempStr = tNum != null ? '${tNum.round()}°' : (rawTemp?.toString() ?? '');
@@ -487,7 +499,11 @@ class BoardModel {
       nightStartTime: nightStartTime,
       tehranMinutes: tehranMinutes,
       hideShowcase: hideShowcase,
+      showWeight: showWeight,
+      showLabor: showLabor,
+      showProfit: showProfit,
       showWeather: showWeather,
+      showWeatherBg: showWeatherBg,
       weather: weatherInfo,
       footerTickerText: footerTickerText,
       subscriptionWarningMessage: subWarnMsg,

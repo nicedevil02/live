@@ -13,6 +13,7 @@ class UpdateInfo {
   final int remoteVersionCode;
   final String downloadUrl;
   final String fileSize;
+  final String sha256;
   final String changelog;
   final bool isMandatory;
   final String title;
@@ -26,6 +27,7 @@ class UpdateInfo {
     required this.remoteVersionCode,
     required this.downloadUrl,
     required this.fileSize,
+    this.sha256 = '',
     required this.changelog,
     this.isMandatory = false,
     this.title = 'بروزرسانی جدید طلالایو TV',
@@ -72,8 +74,36 @@ class UpdateService {
 
   static const List<String> baseUrls = [
     'https://talalive.ir',
-    'https://talalive.com',
   ];
+
+  static const String userAgent = 'TalaLiveTV-Flutter/1.2.0';
+
+  static Future<bool> getAutoLaunchOnBoot() async {
+    if (kIsWeb || !Platform.isAndroid) return false;
+    try {
+      final res = await _channel.invokeMethod<bool>('getAutoLaunchOnBoot');
+      return res ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> setAutoLaunchOnBoot(bool enabled) async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      await _channel.invokeMethod('setAutoLaunchOnBoot', {'enabled': enabled});
+    } catch (_) {}
+  }
+
+  static Future<String> _getFileSha256(String filePath) async {
+    if (kIsWeb || !Platform.isAndroid) return '';
+    try {
+      final res = await _channel.invokeMethod<String>('getFileSha256', {'filePath': filePath});
+      return (res ?? '').trim().toUpperCase();
+    } catch (_) {
+      return '';
+    }
+  }
 
   /// دریافت مشخصات نسخه نصب‌شده فعلی
   static Future<Map<String, dynamic>> getAppVersion() async {
@@ -159,34 +189,40 @@ class UpdateService {
           headers: {
             'Accept': 'application/json',
             'Cache-Control': 'no-cache',
-            if (!kIsWeb) 'User-Agent': 'TalaLiveTV-Flutter/2.0',
+            if (!kIsWeb) 'User-Agent': userAgent,
           },
         ).timeout(const Duration(seconds: 8));
 
         if (response.statusCode == 200) {
           final data = json.decode(response.body) as Map<String, dynamic>;
           final remoteCode = (data['version_code'] as num?)?.toInt() ?? 0;
-          final remoteName = (data['version'] as String?) ?? '1.0.8';
-          final downloadUrl = (data['download_url'] as String?) ?? '$base/downloads/talalive-tv.apk';
-          final fileSize = (data['file_size'] as String?) ?? '46.4 MB';
-          final changelog = (data['changelog'] as String?) ?? 'بهبود کارایی و پایداری سامانه';
-          final isMandatory = (data['mandatory'] as bool?) ?? false;
-          final title = (data['title'] as String?) ?? 'بروزرسانی جدید طلالایو TV';
+          if (remoteCode > 0) {
+            final remoteName = (data['version'] as String?) ?? '1.2.0';
+            final downloadUrl = (data['download_url'] as String?) ?? '$base/downloads/talalive-tv.apk';
+            final fileSize = (data['file_size'] as String?) ?? '46.9 MB';
+            final sha256 = (data['sha256'] as String?)?.trim().toUpperCase() ?? '';
+            final changelog = (data['changelog'] as String?) ?? 'بهبود کارایی و پایداری سامانه';
+            final isMandatory = (data['mandatory'] as bool?) ?? false;
+            final title = (data['title'] as String?) ?? 'بروزرسانی جدید طلالایو TV';
 
-          final hasUpdate = remoteCode > localVersionCode;
-
-          if (hasUpdate) {
-            return UpdateInfo(
-              hasUpdate: true,
+            if (remoteCode > localVersionCode) {
+              return UpdateInfo(
+                hasUpdate: true,
+                currentVersion: localVersionName,
+                currentVersionCode: localVersionCode,
+                remoteVersion: remoteName,
+                remoteVersionCode: remoteCode,
+                downloadUrl: downloadUrl,
+                fileSize: fileSize,
+                sha256: sha256,
+                changelog: changelog,
+                isMandatory: isMandatory,
+                title: title,
+              );
+            }
+            return UpdateInfo.noUpdate(
               currentVersion: localVersionName,
               currentVersionCode: localVersionCode,
-              remoteVersion: remoteName,
-              remoteVersionCode: remoteCode,
-              downloadUrl: downloadUrl,
-              fileSize: fileSize,
-              changelog: changelog,
-              isMandatory: isMandatory,
-              title: title,
             );
           }
         }
@@ -203,34 +239,40 @@ class UpdateService {
           headers: {
             'Accept': 'application/json',
             'Cache-Control': 'no-cache',
-            if (!kIsWeb) 'User-Agent': 'TalaLiveTV-Flutter/2.0',
+            if (!kIsWeb) 'User-Agent': userAgent,
           },
         ).timeout(const Duration(seconds: 8));
 
         if (response.statusCode == 200) {
           final data = json.decode(response.body) as Map<String, dynamic>;
           final remoteCode = (data['version_code'] as num?)?.toInt() ?? 0;
-          final remoteName = (data['version_name'] as String?) ?? (data['version'] as String?) ?? '1.0.8';
-          final downloadUrl = (data['download_url'] as String?) ?? '$base/downloads/talalive-tv.apk';
-          final fileSize = (data['size_formatted'] as String?) ?? (data['file_size'] as String?) ?? '46.4 MB';
-          final changelog = (data['changelog'] as String?) ?? 'به‌روزرسانی و ارتقای کارایی نرم‌افزار';
-          final isMandatory = (data['mandatory'] as bool?) ?? false;
-          final title = (data['title'] as String?) ?? 'بروزرسانی جدید طلالایو TV';
+          if (remoteCode > 0) {
+            final remoteName = (data['version_name'] as String?) ?? (data['version'] as String?) ?? '1.2.0';
+            final downloadUrl = (data['download_url'] as String?) ?? '$base/downloads/talalive-tv.apk';
+            final fileSize = (data['size_formatted'] as String?) ?? (data['file_size'] as String?) ?? '46.9 MB';
+            final sha256 = (data['sha256'] as String?)?.trim().toUpperCase() ?? '';
+            final changelog = (data['changelog'] as String?) ?? 'به‌روزرسانی و ارتقای کارایی نرم‌افزار';
+            final isMandatory = (data['mandatory'] as bool?) ?? false;
+            final title = (data['title'] as String?) ?? 'بروزرسانی جدید طلالایو TV';
 
-          final hasUpdate = remoteCode > localVersionCode;
-
-          if (hasUpdate) {
-            return UpdateInfo(
-              hasUpdate: true,
+            if (remoteCode > localVersionCode) {
+              return UpdateInfo(
+                hasUpdate: true,
+                currentVersion: localVersionName,
+                currentVersionCode: localVersionCode,
+                remoteVersion: remoteName,
+                remoteVersionCode: remoteCode,
+                downloadUrl: downloadUrl,
+                fileSize: fileSize,
+                sha256: sha256,
+                changelog: changelog,
+                isMandatory: isMandatory,
+                title: title,
+              );
+            }
+            return UpdateInfo.noUpdate(
               currentVersion: localVersionName,
               currentVersionCode: localVersionCode,
-              remoteVersion: remoteName,
-              remoteVersionCode: remoteCode,
-              downloadUrl: downloadUrl,
-              fileSize: fileSize,
-              changelog: changelog,
-              isMandatory: isMandatory,
-              title: title,
             );
           }
         }
@@ -278,6 +320,7 @@ class UpdateService {
   /// دانلود و نصب APK با گزارش زنده درصد پیشرفت
   static Future<void> downloadAndInstall({
     required String downloadUrl,
+    String expectedSha256 = '',
     required void Function(int received, int total) onProgress,
     required void Function(String error) onError,
     required void Function() onInstallStarted,
@@ -320,7 +363,7 @@ class UpdateService {
 
       final uri = Uri.parse(downloadUrl);
       final request = await httpClient.getUrl(uri);
-      request.headers.set(HttpHeaders.userAgentHeader, 'TalaLiveTV-Flutter/2.0');
+      request.headers.set(HttpHeaders.userAgentHeader, userAgent);
       request.headers.set(HttpHeaders.acceptHeader, '*/*');
 
       final response = await request.close();
@@ -355,10 +398,22 @@ class UpdateService {
       await sink.close();
       sink = null;
 
-      // 3. بررسی فایل نهایی و جلوگیری از نصب فایل‌های ناقص یا خطای سرور
+      // 3. بررسی فایل نهایی و تطابق SHA-256 با مانیفست رسمی
       if (!targetFile.existsSync() || targetFile.lengthSync() < 2000000) {
         onError('فایل بروزرسانی به صورت کامل دریافت نشد. لطفاً دوباره امتحان کنید.');
         return;
+      }
+
+      final cleanExpected = expectedSha256.trim().toUpperCase();
+      if (cleanExpected.isNotEmpty) {
+        final actualHash = await _getFileSha256(targetFile.path);
+        if (actualHash.isNotEmpty && actualHash != cleanExpected) {
+          try {
+            targetFile.deleteSync();
+          } catch (_) {}
+          onError('امضای امنیتی فایل دانلودشده مطابقت ندارد. لطفاً دوباره تلاش کنید.');
+          return;
+        }
       }
 
       onInstallStarted();

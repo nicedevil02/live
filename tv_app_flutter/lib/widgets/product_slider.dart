@@ -16,6 +16,9 @@ class ProductSlider extends StatefulWidget {
   final String emptyShowcaseText;
   final String emptyShowcaseTheme;
   final String shopName;
+  final bool showWeight;
+  final bool showLabor;
+  final bool showProfit;
 
   const ProductSlider({
     super.key,
@@ -29,6 +32,9 @@ class ProductSlider extends StatefulWidget {
     this.emptyShowcaseText = '',
     this.emptyShowcaseTheme = 'gold',
     this.shopName = 'طلا و جواهر طلالایو',
+    this.showWeight = true,
+    this.showLabor = true,
+    this.showProfit = true,
   });
 
   @override
@@ -303,22 +309,29 @@ class _ProductSliderState extends State<ProductSlider>
                           const SizedBox(height: 8),
                           Row(
                             children: [
-                              if (product.weightGram != null && product.weightGram!.isNotEmpty) ...[
+                              if (widget.showWeight &&
+                                  product.weightGram != null &&
+                                  product.weightGram!.isNotEmpty) ...[
                                 _buildChip('وزن:', '${product.weightGram!} گرم'),
                                 const SizedBox(width: 8),
                               ],
                               if (product.profitValue != null &&
                                   product.profitValue!.isNotEmpty &&
-                                  product.profitValue != '0') ...[
+                                  product.profitValue != '0' &&
+                                  (widget.showProfit || widget.showLabor)) ...[
                                 if (product.profitType == 'percent') ...[
-                                  _buildChip('سود:', '${product.profitValue}%'),
+                                  if (widget.showProfit)
+                                    _buildChip('سود:', '${product.profitValue}%'),
                                 ] else if (product.profitType == 'amount_per_gram') ...[
-                                  _buildChip('اجرت:', '${PersianUtils.formatPrice(product.profitValue)} ت/گرم'),
+                                  if (widget.showLabor)
+                                    _buildChip('اجرت:', '${PersianUtils.formatPrice(product.profitValue)} ت/گرم'),
                                 ] else ...[
-                                  _buildChip('اجرت:', '${PersianUtils.formatPrice(product.profitValue)} ت'),
+                                  if (widget.showLabor)
+                                    _buildChip('اجرت:', '${PersianUtils.formatPrice(product.profitValue)} ت'),
                                 ],
                                 const SizedBox(width: 8),
-                              ] else if (product.laborFee != null &&
+                              ] else if (widget.showLabor &&
+                                  product.laborFee != null &&
                                   product.laborFee!.isNotEmpty &&
                                   product.laborFee != '0') ...[
                                 _buildChip('اجرت:', product.laborFee!),

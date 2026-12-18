@@ -4380,6 +4380,11 @@
                         const displayToken = urlParams.get('key') || '';
                         const previewTheme = urlParams.get('preview_theme') || '';
                         const res = await fetch('/api/display/snapshot/' + username + '?key=' + displayToken + (previewTheme ? '&preview_theme=' + encodeURIComponent(previewTheme) : '') + '&t=' + Date.now());
+                        if (res.status === 402 || res.status === 403) {
+                            // پایان اعتبار یا انتظار تایید: رفرش صفحه تا اعلان رسمی نمایش داده شود
+                            window.location.reload();
+                            return;
+                        }
                         if (!res.ok) throw new Error('Network response was not ok: ' + res.status);
                         const newData = await res.json();
 
@@ -4609,6 +4614,12 @@
                         document.cookie = 'display_token=; path=/; max-age=0;';
                         sessionStorage.removeItem('skip_redirect');
                     } catch (e) {}
+                    if (window.TalaLiveApp && typeof window.TalaLiveApp.postMessage === 'function') {
+                        try {
+                            window.TalaLiveApp.postMessage('unpair');
+                            return;
+                        } catch (e) {}
+                    }
                     window.location.href = '/tv?reset=1';
                 },
 
@@ -4622,10 +4633,16 @@
                     const th = encodeURIComponent(this.themeKey || 'dark-glass');
                     const tvParam = this.isForcedTvByUrl ? '&tv=1' : '';
                     this.activeChartUrl = '/' + encodeURIComponent(uname) + '/chart/' + encodeURIComponent(symbol) + '?embed=1&theme=' + th + tvParam;
+                    if (window.TalaLiveApp && typeof window.TalaLiveApp.postMessage === 'function') {
+                        try { window.TalaLiveApp.postMessage('chartOpen'); } catch (e) {}
+                    }
                 },
 
                 closeCardChart() {
                     this.activeChartUrl = '';
+                    if (window.TalaLiveApp && typeof window.TalaLiveApp.postMessage === 'function') {
+                        try { window.TalaLiveApp.postMessage('chartClosed'); } catch (e) {}
+                    }
                 },
 
                 initSubscriptionWarning() {

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -42,7 +43,9 @@ class _BoardScreenState extends State<BoardScreen> {
 
   Timer? _clockTimer;
   Timer? _refreshTimer;
+  Timer? _heartbeatInitialTimer;
   Timer? _heartbeatTimer;
+  Timer? _accountRecheckTimer;
   Timer? _webLoadWatchdog;
   Timer? _updateCheckTimer;
   Timer? _updatePeriodicTimer;
@@ -52,10 +55,16 @@ class _BoardScreenState extends State<BoardScreen> {
   static const String _prefKeyEcoMode = 'tv_eco_mode';
   double _zoomLevel = 1.0;
   bool _isEcoMode = false;
+  bool _autoLaunchOnBoot = false;
+  bool _isWebChartOpen = false;
+  int _heartbeatIntervalSeconds = 30;
+  String? _fallbackReason;
   String? _webErrorMessage;
+  String? _accountNoticeType; // 'expired' | 'unapproved'
+  String? _accountNoticeMessage;
 
-  String _installedVersion = '1.1.0';
-  int _installedVersionCode = 11;
+  String _installedVersion = '1.2.0';
+  int _installedVersionCode = 12;
   String _androidRelease = '';
   int _sdkInt = 0;
   String _webviewVersion = '';
@@ -97,18 +106,35 @@ class _BoardScreenState extends State<BoardScreen> {
     final dev = await UpdateService.getDeviceInfo();
     final prefs = await SharedPreferences.getInstance();
 
-    _installedVersion = (ver['versionName'] as String?) ?? '1.1.0';
-    _installedVersionCode = (ver['versionCode'] as int?) ?? 11;
+    _installedVersion = (ver['versionName'] as String?) ?? '1.2.0';
+    _installedVersionCode = (ver['versionCode'] as int?) ?? 12;
     _androidRelease = (dev['androidRelease'] as String?) ?? '';
     _sdkInt = (dev['sdkInt'] as int?) ?? 0;
     _webviewVersion = (dev['webviewVersion'] as String?) ?? '';
     _webviewMajor = (dev['webviewMajor'] as int?) ?? 0;
     _zoomLevel = prefs.getDouble(_prefKeyZoom) ?? 1.0;
     _isEcoMode = prefs.getBool(_prefKeyEcoMode) ?? false;
+    _autoLaunchOnBoot = await UpdateService.getAutoLaunchOnBoot();
 
     final savedMode = prefs.getString(_prefKeyModeV2) ?? 'auto';
-    final bool canUseModernWeb = _sdkInt == 0 || (_sdkInt >= 24 && (_webviewMajor == 0 || _webviewMajor >= 85));
+    String? detectedFallback;
+    bool canUseModernWeb = true;
+    if (_sdkInt > 0 && _sdkInt < 24) {
+      canUseModernWeb = false;
+      detectedFallback = 'sdk_lt_24';
+    } else if (_webviewMajor > 0 && _webviewMajor < 85) {
+      canUseModernWeb = false;
+      detectedFallback = 'webview_old_$_webviewMajor';
+    } else if (_sdkInt > 0 && _sdkInt < 26 && _webviewMajor == 0) {
+      canUseModernWeb = false;
+      detectedFallback = 'webview_unknown_api$_sdkInt';
+    }
     final bool useWeb = savedMode == 'web' || (savedMode == 'auto' && canUseModernWeb);
+    if (!useWeb) {
+      _fallbackReason = savedMode == 'native' ? 'manual_native' : detectedFallback;
+    } else {
+      _fallbackReason = null;
+    }
 
     if (!mounted) return;
     setState(() {
@@ -117,6 +143,8 @@ class _BoardScreenState extends State<BoardScreen> {
 
     if (useWeb && !kIsWeb) {
       _initWebViewController();
+      // Check account status early in WebView mode too so 402/403 renders reliably.
+      _checkAccountStatusOnly();
     } else {
       _fetchData();
     }
@@ -124,12 +152,61 @@ class _BoardScreenState extends State<BoardScreen> {
     _startHeartbeatTimer();
   }
 
+  Future<void> _checkAccountStatusOnly() async {
+    final res = await ApiService.fetchSnapshotResult(widget.username);
+    if (!mounted) return;
+    if (res.status == SnapshotStatus.expired) {
+      _showAccountNotice('expired', res.message);
+    } else if (res.status == SnapshotStatus.unapproved) {
+      _showAccountNotice('unapproved', res.message);
+    } else if (res.status == SnapshotStatus.ok && _accountNoticeType != null) {
+      _clearAccountNoticeAndReload();
+    }
+  }
+
+  void _showAccountNotice(String type, String? message) {
+    final fallbackMsg = type == 'expired'
+        ? 'اعتبار اشتراک تابلوی این گالری به پایان رسیده است. لطفاً از طریق پنل مدیریت اقدام به تمدید نمایید.'
+        : 'حساب کاربری این گالری در انتظار تایید مدیریت است.';
+    if (!mounted) return;
+    setState(() {
+      _accountNoticeType = type;
+      _accountNoticeMessage = (message != null && message.trim().isNotEmpty) ? message.trim() : fallbackMsg;
+      _isLoading = false;
+      _isWebLoading = false;
+      _webErrorMessage = null;
+    });
+    _nativeChannel.invokeMethod('setDialogState', {'isOpen': true});
+    _accountRecheckTimer?.cancel();
+    _accountRecheckTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+      if (mounted) _checkAccountStatusOnly();
+    });
+  }
+
+  void _clearAccountNoticeAndReload() {
+    _accountRecheckTimer?.cancel();
+    _accountRecheckTimer = null;
+    if (!mounted) return;
+    setState(() {
+      _accountNoticeType = null;
+      _accountNoticeMessage = null;
+    });
+    _nativeChannel.invokeMethod('setDialogState', {'isOpen': _isSettingsOpen || _isWebChartOpen});
+    if (_isWebViewMode) {
+      _webViewController?.reload();
+    } else {
+      setState(() => _isLoading = true);
+      _fetchData();
+    }
+  }
+
   void _startHeartbeatTimer() {
+    _heartbeatInitialTimer?.cancel();
     _heartbeatTimer?.cancel();
-    Timer(const Duration(seconds: 5), () {
+    _heartbeatInitialTimer = Timer(const Duration(seconds: 5), () {
       if (mounted) _sendHeartbeat();
     });
-    _heartbeatTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+    _heartbeatTimer = Timer.periodic(Duration(seconds: _heartbeatIntervalSeconds), (_) {
       if (mounted) _sendHeartbeat();
     });
   }
@@ -141,16 +218,43 @@ class _BoardScreenState extends State<BoardScreen> {
       androidRelease: _androidRelease,
       webviewVersion: _webviewVersion,
       renderMode: _isWebViewMode ? 'web' : 'native',
+      fallbackReason: _fallbackReason,
     );
     if (!mounted || res == null) return;
+
+    final serverInterval = (res['heartbeat_interval_seconds'] as num?)?.toInt();
+    if (serverInterval != null) {
+      final clamped = serverInterval.clamp(15, 300);
+      if (clamped != _heartbeatIntervalSeconds) {
+        _heartbeatIntervalSeconds = clamped;
+        _heartbeatTimer?.cancel();
+        _heartbeatTimer = Timer.periodic(Duration(seconds: _heartbeatIntervalSeconds), (_) {
+          if (mounted) _sendHeartbeat();
+        });
+      }
+    }
+
     if (res['revoked'] == true) {
+      _heartbeatInitialTimer?.cancel();
       _heartbeatTimer?.cancel();
+      _accountRecheckTimer?.cancel();
       await ApiService.unpair();
       if (mounted) {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => const PairingScreen()),
         );
       }
+      return;
+    }
+
+    if (res['unapproved'] == true) {
+      _showAccountNotice('unapproved', res['status_message']?.toString());
+    } else if (res['expired'] == true) {
+      _showAccountNotice('expired', res['status_message']?.toString());
+    } else if (_accountNoticeType != null &&
+        res['expired'] == false &&
+        res['unapproved'] == false) {
+      _clearAccountNoticeAndReload();
     }
   }
 
@@ -204,7 +308,30 @@ class _BoardScreenState extends State<BoardScreen> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFF020617))
       ..setUserAgent(
-        'Mozilla/5.0 (Linux; Android 10; SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 TalaLiveTV/2.1',
+        'Mozilla/5.0 (Linux; Android 10; SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 TalaLiveTV/1.2.0',
+      )
+      ..addJavaScriptChannel(
+        'TalaLiveApp',
+        onMessageReceived: (JavaScriptMessage message) async {
+          final msg = message.message.trim();
+          if (msg == 'unpair') {
+            _heartbeatInitialTimer?.cancel();
+            _heartbeatTimer?.cancel();
+            _accountRecheckTimer?.cancel();
+            await ApiService.unpair();
+            if (mounted) {
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(builder: (_) => const PairingScreen()),
+              );
+            }
+          } else if (msg == 'chartOpen') {
+            _isWebChartOpen = true;
+            _nativeChannel.invokeMethod('setDialogState', {'isOpen': true});
+          } else if (msg == 'chartClosed') {
+            _isWebChartOpen = false;
+            _nativeChannel.invokeMethod('setDialogState', {'isOpen': _isSettingsOpen || _accountNoticeType != null});
+          }
+        },
       )
       ..setNavigationDelegate(
         NavigationDelegate(
@@ -226,6 +353,7 @@ class _BoardScreenState extends State<BoardScreen> {
             }
             _webLoadWatchdog = Timer(const Duration(seconds: 16), () {
               if (mounted && _isWebLoading) {
+                _fallbackReason = 'webview_timeout';
                 setState(() {
                   _isWebLoading = false;
                   _webErrorMessage = 'بارگذاری نسخه وب زمان‌بر شد. می‌توانید دوباره تلاش کنید یا به حالت بومی سریع بروید.';
@@ -255,6 +383,7 @@ class _BoardScreenState extends State<BoardScreen> {
             debugPrint('[TalaLiveTV] Web resource error: ${error.description} (main=${error.isForMainFrame})');
             if (error.isForMainFrame == true && mounted) {
               _webLoadWatchdog?.cancel();
+              _fallbackReason = 'webview_error';
               setState(() {
                 _isWebLoading = false;
                 _webErrorMessage = 'خطا در اتصال نسخه وب به سرور طلالایو.';
@@ -324,6 +453,12 @@ class _BoardScreenState extends State<BoardScreen> {
       setState(() {
         _isWebViewMode = enabled;
         _webErrorMessage = null;
+        if (!enabled) {
+          _fallbackReason = 'manual_native';
+          _isWebChartOpen = false;
+        } else {
+          _fallbackReason = null;
+        }
       });
       if (enabled) {
         _refreshTimer?.cancel();
@@ -403,18 +538,39 @@ class _BoardScreenState extends State<BoardScreen> {
   }
 
   void _fetchData() async {
-    final model = await ApiService.fetchSnapshot(widget.username);
+    final res = await ApiService.fetchSnapshotResult(widget.username);
 
     if (!mounted) return;
 
-    if (model != null) {
+    if (res.status == SnapshotStatus.expired) {
+      _showAccountNotice('expired', res.message);
+      return;
+    }
+
+    if (res.status == SnapshotStatus.unapproved) {
+      _showAccountNotice('unapproved', res.message);
+      return;
+    }
+
+    if (res.status == SnapshotStatus.ok && res.model != null) {
+      _accountRecheckTimer?.cancel();
+      _accountRecheckTimer = null;
       setState(() {
-        _model = model;
+        _accountNoticeType = null;
+        _accountNoticeMessage = null;
+        _model = res.model;
         _isLoading = false;
         _isOffline = false;
       });
-
-      _scheduleNextRefresh(model.refreshIntervalSeconds);
+      _nativeChannel.invokeMethod('setDialogState', {'isOpen': _isSettingsOpen});
+      _scheduleNextRefresh(res.model!.refreshIntervalSeconds);
+    } else if (res.status == SnapshotStatus.offlineWithCache && res.model != null) {
+      setState(() {
+        _model = res.model;
+        _isLoading = false;
+        _isOffline = true;
+      });
+      _scheduleNextRefresh(15);
     } else {
       setState(() {
         _isOffline = true;
@@ -435,7 +591,9 @@ class _BoardScreenState extends State<BoardScreen> {
   void dispose() {
     _clockTimer?.cancel();
     _refreshTimer?.cancel();
+    _heartbeatInitialTimer?.cancel();
     _heartbeatTimer?.cancel();
+    _accountRecheckTimer?.cancel();
     _webLoadWatchdog?.cancel();
     _updateCheckTimer?.cancel();
     _updatePeriodicTimer?.cancel();
@@ -486,7 +644,7 @@ class _BoardScreenState extends State<BoardScreen> {
       ),
     ).then((_) {
       _isSettingsOpen = false;
-      _nativeChannel.invokeMethod('setDialogState', {'isOpen': false});
+      _nativeChannel.invokeMethod('setDialogState', {'isOpen': _accountNoticeType != null || _isWebChartOpen});
       _focusNode.requestFocus();
     });
   }
@@ -494,8 +652,7 @@ class _BoardScreenState extends State<BoardScreen> {
   void _handleKey(KeyEvent event) {
     if (event is KeyDownEvent) {
       if (event.logicalKey == LogicalKeyboardKey.contextMenu ||
-          event.logicalKey == LogicalKeyboardKey.keyM ||
-          event.logicalKey == LogicalKeyboardKey.select) {
+          event.logicalKey == LogicalKeyboardKey.keyM) {
         if (!_isSettingsOpen) {
           _showSettingsMenu();
         }
@@ -503,14 +660,14 @@ class _BoardScreenState extends State<BoardScreen> {
       }
       if (event.logicalKey == LogicalKeyboardKey.arrowUp ||
           event.logicalKey == LogicalKeyboardKey.pageUp) {
-        if (!_isSettingsOpen) {
+        if (!_isSettingsOpen && !_isWebChartOpen && _accountNoticeType == null) {
           _zoomIn();
           return;
         }
       }
       if (event.logicalKey == LogicalKeyboardKey.arrowDown ||
           event.logicalKey == LogicalKeyboardKey.pageDown) {
-        if (!_isSettingsOpen) {
+        if (!_isSettingsOpen && !_isWebChartOpen && _accountNoticeType == null) {
           _zoomOut();
           return;
         }
@@ -549,7 +706,7 @@ class _BoardScreenState extends State<BoardScreen> {
             ),
             insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             child: Container(
-              constraints: const BoxConstraints(maxWidth: 680, maxHeight: 420),
+              constraints: const BoxConstraints(maxWidth: 680, maxHeight: 485),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
               child: Directionality(
                 textDirection: TextDirection.rtl,
@@ -963,6 +1120,46 @@ class _BoardScreenState extends State<BoardScreen> {
                     ),
 
                     const SizedBox(height: 10),
+                    // Auto-launch on TV boot toggle
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E293B),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xFF334155)),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.power_settings_new_rounded, size: 16, color: Color(0xFFF59E0B)),
+                              SizedBox(width: 8),
+                              Text(
+                                'اجرای خودکار برنامه پس از روشن‌شدن تلویزیون',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  fontFamily: 'Vazirmatn',
+                                ),
+                              ),
+                            ],
+                          ),
+                          Switch(
+                            value: _autoLaunchOnBoot,
+                            activeThumbColor: const Color(0xFFF59E0B),
+                            onChanged: (val) async {
+                              await UpdateService.setAutoLaunchOnBoot(val);
+                              setState(() => _autoLaunchOnBoot = val);
+                              setDialogState(() {});
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     // Quick Remote Help Bar
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
@@ -991,7 +1188,7 @@ class _BoardScreenState extends State<BoardScreen> {
       ),
     ).then((_) {
       _isSettingsOpen = false;
-      _nativeChannel.invokeMethod('setDialogState', {'isOpen': false});
+      _nativeChannel.invokeMethod('setDialogState', {'isOpen': _accountNoticeType != null || _isWebChartOpen});
       _focusNode.requestFocus();
     });
   }
@@ -1046,7 +1243,7 @@ class _BoardScreenState extends State<BoardScreen> {
       ),
     ).then((_) {
       _isSettingsOpen = false;
-      _nativeChannel.invokeMethod('setDialogState', {'isOpen': false});
+      _nativeChannel.invokeMethod('setDialogState', {'isOpen': _accountNoticeType != null || _isWebChartOpen});
       _focusNode.requestFocus();
     });
   }
@@ -1224,6 +1421,8 @@ class _BoardScreenState extends State<BoardScreen> {
     _nativeChannel.invokeMethod('setDialogState', {'isOpen': true});
 
     bool isDownloading = false;
+    bool needsInstallPermission = false;
+    bool dialogOpen = true;
     double progress = 0.0;
     int receivedBytes = 0;
     int totalBytes = 0;
@@ -1503,13 +1702,45 @@ class _BoardScreenState extends State<BoardScreen> {
 
                         // Action Buttons
                         if (!isDownloading) ...[
+                          if (needsInstallPermission) ...[
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: OutlinedButton.icon(
+                                onPressed: () {
+                                  UpdateService.openInstallPermissionSettings();
+                                },
+                                icon: const Icon(Icons.settings_rounded, size: 18),
+                                label: const Text(
+                                  'باز کردن تنظیمات مجوز نصب',
+                                  style: TextStyle(fontFamily: 'Vazirmatn', fontWeight: FontWeight.bold, fontSize: 13),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: Color(0xFFF59E0B)),
+                                  foregroundColor: const Color(0xFFFBBF24),
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                ),
+                              ),
+                            ),
+                          ],
                           Row(
                             children: [
                               Expanded(
                                 flex: 3,
                                 child: ElevatedButton.icon(
-                                  onPressed: () {
+                                  onPressed: () async {
+                                    final allowed = await UpdateService.canRequestPackageInstalls();
+                                    if (!dialogOpen || !dialogCtx.mounted) return;
+                                    if (!allowed) {
+                                      setDialogState(() {
+                                        needsInstallPermission = true;
+                                        errorMessage = 'برای نصب خودکار آپدیت، ابتدا مجوز «نصب برنامه‌های ناشناس» را برای طلالایو TV فعال کنید و سپس دوباره روی دانلود بزنید.';
+                                      });
+                                      return;
+                                    }
+
                                     setDialogState(() {
+                                      needsInstallPermission = false;
                                       isDownloading = true;
                                       errorMessage = null;
                                       statusMessage = 'در حال برقراری ارتباط با سرور...';
@@ -1519,7 +1750,9 @@ class _BoardScreenState extends State<BoardScreen> {
 
                                     UpdateService.downloadAndInstall(
                                       downloadUrl: info.downloadUrl,
+                                      expectedSha256: info.sha256,
                                       onProgress: (received, total) {
+                                        if (!dialogOpen || !dialogCtx.mounted) return;
                                         setDialogState(() {
                                           receivedBytes = received;
                                           totalBytes = total;
@@ -1528,11 +1761,13 @@ class _BoardScreenState extends State<BoardScreen> {
                                         });
                                       },
                                       onInstallStarted: () {
+                                        if (!dialogOpen || !dialogCtx.mounted) return;
                                         setDialogState(() {
                                           statusMessage = 'دانلود کامل شد! در حال اجرای نصاب اندروید...';
                                         });
                                       },
                                       onError: (err) {
+                                        if (!dialogOpen || !dialogCtx.mounted) return;
                                         setDialogState(() {
                                           isDownloading = false;
                                           errorMessage = err;
@@ -1598,8 +1833,9 @@ class _BoardScreenState extends State<BoardScreen> {
         ),
       ),
     ).then((_) {
+      dialogOpen = false;
       _isSettingsOpen = false;
-      _nativeChannel.invokeMethod('setDialogState', {'isOpen': false});
+      _nativeChannel.invokeMethod('setDialogState', {'isOpen': _accountNoticeType != null || _isWebChartOpen});
       _focusNode.requestFocus();
     });
   }
@@ -1687,7 +1923,7 @@ class _BoardScreenState extends State<BoardScreen> {
                   ),
 
                 // Smooth Loading Indicator
-                if (_isWebLoading && _webErrorMessage == null)
+                if (_isWebLoading && _webErrorMessage == null && _accountNoticeType == null)
                   Container(
                     color: const Color(0xFF020617),
                     alignment: Alignment.center,
@@ -1703,6 +1939,8 @@ class _BoardScreenState extends State<BoardScreen> {
                       ],
                     ),
                   ),
+
+                if (_accountNoticeType != null) _buildAccountNoticeOverlay(),
 
                 // Zoom Feedback HUD
                 if (_zoomFeedbackText != null)
@@ -1943,12 +2181,178 @@ class _BoardScreenState extends State<BoardScreen> {
                 ),
               ),
             ),
+          if (_accountNoticeType != null) _buildAccountNoticeOverlay(),
         ],
       ),
     ),
   ),
 );
 }
+
+  Widget _buildAccountNoticeOverlay() {
+    final isExpired = _accountNoticeType == 'expired';
+    final title = isExpired
+        ? 'پایان اعتبار اشتراک تابلوی طلالایو'
+        : 'حساب کاربری در انتظار تایید مدیریت';
+    final accent = isExpired ? const Color(0xFFEF4444) : const Color(0xFFF59E0B);
+    final actionUrl = isExpired
+        ? 'https://talalive.ir/admin/subscription'
+        : 'https://talalive.ir/admin';
+    final actionLabel = isExpired
+        ? 'talalive.ir/admin/subscription'
+        : 'talalive.ir/admin';
+
+    return Positioned.fill(
+      child: Container(
+        color: const Color(0xF5020617),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(28),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 720),
+            padding: const EdgeInsets.all(32),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0F172A),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: accent, width: 2),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: accent.withOpacity(0.16),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: accent.withOpacity(0.5)),
+                        ),
+                        child: Text(
+                          isExpired ? 'نیاز به تمدید اشتراک' : 'وضعیت حساب گالری',
+                          style: TextStyle(
+                            color: isExpired ? const Color(0xFFFCA5A5) : const Color(0xFFFDE68A),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            fontFamily: 'Vazirmatn',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w900,
+                          fontFamily: 'Vazirmatn',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        _accountNoticeMessage ?? '',
+                        style: const TextStyle(
+                          color: Color(0xFFCBD5E1),
+                          fontSize: 15,
+                          height: 1.8,
+                          fontFamily: 'Vazirmatn',
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'آدرس تمدید: $actionLabel',
+                        textDirection: TextDirection.ltr,
+                        style: const TextStyle(
+                          color: Color(0xFFFBBF24),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          ElevatedButton.icon(
+                            onPressed: () {
+                              _checkAccountStatusOnly();
+                            },
+                            icon: const Icon(Icons.refresh_rounded, size: 18),
+                            label: const Text(
+                              'بررسی مجدد وضعیت',
+                              style: TextStyle(fontFamily: 'Vazirmatn', fontWeight: FontWeight.w900),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFF59E0B),
+                              foregroundColor: Colors.black,
+                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: _showExitDialog,
+                            icon: const Icon(Icons.link_off_rounded, size: 18),
+                            label: const Text(
+                              'خروج / لغو اتصال',
+                              style: TextStyle(fontFamily: 'Vazirmatn', fontWeight: FontWeight.w700),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white70,
+                              side: const BorderSide(color: Color(0xFF475569)),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'پس از تمدید اشتراک، تابلو به‌صورت خودکار ظرف ۶۰ ثانیه دوباره فعال می‌شود.',
+                        style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5, fontFamily: 'Vazirmatn'),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 24),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      QrImageView(
+                        data: actionUrl,
+                        version: QrVersions.auto,
+                        size: 150,
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'اسکن با گوشی',
+                        style: TextStyle(
+                          color: Color(0xFF0F172A),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                          fontFamily: 'Vazirmatn',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _buildBody(BoardThemeData theme) {
     final allRows = _model!.rows;
@@ -2009,6 +2413,9 @@ class _BoardScreenState extends State<BoardScreen> {
               emptyShowcaseText: _model!.emptyShowcaseText,
               emptyShowcaseTheme: _model!.emptyShowcaseTheme,
               shopName: _model!.galleryDisplayName ?? _model!.shopName,
+              showWeight: _model!.showWeight,
+              showLabor: _model!.showLabor,
+              showProfit: _model!.showProfit,
             ),
           ),
         ),
@@ -2304,7 +2711,11 @@ class _BoardScreenState extends State<BoardScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('⚡', style: TextStyle(fontSize: 12)),
+                      Icon(
+                        Icons.bolt_rounded,
+                        size: 14,
+                        color: _isEcoMode ? const Color(0xFF34D399) : theme.textSecondary,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         'حالت سبک',
@@ -2339,7 +2750,7 @@ class _BoardScreenState extends State<BoardScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('🔌', style: TextStyle(fontSize: 12)),
+                      Icon(Icons.logout_rounded, size: 13, color: theme.textSecondary),
                       const SizedBox(width: 4),
                       Text(
                         'خروج',
@@ -2369,7 +2780,7 @@ class _BoardScreenState extends State<BoardScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('🌐', style: TextStyle(fontSize: 12)),
+                      Icon(Icons.language_rounded, size: 13, color: theme.goldPrimary),
                       const SizedBox(width: 4),
                       Text(
                         'نسخه وب',

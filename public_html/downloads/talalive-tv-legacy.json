@@ -1,0 +1,11 @@
+{
+  "version_code": 1,
+  "version_name": "1.0.0",
+  "package_name": "ir.talalive.tv_legacy",
+  "min_sdk": 21,
+  "sha256": "395A4B41602CEBB96121B63B39854BA82444C653A7E4391FEFCE7E1A39737F16",
+  "size_bytes": 246949,
+  "size_formatted": "0.24 MB",
+  "released_at": "2026-12-18T22:36:00+03:30",
+  "download_url": "https://talalive.ir/downloads/talalive-tv-legacy.apk"
+}

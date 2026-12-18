@@ -86,6 +86,7 @@ $criticalSyncFiles = [
     'app/Console/Commands/BackfillMarketHistory.php',
     'app/Console/Commands/BackfillTelegramHistory.php',
     'app/Models/DisplaySetting.php',
+    'app/Models/TvDevice.php',
     'app/Models/BotNotificationSetting.php',
     'app/Http/Controllers/PublicDisplayController.php',
     'app/Http/Controllers/PublicPageController.php',
@@ -199,6 +200,8 @@ $criticalSyncFiles = [
     'public_html/build/assets/app-DT2tNP16.css',
     'public_html/build/assets/app-34mOoJaZ.js',
     'public_html/downloads/talalive-tv.json',
+    'public_html/downloads/talalive-tv-legacy.json',
+    'public_html/downloads/talalive-tv-legacy.apk',
     'public_html/deploy-run.php',
 ];
 
@@ -582,6 +585,11 @@ if (file_exists($apkMetaFile)) {
         $apkStatus['final_size'] = $currentSize;
         $apkStatus['final_sha256'] = $currentSha;
         $apkStatus['message'] = "Already matching latest release";
+    }
+    if (file_exists($apkTarget) && !empty($expectedSha) && strtolower(hash_file('sha256', $apkTarget)) === $expectedSha) {
+        $flutterMirror = "$targetDir/public_html/downloads/talalive-tv-flutter.apk";
+        @copy($apkTarget, $flutterMirror);
+        @chmod($flutterMirror, 0644);
     }
 }
 

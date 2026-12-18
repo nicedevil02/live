@@ -146,7 +146,7 @@ class BoardHeader extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      '✦  نرخ‌گذاری لحظه‌ای طلا و ارز · ${model.cityFullDisplay ?? model.cityName ?? 'تهران'}  ✦',
+                      '✦  نرخ‌گذاری لحظه‌ای طلا، سکه و کالاهای جهانی · ${model.cityFullDisplay ?? model.cityName ?? 'تهران'}  ✦',
                       style: TextStyle(
                         color: theme.isDark ? theme.goldPrimary : const Color(0xFF1D4ED8),
                         fontSize: 12,
@@ -201,11 +201,15 @@ class BoardHeader extends StatelessWidget {
                               color: (theme.isDark ? Colors.white : Colors.black).withOpacity(0.14),
                             ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.wb_sunny_outlined, size: 13, color: Color(0xFFF59E0B)),
-                              const SizedBox(width: 5),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _resolveWeatherIcon(model.weather!.condition),
+                                  size: 13,
+                                  color: const Color(0xFFF59E0B),
+                                ),
+                                const SizedBox(width: 5),
                               Text(
                                 PersianUtils.toPersianDigits(
                                   '${model.weather!.tempText}${model.weather!.description.isNotEmpty ? ' · ${model.weather!.description}' : ''}',
@@ -297,6 +301,28 @@ class BoardHeader extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  static IconData _resolveWeatherIcon(String iconKey) {
+    switch (iconKey.toLowerCase().trim()) {
+      case 'moon':
+        return Icons.nightlight_round;
+      case 'cloud-sun':
+      case 'partly-cloudy':
+        return Icons.cloud_queue_rounded;
+      case 'cloud':
+      case 'fog':
+        return Icons.cloud_rounded;
+      case 'rain':
+        return Icons.water_drop_outlined;
+      case 'thunder':
+        return Icons.thunderstorm_outlined;
+      case 'snow':
+        return Icons.ac_unit_rounded;
+      case 'sun':
+      default:
+        return Icons.wb_sunny_outlined;
+    }
   }
 
   Widget _buildContactPills() {
