@@ -23,6 +23,7 @@ class DisplaySettingController extends Controller
     {
         self::ensureWeatherColumnsExist();
         self::ensureBoardEnhancementColumnsExist();
+        self::ensureHighlightColumnsExist();
         $settings = DisplaySetting::firstOrCreate(['user_id' => auth()->id()], [
             'theme_mode' => 'light-modern',
             'slider_interval_sec' => 8,
@@ -38,6 +39,7 @@ class DisplaySettingController extends Controller
             'day_start_time' => '07:00',
             'night_start_time' => '18:30',
             'footer_ticker_text' => '',
+            'highlight_style' => 'gold_beam',
             'shop_name' => auth()->user()->name ?? 'گالری طلای جدید',
             'phone' => '',
             'instagram' => '',
@@ -66,6 +68,7 @@ class DisplaySettingController extends Controller
         $this->ensureCityColumnsExist();
         self::ensureWeatherColumnsExist();
         self::ensureBoardEnhancementColumnsExist();
+        self::ensureHighlightColumnsExist();
         $user = auth()->user();
         $settings = DisplaySetting::firstOrCreate(['user_id' => $user->id]);
 
@@ -84,6 +87,7 @@ class DisplaySettingController extends Controller
             'day_start_time'      => ['nullable', 'string', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
             'night_start_time'    => ['nullable', 'string', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
             'footer_ticker_text'  => 'nullable|string|max:300',
+            'highlight_style'     => ['sometimes', 'nullable', 'string', Rule::in(DisplaySetting::VALID_HIGHLIGHT_STYLES)],
             'shop_name'           => 'nullable|string|max:255',
             'city'                => 'nullable|string|max:50',
             'phone'               => 'nullable|string|max:20',
@@ -106,6 +110,11 @@ class DisplaySettingController extends Controller
         $validated['night_start_time'] = !empty($validated['night_start_time']) ? $validated['night_start_time'] : ($settings->night_start_time ?: '18:30');
         if (array_key_exists('footer_ticker_text', $validated)) {
             $validated['footer_ticker_text'] = trim((string) ($validated['footer_ticker_text'] ?? ''));
+        }
+        if (array_key_exists('highlight_style', $validated)) {
+            $validated['highlight_style'] = !empty($validated['highlight_style'])
+                ? $validated['highlight_style']
+                : ($settings->highlight_style ?: 'gold_beam');
         }
 
         if ($request->has('city')) {
@@ -407,6 +416,29 @@ class DisplaySettingController extends Controller
             });
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('ensureBoardEnhancementColumnsExist error: ' . $e->getMessage());
+        }
+    }
+
+    public static function ensureHighlightColumnsExist(): void
+    {
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('display_settings')
+                && !\Illuminate\Support\Facades\Schema::hasColumn('display_settings', 'highlight_style')) {
+                \Illuminate\Support\Facades\Schema::table('display_settings', function ($table) {
+                    $table->string('highlight_style', 32)->default('gold_beam');
+                });
+            }
+            if (\Illuminate\Support\Facades\Schema::hasTable('display_items')
+                && !\Illuminate\Support\Facades\Schema::hasColumn('display_items', 'is_highlighted')) {
+                \Illuminate\Support\Facades\Schema::table('display_items', function ($table) {
+                    $table->boolean('is_highlighted')->default(false);
+                });
+                \Illuminate\Support\Facades\DB::table('display_items')
+                    ->where('key', 'gold18')
+                    ->update(['is_highlighted' => true]);
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('ensureHighlightColumnsExist error: ' . $e->getMessage());
         }
     }
 

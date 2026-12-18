@@ -272,6 +272,7 @@ class PublicDisplayController extends Controller
         \App\Http\Controllers\Admin\DisplaySettingController::ensureEmptyShowcaseColumnsExist();
         \App\Http\Controllers\Admin\DisplaySettingController::ensureWeatherColumnsExist();
         \App\Http\Controllers\Admin\DisplaySettingController::ensureBoardEnhancementColumnsExist();
+        \App\Http\Controllers\Admin\DisplaySettingController::ensureHighlightColumnsExist();
 
         $weather = null;
         if ($settings->show_weather ?? true) {
@@ -304,6 +305,9 @@ class PublicDisplayController extends Controller
         $settingsData['day_start_time'] = $settings->day_start_time ?: '07:00';
         $settingsData['night_start_time'] = $settings->night_start_time ?: '18:30';
         $settingsData['footer_ticker_text'] = (string) ($settings->footer_ticker_text ?? '');
+        $settingsData['highlight_style'] = in_array($settings->highlight_style, \App\Models\DisplaySetting::VALID_HIGHLIGHT_STYLES, true)
+            ? $settings->highlight_style
+            : 'gold_beam';
 
         $tehranNow = now('Asia/Tehran');
 

@@ -6,6 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class DisplaySetting extends Model
 {
+    public const VALID_HIGHLIGHT_STYLES = [
+        'gold_beam',
+        'gold_glass',
+        'border_glow',
+        'side_ribbon',
+        'contrast_luxe',
+        'emerald_luxe',
+    ];
+
     protected $table = 'display_settings';
     protected $fillable = [
         'user_id',
@@ -34,6 +43,7 @@ class DisplaySetting extends Model
         'day_start_time',
         'night_start_time',
         'footer_ticker_text',
+        'highlight_style',
         'published_at',
     ];
     protected $casts = [

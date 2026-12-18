@@ -318,17 +318,21 @@
         {{-- Right Column: Display Items Toggles --}}
         <div class="lg:col-span-5">
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm h-full flex flex-col">
-                <div class="p-6 border-b border-slate-200 dark:border-slate-800">
-                    <div class="flex items-center justify-between">
+                <div class="p-6 border-b border-slate-200 dark:border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
                         <div class="flex items-center gap-2">
                             <i data-lucide="layout-grid" class="w-5 h-5 text-emerald-500"></i>
                             <h3 class="text-base font-bold text-slate-800 dark:text-slate-100">کاشی‌های قیمت (نمایشگر)</h3>
                         </div>
-                        <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-500"
-                              x-text="items.filter(i => i.enabled).length + ' فعال'"></span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-xs font-bold text-amber-700 dark:text-amber-300 tabular-nums"
+                                  x-text="highlightedCount + ' / ' + MAX_HIGHLIGHTED + ' برجسته'"></span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-500"
+                                  x-text="items.filter(i => i.enabled).length + ' فعال'"></span>
+                        </div>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
-                        اقلام نمایشی روی تابلو را فعال یا غیرفعال کنید و با کشیدن دستگیره یا دکمه‌های بالا و پایین، ترتیب نمایش آن‌ها را بچینید.
+                    <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                        اقلام نمایشی روی تابلو را فعال یا غیرفعال کنید، ترتیب آن‌ها را بچینید و با آیکون ستاره حداکثر ۳ کاشی مهم را برجسته نمایید.
                     </p>
                 </div>
                 <div class="p-4 flex-1 overflow-y-auto max-h-[640px] custom-scrollbar">
@@ -352,6 +356,19 @@
                                           x-text="item.label"></span>
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button"
+                                            @click.stop="toggleHighlight(item)"
+                                            :aria-pressed="Boolean(item.is_highlighted)"
+                                            :aria-label="(item.is_highlighted ? 'حذف برجسته‌سازی ' : 'برجسته‌سازی ') + item.label"
+                                            :title="item.is_highlighted ? 'حذف برجسته‌سازی این کاشی' : 'برجسته‌سازی این کاشی (سقف ۳ مورد)'"
+                                            class="min-w-[32px] min-h-[32px] rounded-lg border flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                                            :class="item.is_highlighted
+                                                ? 'bg-amber-500/20 border-amber-500/70 text-amber-600 dark:text-amber-300'
+                                                : (highlightedCount >= MAX_HIGHLIGHTED
+                                                    ? 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-300 dark:text-slate-600'
+                                                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-400 hover:border-amber-400 hover:text-amber-500')">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" :fill="item.is_highlighted ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    </button>
                                     <button type="button"
                                             @click.stop="moveItem(index, -1)"
                                             :disabled="index === 0"
@@ -381,6 +398,143 @@
                             </div>
                         </template>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- بخش انتخاب سبک برجسته‌سازی کاشی‌های قیمت با پیش‌نمایش زنده --}}
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <h3 class="text-base font-bold text-slate-800 dark:text-slate-100">مدل برجسته‌سازی کاشی‌های منتخب</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                    این سبک روی تمام کاشی‌هایی که با دکمه ستاره انتخاب کرده‌اید (حداکثر ۳ کاشی، پیش‌فرض طلای ۱۸ عیار) اعمال می‌شود.
+                </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800">
+                    <button type="button"
+                            @click="highlightPreviewLight = true"
+                            :aria-pressed="highlightPreviewLight"
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                            :class="highlightPreviewLight ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 dark:text-slate-400'">
+                        تم روشن
+                    </button>
+                    <button type="button"
+                            @click="highlightPreviewLight = false"
+                            :aria-pressed="!highlightPreviewLight"
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                            :class="!highlightPreviewLight ? 'bg-slate-950 text-amber-300 shadow-xs' : 'text-slate-500 dark:text-slate-400'">
+                        تم تاریک
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+            {{-- ۶ کارت انتخاب سبک برجسته‌سازی --}}
+            <div class="xl:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" role="radiogroup" aria-label="مدل برجسته‌سازی کاشی‌ها">
+                <template x-for="style in HIGHLIGHT_STYLES" :key="style.id">
+                    <div role="radio"
+                         tabindex="0"
+                         :aria-checked="(settings.highlight_style || 'gold_beam') === style.id"
+                         @click="settings.highlight_style = style.id"
+                         @keydown.enter.prevent="settings.highlight_style = style.id"
+                         @keydown.space.prevent="settings.highlight_style = style.id"
+                         class="tl-raw rounded-2xl p-3 border-2 cursor-pointer transition-all flex flex-col justify-between gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                         :class="(settings.highlight_style || 'gold_beam') === style.id
+                             ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-50/60 dark:bg-amber-500/10'
+                             : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-amber-400/60'">
+                        {{-- مینی پیش‌نمایش واقعی هر سبک --}}
+                        <div class="tl-raw tl-hl-card rounded-2xl h-16 px-3.5 flex items-center justify-between"
+                             :class="['tl-hl-' + style.id, highlightPreviewLight ? 'tl-hl-light' : 'tl-hl-dark']">
+                            <template x-if="style.id === 'border_glow'">
+                                <div class="tl-hl-border-layer" aria-hidden="true">
+                                    <div class="tl-hl-border-spinner"></div>
+                                    <div class="tl-hl-border-fill tl-hl-border-fill-sm"></div>
+                                </div>
+                            </template>
+                            <template x-if="style.id === 'gold_beam'">
+                                <div class="tl-hl-beam-layer" aria-hidden="true">
+                                    <div class="tl-hl-beam-streak"></div>
+                                </div>
+                            </template>
+                            <span class="relative z-10 text-xs font-black truncate"
+                                  :class="previewTextTone(style.id, highlightPreviewLight).title">
+                                طلای ۱۸ عیار
+                            </span>
+                            <span class="relative z-10 text-xs font-black tabular-nums" dir="ltr"
+                                  :class="previewTextTone(style.id, highlightPreviewLight).price">
+                                ۲۵,۷۳۵
+                            </span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <div class="w-4 h-4 mt-0.5 rounded-full border-2 flex items-center justify-center shrink-0"
+                                 :class="(settings.highlight_style || 'gold_beam') === style.id ? 'border-amber-600 dark:border-amber-400' : 'border-slate-300 dark:border-slate-600'">
+                                <div x-show="(settings.highlight_style || 'gold_beam') === style.id" class="w-2 h-2 rounded-full bg-amber-600 dark:bg-amber-400"></div>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-black text-slate-900 dark:text-slate-100 leading-snug" x-text="style.name"></div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5" x-text="style.desc"></div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            {{-- استیج پیش‌نمایش زنده بزرگ‌تر --}}
+            <div class="xl:col-span-4 tl-raw rounded-2xl p-4 border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-3"
+                 :class="highlightPreviewLight ? 'bg-slate-100' : 'bg-slate-950'">
+                <div class="flex items-center justify-between text-[11px] font-bold"
+                     :class="highlightPreviewLight ? 'text-slate-600' : 'text-slate-400'">
+                    <span>پیش‌نمایش زنده کاشی</span>
+                    <span x-text="currentHighlightStyleName"></span>
+                </div>
+                <div class="tl-raw tl-hl-card rounded-2xl p-4 flex flex-col justify-between min-h-[146px]"
+                     :class="['tl-hl-' + (settings.highlight_style || 'gold_beam'), highlightPreviewLight ? 'tl-hl-light' : 'tl-hl-dark']">
+                    <template x-if="(settings.highlight_style || 'gold_beam') === 'border_glow'">
+                        <div class="tl-hl-border-layer" aria-hidden="true">
+                            <div class="tl-hl-border-spinner"></div>
+                            <div class="tl-hl-border-fill tl-hl-border-fill-sm"></div>
+                        </div>
+                    </template>
+                    <template x-if="(settings.highlight_style || 'gold_beam') === 'gold_beam'">
+                        <div class="tl-hl-beam-layer" aria-hidden="true">
+                            <div class="tl-hl-beam-streak"></div>
+                        </div>
+                    </template>
+                    <div class="relative z-10 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span x-show="(settings.highlight_style || 'gold_beam') === 'gold_beam'" class="text-amber-500 text-sm leading-none" aria-hidden="true">✦</span>
+                            <span class="text-base font-black truncate"
+                                  :class="previewTextTone(settings.highlight_style || 'gold_beam', highlightPreviewLight).title"
+                                  x-text="firstHighlightedLabel"></span>
+                        </div>
+                        <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold shrink-0"
+                              :class="previewTextTone(settings.highlight_style || 'gold_beam', highlightPreviewLight).pill">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span>لحظه‌ای</span>
+                        </span>
+                    </div>
+                    <div class="relative z-10 py-2 text-center">
+                        <span class="text-2xl sm:text-3xl font-black tabular-nums tracking-tight"
+                              :class="previewTextTone(settings.highlight_style || 'gold_beam', highlightPreviewLight).price">
+                            ۲۵,۷۳۵,۲۶۰
+                        </span>
+                    </div>
+                    <div class="relative z-10 pt-2 border-t flex items-center justify-between text-[11px] font-bold"
+                         :class="previewTextTone(settings.highlight_style || 'gold_beam', highlightPreviewLight).divider">
+                        <span dir="ltr" class="tabular-nums text-emerald-500">+۱.۲۵%</span>
+                        <span :class="previewTextTone(settings.highlight_style || 'gold_beam', highlightPreviewLight).muted">تومان</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] font-medium"
+                     :class="highlightPreviewLight ? 'text-slate-600' : 'text-slate-400'">
+                    <span x-text="highlightedCount > 0 ? ('کاشی‌های برجسته: ' + highlightedLabelsText) : 'هیچ کاشی برجسته نشده است'"></span>
                 </div>
             </div>
         </div>
@@ -520,7 +674,17 @@
 <script>
 function displayControlPage() {
     return {
-        settings: { theme_mode: 'light-modern', slider_interval_sec: 8, show_weight: true, show_labor: true, show_profit: true, show_weather: true, show_weather_bg: true, hide_showcase: false, auto_theme_enabled: false, day_theme_mode: 'light-modern', night_theme_mode: 'imperial-onyx', day_start_time: '07:00', night_start_time: '18:30', footer_ticker_text: '', shop_name: '', phone: '', instagram: '', rubika: '', qr_link: '', qr_label: '', qr_desc: '', published_at: null },
+        settings: { theme_mode: 'light-modern', highlight_style: 'gold_beam', slider_interval_sec: 8, show_weight: true, show_labor: true, show_profit: true, show_weather: true, show_weather_bg: true, hide_showcase: false, auto_theme_enabled: false, day_theme_mode: 'light-modern', night_theme_mode: 'imperial-onyx', day_start_time: '07:00', night_start_time: '18:30', footer_ticker_text: '', shop_name: '', phone: '', instagram: '', rubika: '', qr_link: '', qr_label: '', qr_desc: '', published_at: null },
+        MAX_HIGHLIGHTED: 3,
+        highlightPreviewLight: true,
+        HIGHLIGHT_STYLES: [
+            { id: 'gold_beam', name: 'طلای سلطنتی با پرتو نور', desc: 'هاله طلایی و حرکت نرم پرتو نور آینه‌ای' },
+            { id: 'gold_glass', name: 'قاب طلایی مات و شیشه‌ای', desc: 'بدون انیمیشن · فوق‌العاده سبک برای تلویزیون قدیمی' },
+            { id: 'border_glow', name: 'حاشیه نورانی چرخان', desc: 'خط طلایی چرخان ظریف دور لبه کاشی' },
+            { id: 'side_ribbon', name: 'نوار کناری ادیتوریال', desc: 'نوار ضخیم سمت راست با بیشترین خوانایی از دور' },
+            { id: 'contrast_luxe', name: 'کنتراست معکوس پیانویی', desc: 'تیره روی تم روشن و روشن روی تم تاریک' },
+            { id: 'emerald_luxe', name: 'اکسنت زمردی لوکس', desc: 'کنتراست رنگی عمیق زمردی با حاشیه ظریف' },
+        ],
         items: [],
         message: { text: '', type: '' },
         isSaving: false,
@@ -562,8 +726,10 @@ function displayControlPage() {
                 if (!this.settings.day_start_time) this.settings.day_start_time = '07:00';
                 if (!this.settings.night_start_time) this.settings.night_start_time = '18:30';
                 if (this.settings.footer_ticker_text == null) this.settings.footer_ticker_text = '';
+                if (!this.settings.highlight_style) this.settings.highlight_style = 'gold_beam';
+                this.highlightPreviewLight = ['light-modern', 'imperial-pearl', 'bing-ceramic'].includes(this.settings.theme_mode);
             }
-            if (itemsData) this.items = [...itemsData].sort((a, b) => a.order - b.order);
+            if (itemsData) this.items = [...itemsData].sort((a, b) => a.order - b.order).map(i => ({ ...i, is_highlighted: Boolean(i.is_highlighted) }));
             this.normalizeItemOrder();
             this.captureBaseline();
             this.$nextTick(() => {
@@ -575,6 +741,53 @@ function displayControlPage() {
         get currentThemeName() {
             const match = this.THEME_OPTIONS.find(t => t.id === this.settings.theme_mode);
             return match ? match.name : 'روشن مدرن';
+        },
+
+        get currentHighlightStyleName() {
+            const cur = this.settings.highlight_style || 'gold_beam';
+            const match = this.HIGHLIGHT_STYLES.find(s => s.id === cur);
+            return match ? match.name : 'طلای سلطنتی با پرتو نور';
+        },
+
+        get highlightedItems() {
+            return this.items.filter(i => Boolean(i.is_highlighted));
+        },
+
+        get highlightedCount() {
+            return this.highlightedItems.length;
+        },
+
+        get firstHighlightedLabel() {
+            return this.highlightedItems[0]?.label || 'طلای ۱۸ عیار';
+        },
+
+        get highlightedLabelsText() {
+            return this.highlightedItems.map(i => i.label).join('، ');
+        },
+
+        previewTextTone(styleId, isLightBoard) {
+            if (styleId === 'emerald_luxe') {
+                return isLightBoard
+                    ? { title: 'text-emerald-950', price: 'text-emerald-950', muted: 'text-emerald-800', divider: 'border-emerald-700/20', pill: 'bg-emerald-700/15 text-emerald-900 border border-emerald-700/25' }
+                    : { title: 'text-emerald-200', price: 'text-emerald-100', muted: 'text-emerald-300', divider: 'border-emerald-400/20', pill: 'bg-emerald-400/15 text-emerald-200 border border-emerald-400/30' };
+            }
+            const invertedLight = (styleId === 'contrast_luxe') ? !isLightBoard : isLightBoard;
+            if (invertedLight) {
+                return { title: 'text-amber-950', price: 'text-stone-950', muted: 'text-stone-700', divider: 'border-stone-900/15', pill: 'bg-emerald-600/15 text-emerald-800 border border-emerald-700/20' };
+            }
+            return { title: 'text-amber-200', price: 'text-amber-100', muted: 'text-slate-300', divider: 'border-white/15', pill: 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' };
+        },
+
+        toggleHighlight(item) {
+            if (item.is_highlighted) {
+                item.is_highlighted = false;
+                return;
+            }
+            if (this.highlightedCount >= this.MAX_HIGHLIGHTED) {
+                this.showMessage('حداکثر ' + this.MAX_HIGHLIGHTED + ' کاشی قیمت را می‌توانید به‌صورت هم‌زمان برجسته کنید.', 'error');
+                return;
+            }
+            item.is_highlighted = true;
         },
 
         buildStateSignature() {
@@ -593,10 +806,12 @@ function displayControlPage() {
                 day_start_time: this.settings.day_start_time || '07:00',
                 night_start_time: this.settings.night_start_time || '18:30',
                 footer_ticker_text: (this.settings.footer_ticker_text || '').trim(),
+                highlight_style: this.settings.highlight_style || 'gold_beam',
                 items: this.items.map(i => ({
                     key: i.key,
                     enabled: Boolean(i.enabled),
-                    order: Number(i.order)
+                    order: Number(i.order),
+                    is_highlighted: Boolean(i.is_highlighted)
                 }))
             });
         },
@@ -752,7 +967,7 @@ function displayControlPage() {
                 const publishData = await publishRes.json();
 
                 this.settings = { ...this.settings, ...savedSettings, published_at: publishData.published_at || savedSettings.published_at };
-                this.items = [...savedItems].sort((a, b) => a.order - b.order);
+                this.items = [...savedItems].sort((a, b) => a.order - b.order).map(i => ({ ...i, is_highlighted: Boolean(i.is_highlighted) }));
                 this.normalizeItemOrder();
                 this.captureBaseline();
                 this.showMessage('تنظیمات با موفقیت ذخیره شد و روی تابلوی مغازه اعمال گردید.', 'success');

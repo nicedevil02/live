@@ -2898,7 +2898,7 @@
                          :style="orderedMetrics.length > 11 ? 'grid-template-rows: 1.5fr 1fr 1fr 1fr;' : 'grid-template-rows: 1.5fr 1fr 1fr;'">
                         <template x-for="(item, index) in orderedMetrics" :key="item.symbol">
                             <div :class="[
-                                 item.symbol === 'gold18' ? (theme.heroCard || 'neu-hero-gold-imperial') : (theme.card + ' ' + theme.cardHover),
+                                 highlightCardClasses(item, false),
                                  index < 3 ? 'col-span-4 px-5 xl:px-6 pb-5 pt-4' : 'col-span-3 px-3.5 xl:px-4 pb-3.5 pt-3.5'
                                  ]"
                                  @click="openCardChart(item.symbol)"
@@ -2909,27 +2909,32 @@
                                  title="مشاهده نمودار تغییرات قیمت"
                                  class="relative overflow-hidden flex min-w-0 flex-col justify-between rounded-[1.75rem] transition-[transform,box-shadow,border-color] duration-300 h-full min-h-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
 
-                                <template x-if="item.symbol === 'gold18'">
-                                    <div class="absolute inset-0 pointer-events-none overflow-hidden rounded-[1.75rem] z-0">
-                                        {{-- Silky Liquid Gold Specular Shimmer (پرتو متحرک آینه‌ای لوکس طلای ۱۸ عیار) --}}
-                                        <div class="gold-beam-shimmer animate-gold-beam"></div>
+                                <template x-if="isItemHighlighted(item) && highlightStyle === 'border_glow'">
+                                    <div class="tl-hl-border-layer" aria-hidden="true">
+                                        <div class="tl-hl-border-spinner"></div>
+                                        <div class="tl-hl-border-fill"></div>
+                                    </div>
+                                </template>
+                                <template x-if="isItemHighlighted(item) && highlightStyle === 'gold_beam'">
+                                    <div class="tl-hl-beam-layer" aria-hidden="true">
+                                        <div class="tl-hl-beam-streak"></div>
                                     </div>
                                 </template>
 
-                                {{-- هدر کارت: عنوان نماد، نشانگر زنده و فلش روند اپلی همراه با ستاره ظریف طلایی --}}
+                                {{-- هدر کارت: عنوان نماد، نشانگر زنده و فلش روند اپلی --}}
                                 <div class="relative flex justify-between items-center gap-2.5 z-10">
                                     <div class="flex items-center gap-2 min-w-0">
-                                        <template x-if="item.symbol === 'gold18'">
+                                        <template x-if="isItemHighlighted(item) && highlightStyle === 'gold_beam'">
                                             <span class="text-amber-500 animate-sparkle text-sm xl:text-base select-none leading-none">✦</span>
                                         </template>
-                                        <p :class="[item.symbol === 'gold18' ? (isLightTheme ? 'text-amber-950 font-black' : 'text-amber-200 font-black') : theme.textPrimary, index < 3 ? 'text-2xl xl:text-3xl' : 'text-lg xl:text-xl']"
+                                        <p :class="[highlightTitleClass(item), index < 3 ? 'text-2xl xl:text-3xl' : 'text-lg xl:text-xl']"
                                            class="market-tile-label min-w-0 font-black tracking-tight drop-shadow-sm line-clamp-1 shrink-0" style="line-height:1.2;" x-text="item.label"></p>
 
                                         {{-- نشانگر وضعیت نرخ (لحظه‌ای / نرخ پایانی) بعد از عنوان کارت --}}
                                         <template x-if="isItemStale(item)">
                                             <span class="inline-flex items-center rounded-full font-bold border shadow-sm shrink-0"
                                                   :class="[
-                                                      isLightTheme ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+                                                      isItemSurfaceLight(item) ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-amber-500/15 text-amber-300 border-amber-500/30',
                                                       index < 3 ? 'gap-1.5 text-xs xl:text-sm px-2.5 py-1' : 'gap-1 text-[10px] xl:text-[11px] px-2 py-0.5'
                                                   ]">
                                                 <span :class="index < 3 ? 'w-2 h-2' : 'w-1.5 h-1.5'" class="rounded-full bg-amber-500 shrink-0"></span>
@@ -2939,7 +2944,7 @@
                                         <template x-if="!isItemStale(item)">
                                             <span class="inline-flex items-center rounded-full shadow-sm shrink-0 font-bold"
                                                   :class="[
-                                                      themeKey === 'imperial-onyx' ? 'neu-status-pill-dark' : (themeKey === 'imperial-pearl' ? 'neu-status-pill-light' : (isLightTheme ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20')),
+                                                      highlightLivePillClass(item),
                                                       index < 3 ? 'gap-2 text-xs xl:text-sm px-2.5 py-1' : 'gap-1.5 text-[10px] xl:text-[11px] px-2 py-0.5'
                                                   ]">
                                                 <span :class="index < 3 ? 'h-2 w-2 xl:h-2.5 xl:w-2.5' : 'h-1.5 w-1.5 xl:h-2 xl:w-2'" class="inline-block rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.95)] shrink-0"></span>
@@ -2976,32 +2981,22 @@
 
                                 {{-- بدنه کارت: ارقام قیمت با تایپوگرافی باوقار اپلی --}}
                                 <div :class="[
-                                    item.symbol === 'gold18' ? (isLightTheme ? 'text-amber-950' : 'text-amber-200') : theme.priceColor,
+                                    highlightPriceClass(item),
                                     index < 3 ? 'pt-6 pb-0 translate-y-5' : 'pt-2.5 pb-0 translate-y-2'
-                                ]" class="relative flex-1 flex min-w-0 flex-col justify-center items-center">
+                                ]" class="relative z-10 flex-1 flex min-w-0 flex-col justify-center items-center">
                                     <div class="flex flex-col items-center justify-center whitespace-nowrap w-full">
                                           <span :class="[
                                               index < 3 ? 'tv-price-featured' : 'tv-price-regular',
-                                              item.symbol === 'gold18' 
-                                                  ? (isLightTheme ? 'text-amber-950 drop-shadow-[0_2px_10px_rgba(217,119,6,0.35)]' : 'text-amber-200 drop-shadow-[0_2px_14px_rgba(251,191,36,0.55)]') 
-                                                  : theme.priceGlow
+                                              highlightPriceGlowClass(item)
                                           ]" class="market-price-number font-black tabular-nums tracking-tighter drop-shadow-md text-center" x-html="item.displayHtml"></span>
                                     </div>
                                 </div>
 
                                 {{-- فوتر کارت: کپسول نوسان به سبک Apple Stocks و کپسول واحد پول (تومان / دلار) --}}
-                                <div class="relative flex justify-between items-center border-t" :class="[index < 3 ? 'mt-2 pt-2.5' : 'mt-1 pt-2', isLightTheme ? 'border-black/5' : 'border-white/10']">
+                                <div class="relative z-10 flex justify-between items-center border-t" :class="[index < 3 ? 'mt-2 pt-2.5' : 'mt-1 pt-2', highlightDividerClass(item)]">
                                     {{-- کپسول درصد و نوسان (طراحی مشابه Apple Stocks و Neumorphic) --}}
                                     <div class="flex items-center font-black tabular-nums rounded-full border shadow-sm" :class="[
-                                        themeKey === 'imperial-onyx'
-                                            ? (item.change_percent > 0 ? 'neu-pill-convex-dark-up' : (item.change_percent < 0 ? 'neu-pill-convex-dark-down' : 'neu-pill-convex-dark-flat'))
-                                            : (themeKey === 'imperial-pearl'
-                                                ? (item.change_percent > 0 ? 'neu-pill-convex-light-up' : (item.change_percent < 0 ? 'neu-pill-convex-light-down' : 'neu-pill-convex-light-flat'))
-                                                : (isBingTheme
-                                                    ? (item.change_percent > 0 ? 'bg-emerald-500/25 text-emerald-300 border-emerald-400/50 shadow-xs' : (item.change_percent < 0 ? 'bg-rose-500/25 text-rose-300 border-rose-400/50 shadow-xs' : 'bg-white/20 text-white/90 border-white/30 shadow-xs'))
-                                                    : (isLightTheme
-                                                        ? (item.change_percent > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (item.change_percent < 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-slate-100 text-slate-700 border-slate-200'))
-                                                        : (item.change_percent > 0 ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25' : (item.change_percent < 0 ? 'bg-rose-500/15 text-rose-400 border-rose-500/25' : 'bg-white/5 text-slate-400 border-white/10'))))),
+                                        highlightChangePillClass(item),
                                         index < 3 ? 'gap-2.5 text-sm xl:text-base px-3.5 py-1.5' : 'gap-2 text-xs xl:text-sm px-2.5 py-1'
                                     ]" dir="ltr">
                                         <span x-text="item.formattedPercentText || (formatSignedNumber(item.change_percent, 2) + '%')"></span>
@@ -3012,11 +3007,7 @@
                                     {{-- کپسول واحد پول (تومان / دلار) با اندازه و استایل کاملاً هماهنگ با کپسول درصد --}}
                                     <div class="flex items-center">
                                         <span :class="[
-                                            themeKey === 'imperial-onyx' 
-                                                ? 'neu-unit-pill-dark' 
-                                                : (themeKey === 'imperial-pearl' 
-                                                    ? 'neu-unit-pill-light' 
-                                                    : (isLightTheme ? 'bg-slate-100 text-slate-700 border border-slate-200' : 'bg-white/10 text-white/80 border border-white/15')),
+                                            highlightUnitPillClass(item),
                                             index < 3 ? 'text-sm xl:text-base px-3.5 py-1.5' : 'text-xs xl:text-sm px-2.5 py-1'
                                         ]" class="flex items-center justify-center font-black tabular-nums rounded-full border shadow-sm select-none tracking-wider" x-text="item.unit"></span>
                                     </div>
@@ -3225,9 +3216,7 @@
                 <template x-for="(item, index) in orderedMetrics" :key="'mob-' + item.symbol">
                     <div :class="[
                             index === 0 ? 'col-span-2 p-4' : 'col-span-1 p-3.5',
-                            item.symbol === 'gold18'
-                                ? (isLightTheme ? 'bg-gradient-to-br from-amber-50 to-amber-100/80 border-amber-300 text-amber-950' : 'bg-gradient-to-br from-amber-950/80 to-slate-900 border-amber-500/45 text-amber-100')
-                                : (isLightTheme ? 'bg-white/95 border-slate-200 text-slate-900' : 'bg-slate-900/90 border-white/15 text-white')
+                            highlightCardClasses(item, true)
                          ]"
                          @click="openCardChart(item.symbol)"
                          @keydown.enter.prevent="openCardChart(item.symbol)"
@@ -3235,25 +3224,38 @@
                          role="button"
                          tabindex="0"
                          title="مشاهده نمودار تغییرات قیمت"
-                         class="rounded-2xl border shadow-sm flex flex-col justify-between gap-2 min-w-0 cursor-pointer active:scale-[0.99] transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <p class="font-black leading-snug truncate" :class="index === 0 ? 'text-base' : 'text-xs'" x-text="item.label"></p>
+                         class="relative overflow-hidden rounded-2xl border shadow-sm flex flex-col justify-between gap-2 min-w-0 cursor-pointer active:scale-[0.99] transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                        <template x-if="isItemHighlighted(item) && highlightStyle === 'border_glow'">
+                            <div class="tl-hl-border-layer" aria-hidden="true">
+                                <div class="tl-hl-border-spinner"></div>
+                                <div class="tl-hl-border-fill tl-hl-border-fill-sm"></div>
+                            </div>
+                        </template>
+                        <template x-if="isItemHighlighted(item) && highlightStyle === 'gold_beam'">
+                            <div class="tl-hl-beam-layer" aria-hidden="true">
+                                <div class="tl-hl-beam-streak"></div>
+                            </div>
+                        </template>
+                        <div class="relative z-10 flex items-center justify-between gap-1.5">
+                            <p class="font-black leading-snug truncate"
+                               :class="[index === 0 ? 'text-base' : 'text-xs', isItemHighlighted(item) ? highlightTitleClass(item) : '']"
+                               x-text="item.label"></p>
                             <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold border"
                                   :class="isItemStale(item)
-                                      ? (isLightTheme ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-amber-500/15 text-amber-300 border-amber-500/30')
-                                      : (isLightTheme ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30')"
+                                      ? (isItemSurfaceLight(item) ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-amber-500/15 text-amber-300 border-amber-500/30')
+                                      : (isItemSurfaceLight(item) ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30')"
                                   x-text="isItemStale(item) ? 'نرخ پایانی' : 'لحظه‌ای'"></span>
                         </div>
 
-                        <div class="flex items-baseline justify-between gap-2 pt-1">
+                        <div class="relative z-10 flex items-baseline justify-between gap-2 pt-1">
                             <span class="font-black tabular-nums tracking-tight truncate"
-                                  :class="index === 0 ? 'text-3xl' : 'text-lg sm:text-xl'"
+                                  :class="[index === 0 ? 'text-3xl' : 'text-lg sm:text-xl', isItemHighlighted(item) ? highlightPriceClass(item) : '']"
                                   x-html="item.displayHtml"></span>
                             <span class="text-[11px] font-bold opacity-75 shrink-0" x-text="item.unit"></span>
                         </div>
 
-                        <div class="flex items-center justify-between text-[11px] font-bold pt-1 border-t"
-                             :class="isLightTheme ? 'border-slate-200/70' : 'border-white/10'">
+                        <div class="relative z-10 flex items-center justify-between text-[11px] font-bold pt-1 border-t"
+                             :class="highlightDividerClass(item)">
                             <span dir="ltr" class="tabular-nums"
                                   :class="item.change_percent > 0 ? 'text-emerald-500' : (item.change_percent < 0 ? 'text-rose-500' : 'opacity-65')"
                                   x-text="formatSignedNumber(item.change_percent, 2) + '%'"></span>
@@ -3916,6 +3918,7 @@
                 const entry = {
                     ...f,
                     label,
+                    is_highlighted: Boolean(di && di.is_highlighted),
                     _isBuy18: /خرید.*(18|۱۸)/.test(label || ''),
                     formattedPercentText: formatSignedNumber(f.change_percent, 2) + '%',
                     formattedChangeValueText: formatSignedNumber(f.change_value, isOunceOrBtc ? 2 : 0),
@@ -4446,6 +4449,93 @@
                 get refreshIntervalMs() {
                     const seconds = Number(this.snapshotData?.refreshIntervalSeconds || 60);
                     return Math.max(seconds, 5) * 1000;
+                },
+                get highlightStyle() {
+                    const allowed = ['gold_beam', 'gold_glass', 'border_glow', 'side_ribbon', 'contrast_luxe', 'emerald_luxe'];
+                    const val = this.settings?.highlight_style || 'gold_beam';
+                    return allowed.includes(val) ? val : 'gold_beam';
+                },
+                isItemHighlighted(item) {
+                    return Boolean(item && item.is_highlighted);
+                },
+                isItemSurfaceLight(item) {
+                    if (this.isItemHighlighted(item) && this.highlightStyle === 'contrast_luxe') {
+                        return !this.isLightTheme;
+                    }
+                    return this.isLightTheme;
+                },
+                highlightCardClasses(item, isMobile) {
+                    if (this.isItemHighlighted(item)) {
+                        return 'tl-hl-card tl-hl-' + this.highlightStyle + ' ' + (this.isLightTheme ? 'tl-hl-light' : 'tl-hl-dark');
+                    }
+                    if (isMobile) {
+                        return this.isLightTheme ? 'bg-white/95 border-slate-200 text-slate-900' : 'bg-slate-900/90 border-white/15 text-white';
+                    }
+                    return this.theme.card + ' ' + this.theme.cardHover;
+                },
+                highlightTitleClass(item) {
+                    if (!this.isItemHighlighted(item)) return this.theme.textPrimary;
+                    if (this.highlightStyle === 'emerald_luxe') {
+                        return this.isLightTheme ? 'text-emerald-950 font-black' : 'text-emerald-200 font-black';
+                    }
+                    return this.isItemSurfaceLight(item) ? 'text-amber-950 font-black' : 'text-amber-200 font-black';
+                },
+                highlightPriceClass(item) {
+                    if (!this.isItemHighlighted(item)) return this.theme.priceColor;
+                    if (this.highlightStyle === 'emerald_luxe') {
+                        return this.isLightTheme ? 'text-emerald-950' : 'text-emerald-100';
+                    }
+                    return this.isItemSurfaceLight(item) ? 'text-stone-950' : 'text-amber-100';
+                },
+                highlightPriceGlowClass(item) {
+                    if (!this.isItemHighlighted(item)) return this.theme.priceGlow;
+                    if (this.highlightStyle === 'emerald_luxe') {
+                        return this.isLightTheme ? 'text-emerald-950' : 'text-emerald-100 drop-shadow-[0_2px_12px_rgba(52,211,153,0.35)]';
+                    }
+                    return this.isItemSurfaceLight(item)
+                        ? 'text-stone-950 drop-shadow-[0_2px_8px_rgba(217,119,6,0.2)]'
+                        : 'text-amber-100 drop-shadow-[0_2px_14px_rgba(251,191,36,0.45)]';
+                },
+                highlightDividerClass(item) {
+                    if (this.isItemHighlighted(item) && this.highlightStyle === 'emerald_luxe') {
+                        return this.isLightTheme ? 'border-emerald-700/20' : 'border-emerald-400/20';
+                    }
+                    return this.isItemSurfaceLight(item) ? 'border-black/10' : 'border-white/15';
+                },
+                highlightLivePillClass(item) {
+                    if (this.isItemHighlighted(item)) {
+                        if (this.highlightStyle === 'emerald_luxe') {
+                            return this.isLightTheme ? 'bg-emerald-700/15 text-emerald-900 border border-emerald-700/25' : 'bg-emerald-400/15 text-emerald-200 border border-emerald-400/30';
+                        }
+                        return this.isItemSurfaceLight(item) ? 'bg-emerald-600/15 text-emerald-800 border border-emerald-700/20' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
+                    }
+                    return this.themeKey === 'imperial-onyx' ? 'neu-status-pill-dark' : (this.themeKey === 'imperial-pearl' ? 'neu-status-pill-light' : (this.isLightTheme ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'));
+                },
+                highlightUnitPillClass(item) {
+                    if (this.isItemHighlighted(item)) {
+                        if (this.highlightStyle === 'emerald_luxe') {
+                            return this.isLightTheme ? 'bg-emerald-700/10 text-emerald-950 border-emerald-700/25' : 'bg-emerald-400/15 text-emerald-100 border-emerald-400/30';
+                        }
+                        return this.isItemSurfaceLight(item) ? 'bg-stone-900/10 text-stone-900 border-stone-900/15' : 'bg-white/12 text-amber-100 border-white/20';
+                    }
+                    return this.themeKey === 'imperial-onyx' ? 'neu-unit-pill-dark' : (this.themeKey === 'imperial-pearl' ? 'neu-unit-pill-light' : (this.isLightTheme ? 'bg-slate-100 text-slate-700 border border-slate-200' : 'bg-white/10 text-white/80 border border-white/15'));
+                },
+                highlightChangePillClass(item) {
+                    if (this.isItemHighlighted(item)) {
+                        const surfLight = this.isItemSurfaceLight(item);
+                        if (item.change_percent > 0) return surfLight ? 'bg-emerald-600/15 text-emerald-800 border-emerald-700/25' : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/35';
+                        if (item.change_percent < 0) return surfLight ? 'bg-rose-600/15 text-rose-800 border-rose-700/25' : 'bg-rose-500/20 text-rose-300 border-rose-400/35';
+                        return surfLight ? 'bg-stone-900/10 text-stone-700 border-stone-900/15' : 'bg-white/10 text-slate-200 border-white/20';
+                    }
+                    return this.themeKey === 'imperial-onyx'
+                        ? (item.change_percent > 0 ? 'neu-pill-convex-dark-up' : (item.change_percent < 0 ? 'neu-pill-convex-dark-down' : 'neu-pill-convex-dark-flat'))
+                        : (this.themeKey === 'imperial-pearl'
+                            ? (item.change_percent > 0 ? 'neu-pill-convex-light-up' : (item.change_percent < 0 ? 'neu-pill-convex-light-down' : 'neu-pill-convex-light-flat'))
+                            : (this.isBingTheme
+                                ? (item.change_percent > 0 ? 'bg-emerald-500/25 text-emerald-300 border-emerald-400/50 shadow-xs' : (item.change_percent < 0 ? 'bg-rose-500/25 text-rose-300 border-rose-400/50 shadow-xs' : 'bg-white/20 text-white/90 border-white/30 shadow-xs'))
+                                : (this.isLightTheme
+                                    ? (item.change_percent > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (item.change_percent < 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-slate-100 text-slate-700 border-slate-200'))
+                                    : (item.change_percent > 0 ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25' : (item.change_percent < 0 ? 'bg-rose-500/15 text-rose-400 border-rose-500/25' : 'bg-white/5 text-slate-400 border-white/10')))));
                 },
 
                 startSlider() {

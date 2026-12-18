@@ -693,11 +693,12 @@ class AuthController extends Controller
 
         foreach ($items as $item) {
             \App\Models\DisplayItem::create([
-                'user_id' => $user->id,
-                'key'     => $item['key'],
-                'label'   => $item['label'],
-                'enabled' => true,
-                'order'   => $item['order'],
+                'user_id'        => $user->id,
+                'key'            => $item['key'],
+                'label'          => $item['label'],
+                'enabled'        => true,
+                'order'          => $item['order'],
+                'is_highlighted' => ($item['key'] === 'gold18'),
             ]);
         }
 
