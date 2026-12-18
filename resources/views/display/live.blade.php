@@ -2909,17 +2909,7 @@
                                  title="مشاهده نمودار تغییرات قیمت"
                                  class="relative overflow-hidden flex min-w-0 flex-col justify-between rounded-[1.75rem] transition-[transform,box-shadow,border-color] duration-300 h-full min-h-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
 
-                                <template x-if="isItemHighlighted(item) && highlightStyle === 'border_glow'">
-                                    <div class="tl-hl-border-layer" aria-hidden="true">
-                                        <div class="tl-hl-border-spinner"></div>
-                                        <div class="tl-hl-border-fill"></div>
-                                    </div>
-                                </template>
-                                <template x-if="isItemHighlighted(item) && highlightStyle === 'gold_beam'">
-                                    <div class="tl-hl-beam-layer" aria-hidden="true">
-                                        <div class="tl-hl-beam-streak"></div>
-                                    </div>
-                                </template>
+                                @include('partials.tile-highlight-fx', ['activeExpr' => 'isItemHighlighted(item)', 'styleExpr' => 'highlightStyle', 'small' => false])
 
                                 {{-- هدر کارت: عنوان نماد، نشانگر زنده و فلش روند اپلی --}}
                                 <div class="relative flex justify-between items-center gap-2.5 z-10">
@@ -3225,17 +3215,7 @@
                          tabindex="0"
                          title="مشاهده نمودار تغییرات قیمت"
                          class="relative overflow-hidden rounded-2xl border shadow-sm flex flex-col justify-between gap-2 min-w-0 cursor-pointer active:scale-[0.99] transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
-                        <template x-if="isItemHighlighted(item) && highlightStyle === 'border_glow'">
-                            <div class="tl-hl-border-layer" aria-hidden="true">
-                                <div class="tl-hl-border-spinner"></div>
-                                <div class="tl-hl-border-fill tl-hl-border-fill-sm"></div>
-                            </div>
-                        </template>
-                        <template x-if="isItemHighlighted(item) && highlightStyle === 'gold_beam'">
-                            <div class="tl-hl-beam-layer" aria-hidden="true">
-                                <div class="tl-hl-beam-streak"></div>
-                            </div>
-                        </template>
+                        @include('partials.tile-highlight-fx', ['activeExpr' => 'isItemHighlighted(item)', 'styleExpr' => 'highlightStyle', 'small' => true])
                         <div class="relative z-10 flex items-center justify-between gap-1.5">
                             <p class="font-black leading-snug truncate"
                                :class="[index === 0 ? 'text-base' : 'text-xs', isItemHighlighted(item) ? highlightTitleClass(item) : '']"

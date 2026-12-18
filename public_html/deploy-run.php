@@ -118,6 +118,7 @@ $criticalSyncFiles = [
     'resources/views/partials/schema-service.blade.php',
     'resources/views/partials/ui-icon.blade.php',
     'resources/views/partials/messenger-links.blade.php',
+    'resources/views/partials/tile-highlight-fx.blade.php',
     'resources/views/pages/home.blade.php',
     'resources/views/pages/about.blade.php',
     'resources/views/pages/pricing.blade.php',

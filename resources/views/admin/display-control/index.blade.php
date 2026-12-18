@@ -452,17 +452,7 @@
                         {{-- مینی پیش‌نمایش واقعی هر سبک --}}
                         <div class="tl-raw tl-hl-card rounded-2xl h-16 px-3.5 flex items-center justify-between"
                              :class="['tl-hl-' + style.id, highlightPreviewLight ? 'tl-hl-light' : 'tl-hl-dark']">
-                            <template x-if="style.id === 'border_glow'">
-                                <div class="tl-hl-border-layer" aria-hidden="true">
-                                    <div class="tl-hl-border-spinner"></div>
-                                    <div class="tl-hl-border-fill tl-hl-border-fill-sm"></div>
-                                </div>
-                            </template>
-                            <template x-if="style.id === 'gold_beam'">
-                                <div class="tl-hl-beam-layer" aria-hidden="true">
-                                    <div class="tl-hl-beam-streak"></div>
-                                </div>
-                            </template>
+                            @include('partials.tile-highlight-fx', ['activeExpr' => 'true', 'styleExpr' => 'style.id', 'small' => true])
                             <span class="relative z-10 text-xs font-black truncate"
                                   :class="previewTextTone(style.id, highlightPreviewLight).title">
                                 طلای ۱۸ عیار
@@ -496,17 +486,7 @@
                 </div>
                 <div class="tl-raw tl-hl-card rounded-2xl p-4 flex flex-col justify-between min-h-[146px]"
                      :class="['tl-hl-' + (settings.highlight_style || 'gold_beam'), highlightPreviewLight ? 'tl-hl-light' : 'tl-hl-dark']">
-                    <template x-if="(settings.highlight_style || 'gold_beam') === 'border_glow'">
-                        <div class="tl-hl-border-layer" aria-hidden="true">
-                            <div class="tl-hl-border-spinner"></div>
-                            <div class="tl-hl-border-fill tl-hl-border-fill-sm"></div>
-                        </div>
-                    </template>
-                    <template x-if="(settings.highlight_style || 'gold_beam') === 'gold_beam'">
-                        <div class="tl-hl-beam-layer" aria-hidden="true">
-                            <div class="tl-hl-beam-streak"></div>
-                        </div>
-                    </template>
+                    @include('partials.tile-highlight-fx', ['activeExpr' => 'true', 'styleExpr' => "(settings.highlight_style || 'gold_beam')", 'small' => true])
                     <div class="relative z-10 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span x-show="(settings.highlight_style || 'gold_beam') === 'gold_beam'" class="text-amber-500 text-sm leading-none" aria-hidden="true">✦</span>
@@ -678,12 +658,12 @@ function displayControlPage() {
         MAX_HIGHLIGHTED: 3,
         highlightPreviewLight: true,
         HIGHLIGHT_STYLES: [
-            { id: 'gold_beam', name: 'طلای سلطنتی با پرتو نور', desc: 'پرتو آینه‌ای مورب همراه با هاله نفس‌کش طلایی' },
-            { id: 'gold_glass', name: 'قاب طلایی مات و شیشه‌ای', desc: 'درخشش آرام لبه شیشه مات و بازتاب لطیف نور' },
-            { id: 'border_glow', name: 'حاشیه نورانی چرخان', desc: 'چرخش پیوسته طلای مذاب دور لبه همراه هاله داخلی' },
-            { id: 'side_ribbon', name: 'نوار کناری ادیتوریال', desc: 'نوار طلایی سمت راست با جریان عمودی نور مذاب' },
-            { id: 'contrast_luxe', name: 'کنتراست معکوس پیانویی', desc: 'براق ابریشمی متحرک؛ تیره روی روشن و روشن روی تیره' },
-            { id: 'emerald_luxe', name: 'اکسنت زمردی لوکس', desc: 'بازتاب تراش جواهر زمردی با تنفس نوری آرام' },
+            { id: 'gold_beam', name: 'طلای سلطنتی با گرد نور', desc: 'پرتو آینه‌ای مایع همراه با چشمک ستاره‌های طلایی' },
+            { id: 'gold_glass', name: 'آینه کریستالی منشوری', desc: 'چرخش متقابل هاله‌های منشوری و انعکاس لبه‌ها' },
+            { id: 'border_glow', name: 'مسیر لیزری دور کادر', desc: 'دو دنباله‌دار طلای مذاب چرخان دور لبه کاشی' },
+            { id: 'side_ribbon', name: 'نوار طلایی و موج راداری', desc: 'ستون نور مذاب راست با موج نوری افقی زنده' },
+            { id: 'contrast_luxe', name: 'قاب جواهرسازی پیانویی', desc: 'کنتراست معکوس، ۴ براکت زاویه‌ای ساعت‌گرد و نورافکن' },
+            { id: 'emerald_luxe', name: 'شفق زمردی و تراش الماس', desc: 'دو موج ابریشمی زمردی متقابل همراه با جرقه الماس' },
         ],
         items: [],
         message: { text: '', type: '' },
