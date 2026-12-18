@@ -118,7 +118,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
         $diag = $smsService->getDiagnostics();
         $testResult = null;
         if (request()->has('test')) {
-            $testMobile = request('test') ?: '09187009064';
+            $testMobile = request('test') ?: '09001114025';
             $testResult = $smsService->sendOtp($testMobile, (string) rand(11111, 99999));
         }
         return view('admin.sms-status', compact('diag', 'testResult'));

@@ -203,7 +203,7 @@
                         <i data-lucide="phone" class="w-4 h-4 text-emerald-500"></i>
                         <span>شماره تلفن / همراه</span>
                     </label>
-                    <input type="text" dir="ltr" x-model="form.phone" placeholder="09187009064"
+                    <input type="text" dir="ltr" x-model="form.phone" placeholder="09001114025"
                            class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40 text-left font-mono">
                 </div>
 

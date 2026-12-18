@@ -25,7 +25,7 @@
             <h2 class="font-black text-stone-900 dark:text-white text-lg">پشتیبانی تلگرام و امور مشترکین</h2>
             <p class="text-xs text-stone-500">پاسخگویی روزهای کاری از ساعت ۹ الی ۲۱</p>
             <div class="space-y-2 pt-2 text-sm font-bold">
-                <div>موبایل: <a href="tel:09187009064" dir="ltr" class="text-amber-600 dark:text-amber-400 inline-flex items-center min-h-11 hover:underline tabular-nums" style="unicode-bidi:isolate">۰۹۱۸ ۷۰۰ ۹۰۶۴</a></div>
+                <div>موبایل: <a href="tel:09001114025" dir="ltr" class="text-amber-600 dark:text-amber-400 inline-flex items-center min-h-11 hover:underline tabular-nums" style="unicode-bidi:isolate">۰۹۰۰ ۱۱۱ ۴۰۲۵</a></div>
                 <div>تلفن ثابت: <a href="tel:08135229063" dir="ltr" class="text-amber-600 dark:text-amber-400 inline-flex items-center min-h-11 hover:underline tabular-nums" style="unicode-bidi:isolate">۰۸۱-۳۵۲۲۹۰۶۳</a></div>
             </div>
         </div>
@@ -37,7 +37,7 @@
             <h2 class="font-black text-stone-900 dark:text-white text-lg">ارتباط مستقیم در پیام‌رسان‌ها</h2>
             <p class="text-xs text-stone-500">مشاوره آنلاین و ارسال راهنماها</p>
             <div class="space-y-2 pt-2 text-sm font-bold">
-                <div>تلگرام، روبیکا، بله و ایتا: <span dir="ltr" class="text-amber-600 dark:text-amber-400 inline-flex items-center min-h-11 tabular-nums" style="unicode-bidi:isolate">۰۹۱۸ ۷۰۰ ۹۰۶۴</span></div>
+                <div>تلگرام، روبیکا، بله و ایتا: <span dir="ltr" class="text-amber-600 dark:text-amber-400 inline-flex items-center min-h-11 tabular-nums" style="unicode-bidi:isolate">۰۹۰۰ ۱۱۱ ۴۰۲۵</span></div>
                 <div class="flex flex-wrap items-center gap-2 pt-1">
                     @include('partials.messenger-links')
                 </div>

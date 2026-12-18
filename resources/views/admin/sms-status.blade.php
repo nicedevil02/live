@@ -91,7 +91,7 @@
         </p>
 
         <form method="GET" action="{{ route('admin.sms-status') }}" class="flex flex-col sm:flex-row gap-3">
-            <input type="text" name="test" value="{{ request('test', '09187009064') }}" placeholder="09187009064"
+            <input type="text" name="test" value="{{ request('test', '09001114025') }}" placeholder="09001114025"
                    class="flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500" dir="ltr">
             <button type="submit" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-md shadow-amber-500/20 transition-all flex items-center justify-center gap-2 shrink-0">
                 <span>🚀 ارسال پیامک تستی با s.api.ir</span>

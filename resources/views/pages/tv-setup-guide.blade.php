@@ -231,9 +231,9 @@
     <div class="text-center space-y-4 pt-4">
         <p class="text-stone-600 dark:text-stone-400 text-xs sm:text-sm">به راهنمایی فنی یا نصب تلفنی نیاز دارید؟ تیم پشتیبانی طلالایو در کنار شماست.</p>
         <div class="flex flex-wrap items-center justify-center gap-3">
-            <a href="tel:09187009064" class="min-h-11 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs transition-colors shadow-xs inline-flex items-center gap-2 cursor-pointer">
+            <a href="tel:09001114025" class="min-h-11 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs transition-colors shadow-xs inline-flex items-center gap-2 cursor-pointer">
                 <span>تماس با پشتیبانی فنی:</span>
-                <span class="font-mono tabular-nums" dir="ltr">0918 700 9064</span>
+                <span class="font-mono tabular-nums" dir="ltr">0900 111 4025</span>
             </a>
             <a href="{{ route('admin.register') }}" class="min-h-11 px-5 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-800 dark:text-stone-200 font-bold text-xs transition-colors shadow-xs inline-flex items-center justify-center cursor-pointer">
                 ثبت نام و اتصال اولین تلویزیون

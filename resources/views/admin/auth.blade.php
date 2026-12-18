@@ -715,9 +715,9 @@
     <footer class="w-full max-w-md mx-auto pb-1 sm:pb-2 shrink-0 space-y-2 text-center">
         <div class="flex items-center justify-center gap-3 text-xs text-stone-600 dark:text-stone-400 flex-wrap px-2">
             <span>نیاز به راهنمایی تلفنی دارید؟</span>
-            <a href="tel:09187009064" class="inline-flex items-center gap-1 text-stone-800 dark:text-stone-200 hover:text-amber-700 dark:hover:text-amber-400 transition-colors font-bold">
+            <a href="tel:09001114025" class="inline-flex items-center gap-1 text-stone-800 dark:text-stone-200 hover:text-amber-700 dark:hover:text-amber-400 transition-colors font-bold">
                 @include('partials.ui-icon', ['name' => 'phone', 'class' => 'w-3.5 h-3.5 text-amber-700 dark:text-amber-400'])
-                <span dir="ltr" class="font-mono text-xs tabular-nums">0918 700 9064</span>
+                <span dir="ltr" class="font-mono text-xs tabular-nums">0900 111 4025</span>
             </a>
             <span class="text-stone-400 dark:text-stone-700">&bull;</span>
             <a href="https://t.me/talalive" rel="noopener noreferrer" target="_blank" class="inline-flex items-center gap-1.5 text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-400 transition-colors font-semibold">

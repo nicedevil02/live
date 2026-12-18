@@ -71,12 +71,12 @@ class AuthController extends Controller
 
             // بررسی تایید بودن اکانت
             if (!$user->is_approved && !$user->is_super_admin) {
-                return back()->withInput($request->only('email'))->withErrors(['email' => 'حساب کاربری شما در انتظار تأیید است. جهت فعال‌سازی فوری با پشتیبانی فنی طلالایو تماس بگیرید: ۰۹۱۸۷۰۰۹۰۶۴']);
+                return back()->withInput($request->only('email'))->withErrors(['email' => 'حساب کاربری شما در انتظار تأیید است. جهت فعال‌سازی فوری با پشتیبانی فنی طلالایو تماس بگیرید: ۰۹۰۰۱۱۱۴۰۲۵']);
             }
 
             // بررسی انقضای حساب کاربری
             if ($user->expires_at && $user->expires_at->isPast() && !$user->is_super_admin) {
-                return back()->withInput($request->only('email'))->withErrors(['email' => 'اعتبار حساب کاربری شما به پایان رسیده است. جهت تمدید اشتراک با پشتیبانی فنی طلالایو تماس بگیرید: ۰۹۱۸۷۰۰۹۰۶۴']);
+                return back()->withInput($request->only('email'))->withErrors(['email' => 'اعتبار حساب کاربری شما به پایان رسیده است. جهت تمدید اشتراک با پشتیبانی فنی طلالایو تماس بگیرید: ۰۹۰۰۱۱۱۴۰۲۵']);
             }
 
             Auth::login($user, $request->boolean('remember'));
@@ -130,11 +130,11 @@ class AuthController extends Controller
         }
 
         if (!$user->is_approved && !$user->is_super_admin) {
-            return response()->json(['success' => false, 'message' => 'حساب شما در انتظار تأیید است. جهت فعال‌سازی فوری با پشتیبانی فنی طلالایو تماس بگیرید: ۰۹۱۸۷۰۰۹۰۶۴'], 403);
+            return response()->json(['success' => false, 'message' => 'حساب شما در انتظار تأیید است. جهت فعال‌سازی فوری با پشتیبانی فنی طلالایو تماس بگیرید: ۰۹۰۰۱۱۱۴۰۲۵'], 403);
         }
 
         if ($user->expires_at && $user->expires_at->isPast() && !$user->is_super_admin) {
-            return response()->json(['success' => false, 'message' => 'اعتبار زمانی حساب شما به پایان رسیده است. جهت تمدید اشتراک با پشتیبانی فنی طلالایو تماس بگیرید: ۰۹۱۸۷۰۰۹۰۶۴'], 403);
+            return response()->json(['success' => false, 'message' => 'اعتبار زمانی حساب شما به پایان رسیده است. جهت تمدید اشتراک با پشتیبانی فنی طلالایو تماس بگیرید: ۰۹۰۰۱۱۱۴۰۲۵'], 403);
         }
 
         // ایجاد جدول otp_verifications در صورت عدم اجرا
@@ -223,11 +223,11 @@ class AuthController extends Controller
         }
 
         if (!$user->is_approved && !$user->is_super_admin) {
-            return back()->withErrors(['phone' => 'حساب کاربری شما در انتظار تأیید است. تماس با پشتیبانی فنی طلالایو: ۰۹۱۸۷۰۰۹۰۶۴']);
+            return back()->withErrors(['phone' => 'حساب کاربری شما در انتظار تأیید است. تماس با پشتیبانی فنی طلالایو: ۰۹۰۰۱۱۱۴۰۲۵']);
         }
 
         if ($user->expires_at && $user->expires_at->isPast() && !$user->is_super_admin) {
-            return back()->withErrors(['phone' => 'اعتبار زمانی حساب شما به پایان رسیده است. تماس با پشتیبانی فنی طلالایو: ۰۹۱۸۷۰۰۹۰۶۴']);
+            return back()->withErrors(['phone' => 'اعتبار زمانی حساب شما به پایان رسیده است. تماس با پشتیبانی فنی طلالایو: ۰۹۰۰۱۱۱۴۰۲۵']);
         }
 
         // بررسی کد پیامکی
@@ -598,7 +598,7 @@ class AuthController extends Controller
             'email'    => 'nullable|string|email|max:255|unique:users,email',
         ], [
             'name.required' => 'نام گالری / طلافروشی الزامی است.',
-            'phone.regex'   => 'فرمت شماره موبایل نامعتبر است (مثال: 09187009064).',
+            'phone.regex'   => 'فرمت شماره موبایل نامعتبر است (مثال: 09001114025).',
             'phone.unique'  => 'این شماره موبایل قبلاً در سامانه ثبت شده است. لطفاً وارد شوید.',
             'otp.required'  => 'کد تأیید ۵ رقمی پیامک‌شده را وارد کنید.',
             'otp.size'      => 'کد تأیید باید ۵ رقم باشد.',

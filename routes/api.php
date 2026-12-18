@@ -8,7 +8,6 @@ Route::get('/display/snapshot/{username}', [PublicDisplayController::class, 'sna
 Route::get('/display/chart/{username}/{symbol}', [PublicDisplayController::class, 'chartData'])->middleware('throttle:120,1')->name('api.display.chart');
 Route::get('/display/health/{username}', [PublicDisplayController::class, 'health']);
 Route::get('/tv/check/{session_code}', [PublicDisplayController::class, 'checkPairingStatus']);
-Route::get('/tv/qr/{code}', [PublicDisplayController::class, 'qrCode'])->middleware('throttle:60,1');
 Route::get('/tv/version', [PublicDisplayController::class, 'tvVersion']);
 Route::post('/tv/register-session', [PublicDisplayController::class, 'registerSession']);
 Route::post('/tv/magic-sms', [PublicDisplayController::class, 'sendMagicSms'])->middleware('throttle:5,1');

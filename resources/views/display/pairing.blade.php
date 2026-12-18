@@ -712,7 +712,7 @@
 
                 <div class="tv-support-line">
                     <span>پس از اتصال، با خاموش و روشن کردن تلویزیون دیگر نیازی به ثبت مجدد کد نیست.</span>
-                    <span>پشتیبانی تلفنی: <span class="tv-support-phone">0918-700-9064</span></span>
+                    <span>پشتیبانی تلفنی: <span class="tv-support-phone">0900-111-4025</span></span>
                 </div>
             </div>
 

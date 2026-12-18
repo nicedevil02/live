@@ -18,7 +18,7 @@ class SmsService
         $this->token      = config('services.s_api.token', 'YHXBYFzp8RGLVUgspjKKtwrm/h4WkEKr2zRHnmv2t3auZQKdvKmz4hdD6H8WwQoYYg6ONc9bEO6pMf5rnLoo4y1d5G3uFr1FmOUs+kzq0Os=');
         $this->endpoint   = config('services.s_api.endpoint', 'https://s.api.ir/api/sw1/SmsOTP');
         $this->template   = (int) config('services.s_api.template', 1);
-        $this->adminPhone = config('services.s_api.admin_phone', '09187009064');
+        $this->adminPhone = config('services.s_api.admin_phone', '09001114025');
     }
 
     /**

@@ -437,7 +437,7 @@ class PublicPageController extends Controller
         
         $demoSetting = [
             'shop_name' => 'گالری نمونه طلالایو',
-            'phone' => '۰۹۱۸۷۰۰۹۰۶۴',
+            'phone' => '۰۹۰۰۱۱۱۴۰۲۵',
             'instagram' => 'talalive.ir',
             'rubika' => 'talalive',
             'theme_mode' => 'light-modern',

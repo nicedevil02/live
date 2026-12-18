@@ -477,9 +477,9 @@
     <div class="flex items-center justify-between p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/40 text-xs">
         <span class="text-slate-500 dark:text-slate-400 text-[11px]">پشتیبانی و هماهنگی واریز:</span>
         <div class="flex items-center gap-2">
-            <a href="tel:09187009064" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-200 text-slate-800 dark:text-slate-200 font-bold text-[11px] flex items-center gap-1 border border-slate-200 dark:border-slate-700">
+            <a href="tel:09001114025" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-200 text-slate-800 dark:text-slate-200 font-bold text-[11px] flex items-center gap-1 border border-slate-200 dark:border-slate-700">
                 <i data-lucide="phone" class="w-3 h-3 text-amber-500"></i>
-                <span>۰۹۱۸۷۰۰۹۰۶۴</span>
+                <span>۰۹۰۰۱۱۱۴۰۲۵</span>
             </a>
             <a href="https://t.me/talalive" rel="noopener noreferrer" target="_blank" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-[11px] flex items-center gap-1">
                 <span>پشتیبانی تلگرام</span>

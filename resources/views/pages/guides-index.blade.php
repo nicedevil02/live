@@ -334,8 +334,8 @@
             کارشناسان طلالایو آماده ارائه مشاوره رایگان تلفنی جهت انتخاب بهترین سایز تلویزیون، تنظیمات مغازه و راه‌اندازی سامانه هستند.
         </p>
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a href="tel:09187009064" class="w-full sm:w-auto min-h-11 px-8 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm transition-colors shadow-sm inline-flex items-center justify-center">
-                تماس مستقیم با مدیریت: ۰۹۱۸۷۰۰۹۰۶۴
+            <a href="tel:09001114025" class="w-full sm:w-auto min-h-11 px-8 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm transition-colors shadow-sm inline-flex items-center justify-center">
+                تماس مستقیم با مدیریت: ۰۹۰۰۱۱۱۴۰۲۵
             </a>
             <a href="{{ route('admin.register') }}" class="w-full sm:w-auto min-h-11 px-8 py-3.5 rounded-xl bg-stone-800 border border-stone-700 hover:bg-stone-700 text-white font-bold text-sm transition-colors shadow-sm inline-flex items-center justify-center">
                 ثبت‌نام و آزمایش رایگان

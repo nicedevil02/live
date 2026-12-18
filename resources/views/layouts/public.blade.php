@@ -115,7 +115,7 @@
           "contactPoint": [
             {
               "@@type": "ContactPoint",
-              "telephone": "+989187009064",
+              "telephone": "+989001114025",
               "contactType": "customer support",
               "areaServed": "IR",
               "availableLanguage": ["Persian"]
@@ -223,13 +223,13 @@
                 {{-- ابزارهای سریع سربرگ --}}
                 <div class="flex items-center gap-2 shrink-0">
                     {{-- شماره تماس پشتیبانی --}}
-                    <a href="tel:09187009064"
+                    <a href="tel:09001114025"
                        aria-label="تماس تلفنی با پشتیبانی طلالایو"
                        dir="ltr"
                        class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/60 dark:hover:bg-white/5 text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-400 transition-colors text-xs font-semibold"
-                       title="تماس تلفنی با پشتیبانی: ۰۹۱۸۷۰۰۹۰۶۴">
+                       title="تماس تلفنی با پشتیبانی: ۰۹۰۰۱۱۱۴۰۲۵">
                         @include('partials.ui-icon', ['name' => 'phone', 'class' => 'w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                        <bdi dir="ltr" class="tabular-nums">0918 700 9064</bdi>
+                        <bdi dir="ltr" class="tabular-nums">0900 111 4025</bdi>
                     </a>
 
                     {{-- دانلود اپ تلویزیون --}}
@@ -395,7 +395,7 @@
                     <div class="flex items-center gap-3 flex-wrap">
                         <div class="flex items-center gap-1.5">
                             @include('partials.ui-icon', ['name' => 'phone', 'class' => 'w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0'])
-                            <a href="tel:09187009064" class="hover:text-amber-700 dark:hover:text-amber-400 tabular-nums font-semibold" dir="ltr">0918 700 9064</a>
+                            <a href="tel:09001114025" class="hover:text-amber-700 dark:hover:text-amber-400 tabular-nums font-semibold" dir="ltr">0900 111 4025</a>
                         </div>
                         <span class="text-stone-400">&middot;</span>
                         <div class="flex items-center gap-1.5">
@@ -504,7 +504,7 @@
                 تمامی حقوق مادی و معنوی برای سامانه ابری تابلوی طلافروشی طلالایو (TalaLive.ir) محفوظ است &copy; {{ \App\Models\User::jalaliYear() }}.
             </div>
             <div class="flex items-center gap-4 text-stone-600 dark:text-stone-400">
-                <span>پشتیبانی فنی: <a href="tel:09187009064" class="hover:text-amber-700 dark:hover:text-amber-400 tabular-nums font-semibold" dir="ltr"><bdi dir="ltr">0918 700 9064</bdi></a></span>
+                <span>پشتیبانی فنی: <a href="tel:09001114025" class="hover:text-amber-700 dark:hover:text-amber-400 tabular-nums font-semibold" dir="ltr"><bdi dir="ltr">0900 111 4025</bdi></a></span>
             </div>
         </div>
     </footer>

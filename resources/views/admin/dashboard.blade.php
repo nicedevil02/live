@@ -355,7 +355,7 @@
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
                     <span>پشتیبانی تلگرام</span>
                 </a>
-                <a href="tel:09187009064" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs transition-colors flex items-center justify-center" title="تماس: ۰۹۱۸۷۰۰۹۰۶۴" aria-label="تماس تلفنی پشتیبانی">
+                <a href="tel:09001114025" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs transition-colors flex items-center justify-center" title="تماس: ۰۹۰۰۱۱۱۴۰۲۵" aria-label="تماس تلفنی پشتیبانی">
                     <i data-lucide="phone" class="w-3.5 h-3.5"></i>
                 </a>
             </div>
@@ -419,7 +419,7 @@
                             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
                             <span>پشتیبانی تلگرام</span>
                         </a>
-                        <a href="tel:09187009064" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs transition-colors flex items-center justify-center" title="تماس: ۰۹۱۸۷۰۰۹۰۶۴" aria-label="تماس تلفنی پشتیبانی">
+                        <a href="tel:09001114025" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs transition-colors flex items-center justify-center" title="تماس: ۰۹۰۰۱۱۱۴۰۲۵" aria-label="تماس تلفنی پشتیبانی">
                             <i data-lucide="phone" class="w-3.5 h-3.5"></i>
                         </a>
                     </div>
@@ -453,7 +453,7 @@
                             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
                             <span>پشتیبانی تلگرام</span>
                         </a>
-                        <a href="tel:09187009064" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs transition-colors flex items-center justify-center" title="تماس: ۰۹۱۸۷۰۰۹۰۶۴" aria-label="تماس تلفنی پشتیبانی">
+                        <a href="tel:09001114025" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs transition-colors flex items-center justify-center" title="تماس: ۰۹۰۰۱۱۱۴۰۲۵" aria-label="تماس تلفنی پشتیبانی">
                             <i data-lucide="phone" class="w-3.5 h-3.5"></i>
                         </a>
                     </div>

@@ -73,7 +73,7 @@
           "contactPoint" => [
             [
               "@type" => "ContactPoint",
-              "telephone" => "+989187009064",
+              "telephone" => "+989001114025",
               "contactType" => "customer support",
               "areaServed" => "IR",
               "availableLanguage" => ["Persian"]
@@ -623,7 +623,7 @@
                     <div class="relative z-10 w-full tl-glass-deck rounded-2xl p-4 text-center text-xs space-y-2">
                         <p class="text-stone-700 dark:text-stone-300 font-semibold text-[11px]">پشتیبانی و راه‌اندازی فوری تابلوی طلافروشی:</p>
                         <p class="text-amber-800 dark:text-amber-400 font-bold text-sm tracking-wider font-mono tabular-nums" dir="ltr">
-                            <a href="tel:09187009064" class="hover:underline">0918 700 9064</a>
+                            <a href="tel:09001114025" class="hover:underline">0900 111 4025</a>
                             &nbsp;&middot;&nbsp;
                             <a href="tel:08135229063" class="hover:underline">081 3522 9063</a>
                         </p>
@@ -760,9 +760,9 @@
                 </div>
 
                 <div class="flex items-center gap-3 shrink-0 flex-wrap justify-center">
-                    <a href="tel:09187009064" class="min-h-11 px-5 py-2.5 rounded-xl tl-btn-bullion font-bold text-xs flex items-center gap-2 cursor-pointer">
+                    <a href="tel:09001114025" class="min-h-11 px-5 py-2.5 rounded-xl tl-btn-bullion font-bold text-xs flex items-center gap-2 cursor-pointer">
                         <span>تماس مستقیم با پشتیبانی:</span>
-                        <span class="font-mono text-sm tabular-nums" dir="ltr">0918 700 9064</span>
+                        <span class="font-mono text-sm tabular-nums" dir="ltr">0900 111 4025</span>
                     </a>
                     <a href="https://t.me/talalive" target="_blank" rel="noopener noreferrer" class="min-h-11 px-4 py-2.5 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 font-semibold text-xs flex items-center gap-2 cursor-pointer">
                         @include('partials.ui-icon', ['name' => 'send', 'class' => 'w-4 h-4 shrink-0'])

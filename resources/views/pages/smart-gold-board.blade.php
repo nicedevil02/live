@@ -391,9 +391,9 @@
                     <span>شروع فوری و ثبت‌نام گالری</span>
                     @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-4 h-4'])
                 </a>
-                <a href="tel:09187009064" class="w-full sm:w-auto min-h-11 px-8 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-stone-50 font-bold text-sm transition-colors inline-flex items-center justify-center gap-2">
+                <a href="tel:09001114025" class="w-full sm:w-auto min-h-11 px-8 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-stone-50 font-bold text-sm transition-colors inline-flex items-center justify-center gap-2">
                     @include('partials.ui-icon', ['name' => 'phone', 'class' => 'w-4 h-4 text-amber-400'])
-                    <span>تماس با واحد پشتیبانی: ۰۹۱۸۷۰۰۹۰۶۴</span>
+                    <span>تماس با واحد پشتیبانی: ۰۹۰۰۱۱۱۴۰۲۵</span>
                 </a>
             </div>
         </div>
