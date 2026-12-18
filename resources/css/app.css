@@ -848,6 +848,39 @@ html.dark .tl-admin table tbody tr:hover {
     to { transform: translate3d(-50%, -50%, 0) rotate(360deg); }
 }
 
+@keyframes tl-hl-aura {
+    0%, 100% { opacity: 0.16; }
+    50% { opacity: 0.68; }
+}
+
+@keyframes tl-hl-glass-glint {
+    0% { transform: translate3d(-220%, 0, 0) rotate(22deg); opacity: 0; }
+    8% { opacity: 0.85; }
+    30% { transform: translate3d(380%, 0, 0) rotate(22deg); opacity: 0.85; }
+    36%, 100% { transform: translate3d(380%, 0, 0) rotate(22deg); opacity: 0; }
+}
+
+@keyframes tl-hl-ribbon-drop {
+    0% { transform: translate3d(0, -115%, 0); opacity: 0; }
+    12% { opacity: 1; }
+    62% { transform: translate3d(0, 235%, 0); opacity: 1; }
+    72%, 100% { transform: translate3d(0, 235%, 0); opacity: 0; }
+}
+
+@keyframes tl-hl-satin-glide {
+    0% { transform: translate3d(-190%, 0, 0) rotate(24deg); opacity: 0; }
+    10% { opacity: 0.9; }
+    42% { transform: translate3d(280%, 0, 0) rotate(24deg); opacity: 0.9; }
+    48%, 100% { transform: translate3d(280%, 0, 0) rotate(24deg); opacity: 0; }
+}
+
+@keyframes tl-hl-facet-sweep {
+    0% { transform: translate3d(-210%, 0, 0) rotate(27deg); opacity: 0; }
+    8% { opacity: 0.95; }
+    32% { transform: translate3d(370%, 0, 0) rotate(27deg); opacity: 0.95; }
+    38%, 100% { transform: translate3d(370%, 0, 0) rotate(27deg); opacity: 0; }
+}
+
 .tl-hl-beam-layer {
     position: absolute;
     inset: 0;
@@ -891,7 +924,7 @@ html.dark .tl-admin table tbody tr:hover {
     );
 }
 
-/* ۱. طلای سلطنتی با پرتو آینه‌ای (gold_beam) */
+/* ۱. طلای سلطنتی با پرتو آینه‌ای و هاله نفس‌کش طلایی (gold_beam) */
 .tl-hl-gold_beam.tl-hl-dark {
     background: linear-gradient(145deg, rgba(69, 26, 3, 0.94) 0%, rgba(28, 25, 23, 0.96) 52%, rgba(120, 53, 15, 0.86) 100%) !important;
     border: 1.5px solid rgba(251, 191, 36, 0.68) !important;
@@ -902,8 +935,19 @@ html.dark .tl-admin table tbody tr:hover {
     border: 1.5px solid rgba(217, 119, 6, 0.65) !important;
     box-shadow: 0 12px 28px -10px rgba(217, 119, 6, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
 }
+.tl-hl-gold_beam::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at 82% 18%, rgba(251, 191, 36, 0.34) 0%, transparent 56%);
+    pointer-events: none;
+    z-index: 0;
+    will-change: opacity;
+    animation: tl-hl-aura 4.8s ease-in-out infinite;
+}
 
-/* ۲. قاب طلایی مات و شیشه‌ای بدون انیمیشن (gold_glass) */
+/* ۲. قاب طلایی مات و شیشه‌ای با انعکاس آرام نور (gold_glass) */
 .tl-hl-gold_glass.tl-hl-dark {
     background: linear-gradient(160deg, rgba(30, 27, 24, 0.92) 0%, rgba(15, 23, 42, 0.94) 100%) !important;
     border: 2px solid rgba(251, 191, 36, 0.72) !important;
@@ -914,8 +958,51 @@ html.dark .tl-admin table tbody tr:hover {
     border: 2px solid rgba(180, 83, 9, 0.62) !important;
     box-shadow: 0 10px 24px -10px rgba(180, 83, 9, 0.22), inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 0 20px rgba(245, 158, 11, 0.09) !important;
 }
+.tl-hl-gold_glass::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 5%, rgba(254, 240, 138, 0.9) 50%, transparent 95%);
+    pointer-events: none;
+    z-index: 2;
+    will-change: opacity;
+    animation: tl-hl-aura 3.8s ease-in-out infinite;
+}
+.tl-hl-gold_glass::after {
+    content: '';
+    position: absolute;
+    top: -110%;
+    bottom: -110%;
+    left: 0;
+    width: 34%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(254, 243, 199, 0.16) 40%,
+        rgba(255, 255, 255, 0.36) 50%,
+        rgba(254, 243, 199, 0.16) 60%,
+        transparent 100%
+    );
+    pointer-events: none;
+    z-index: 1;
+    will-change: transform, opacity;
+    animation: tl-hl-glass-glint 8.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.tl-hl-gold_glass.tl-hl-light::after {
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(251, 191, 36, 0.12) 40%,
+        rgba(255, 255, 255, 0.65) 50%,
+        rgba(251, 191, 36, 0.12) 60%,
+        transparent 100%
+    );
+}
 
-/* ۳. حاشیه نورانی چرخان GPU (border_glow) */
+/* ۳. حاشیه نورانی چرخان GPU با هاله داخلی نفس‌کش (border_glow) */
 .tl-hl-border_glow {
     border: none !important;
     background: rgba(251, 191, 36, 0.22) !important;
@@ -924,6 +1011,17 @@ html.dark .tl-admin table tbody tr:hover {
 .tl-hl-border_glow.tl-hl-light {
     background: rgba(217, 119, 6, 0.18) !important;
     box-shadow: 0 10px 24px -10px rgba(217, 119, 6, 0.28) !important;
+}
+.tl-hl-border_glow::after {
+    content: '';
+    position: absolute;
+    inset: 2.5px;
+    border-radius: inherit;
+    background: radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.22) 0%, transparent 62%);
+    pointer-events: none;
+    z-index: 1;
+    will-change: opacity;
+    animation: tl-hl-aura 3.6s ease-in-out infinite;
 }
 .tl-hl-border-layer {
     position: absolute;
@@ -942,33 +1040,37 @@ html.dark .tl-admin table tbody tr:hover {
     background: conic-gradient(
         from 0deg,
         transparent 0deg,
-        rgba(251, 191, 36, 0.22) 38deg,
-        #fde68a 68deg,
-        #f59e0b 98deg,
-        transparent 145deg,
+        rgba(251, 191, 36, 0.18) 32deg,
+        #f59e0b 58deg,
+        #fef9c3 76deg,
+        #f59e0b 94deg,
+        transparent 138deg,
         transparent 180deg,
-        rgba(251, 191, 36, 0.22) 218deg,
-        #fde68a 248deg,
-        #f59e0b 278deg,
-        transparent 325deg
+        rgba(251, 191, 36, 0.18) 212deg,
+        #f59e0b 238deg,
+        #fef9c3 256deg,
+        #f59e0b 274deg,
+        transparent 318deg
     );
     transform: translate3d(-50%, -50%, 0) rotate(0deg);
     will-change: transform;
-    animation: tl-hl-spin 6.5s linear infinite;
+    animation: tl-hl-spin 5.8s linear infinite;
 }
 .tl-hl-border_glow.tl-hl-light .tl-hl-border-spinner {
     background: conic-gradient(
         from 0deg,
         transparent 0deg,
-        rgba(217, 119, 6, 0.25) 38deg,
-        #f59e0b 72deg,
-        #b45309 106deg,
-        transparent 150deg,
+        rgba(217, 119, 6, 0.22) 32deg,
+        #d97706 60deg,
+        #fde68a 78deg,
+        #b45309 98deg,
+        transparent 142deg,
         transparent 180deg,
-        rgba(217, 119, 6, 0.25) 218deg,
-        #f59e0b 252deg,
-        #b45309 286deg,
-        transparent 330deg
+        rgba(217, 119, 6, 0.22) 212deg,
+        #d97706 240deg,
+        #fde68a 258deg,
+        #b45309 278deg,
+        transparent 322deg
     );
 }
 .tl-hl-border-fill {
@@ -988,7 +1090,7 @@ html.dark .tl-admin table tbody tr:hover {
     background: linear-gradient(155deg, #fffdf9 0%, #fef9eb 100%);
 }
 
-/* ۴. نوار کناری ادیتوریال (side_ribbon) */
+/* ۴. نوار کناری ادیتوریال با حرکت عمودی نور مذاب (side_ribbon) */
 .tl-hl-side_ribbon.tl-hl-dark {
     background: linear-gradient(270deg, rgba(245, 158, 11, 0.22) 0%, rgba(15, 23, 42, 0.94) 55%, rgba(15, 23, 42, 0.96) 100%) !important;
     border: 1px solid rgba(251, 191, 36, 0.35) !important;
@@ -1006,12 +1108,25 @@ html.dark .tl-admin table tbody tr:hover {
     right: 0;
     bottom: 0;
     width: 6px;
-    background: linear-gradient(180deg, #fde68a 0%, #f59e0b 52%, #b45309 100%);
+    background: linear-gradient(180deg, #b45309 0%, #f59e0b 52%, #b45309 100%);
     z-index: 2;
     pointer-events: none;
 }
+.tl-hl-side_ribbon::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 6px;
+    height: 46%;
+    background: linear-gradient(180deg, transparent 0%, #fef9c3 48%, #ffffff 54%, transparent 100%);
+    z-index: 3;
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: tl-hl-ribbon-drop 4.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
 
-/* ۵. کنتراست معکوس پیانویی (contrast_luxe) */
+/* ۵. کنتراست معکوس پیانویی با درخشش ابریشمی لاک پیانو (contrast_luxe) */
 .tl-hl-contrast_luxe.tl-hl-dark {
     background: linear-gradient(145deg, #fffdf8 0%, #f7efe0 65%, #ede0c6 100%) !important;
     border: 1.5px solid rgba(251, 191, 36, 0.72) !important;
@@ -1024,8 +1139,38 @@ html.dark .tl-admin table tbody tr:hover {
     box-shadow: 0 14px 34px -10px rgba(15, 23, 42, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
     color: #fafaf9 !important;
 }
+.tl-hl-contrast_luxe::after {
+    content: '';
+    position: absolute;
+    top: -110%;
+    bottom: -110%;
+    left: 0;
+    width: 56%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.12) 42%,
+        rgba(255, 255, 255, 0.46) 50%,
+        rgba(255, 255, 255, 0.12) 58%,
+        transparent 100%
+    );
+    pointer-events: none;
+    z-index: 1;
+    will-change: transform, opacity;
+    animation: tl-hl-satin-glide 9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.tl-hl-contrast_luxe.tl-hl-light::after {
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(251, 191, 36, 0.06) 38%,
+        rgba(254, 243, 199, 0.22) 50%,
+        rgba(251, 191, 36, 0.06) 62%,
+        transparent 100%
+    );
+}
 
-/* ۶. اکسنت زمردی لوکس (emerald_luxe) */
+/* ۶. اکسنت زمردی لوکس با بازتاب تراش جواهر و هاله نفس‌کش (emerald_luxe) */
 .tl-hl-emerald_luxe.tl-hl-dark {
     background: linear-gradient(145deg, #064e3b 0%, #042f2e 60%, #022c22 100%) !important;
     border: 1.5px solid rgba(52, 211, 153, 0.68) !important;
@@ -1036,10 +1181,59 @@ html.dark .tl-admin table tbody tr:hover {
     border: 1.5px solid rgba(5, 150, 105, 0.58) !important;
     box-shadow: 0 12px 26px -10px rgba(5, 150, 105, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
 }
+.tl-hl-emerald_luxe::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at 18% 15%, rgba(52, 211, 153, 0.38) 0%, transparent 56%);
+    pointer-events: none;
+    z-index: 0;
+    will-change: opacity;
+    animation: tl-hl-aura 4.2s ease-in-out infinite;
+}
+.tl-hl-emerald_luxe::after {
+    content: '';
+    position: absolute;
+    top: -115%;
+    bottom: -115%;
+    left: 0;
+    width: 40%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(110, 231, 183, 0.14) 38%,
+        rgba(236, 253, 245, 0.45) 50%,
+        rgba(110, 231, 183, 0.14) 62%,
+        transparent 100%
+    );
+    pointer-events: none;
+    z-index: 1;
+    will-change: transform, opacity;
+    animation: tl-hl-facet-sweep 7.2s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+.tl-hl-emerald_luxe.tl-hl-light::after {
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(16, 185, 129, 0.10) 38%,
+        rgba(255, 255, 255, 0.68) 50%,
+        rgba(16, 185, 129, 0.10) 62%,
+        transparent 100%
+    );
+}
 
 /* احترام به حالت سبک تلویزیون (eco-mode) و کاهش حرکت سیستم */
 .eco-mode .tl-hl-beam-layer,
-.eco-mode .tl-hl-border-spinner {
+.eco-mode .tl-hl-border-spinner,
+.eco-mode .tl-hl-gold_beam::after,
+.eco-mode .tl-hl-gold_glass::before,
+.eco-mode .tl-hl-gold_glass::after,
+.eco-mode .tl-hl-border_glow::after,
+.eco-mode .tl-hl-side_ribbon::after,
+.eco-mode .tl-hl-contrast_luxe::after,
+.eco-mode .tl-hl-emerald_luxe::before,
+.eco-mode .tl-hl-emerald_luxe::after {
     animation: none !important;
     display: none !important;
 }
@@ -1048,10 +1242,22 @@ html.dark .tl-admin table tbody tr:hover {
 }
 @media (prefers-reduced-motion: reduce) {
     .tl-hl-beam-streak,
-    .tl-hl-border-spinner {
+    .tl-hl-border-spinner,
+    .tl-hl-gold_beam::after,
+    .tl-hl-gold_glass::before,
+    .tl-hl-gold_glass::after,
+    .tl-hl-border_glow::after,
+    .tl-hl-side_ribbon::after,
+    .tl-hl-contrast_luxe::after,
+    .tl-hl-emerald_luxe::before,
+    .tl-hl-emerald_luxe::after {
         animation: none !important;
     }
-    .tl-hl-beam-layer {
+    .tl-hl-beam-layer,
+    .tl-hl-gold_glass::after,
+    .tl-hl-side_ribbon::after,
+    .tl-hl-contrast_luxe::after,
+    .tl-hl-emerald_luxe::after {
         display: none !important;
     }
 }
