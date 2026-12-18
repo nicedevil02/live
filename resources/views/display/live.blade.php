@@ -2522,9 +2522,122 @@
                                 </div>
                             </template>
 
-                            {{-- حالت ۲: راهنمای هوشمند ویترین (با فونت درشت و خوانا) --}}
+                            {{-- حالت ۲: پیش‌نمایش عکس‌دار مخصوص مالک یا راهنمای هوشمند ویترین --}}
                             <template x-if="settings.empty_showcase_mode !== 'custom_message'">
-                                <div class="relative w-full h-full flex flex-col justify-between p-6 xl:p-8 overflow-hidden select-none animate-fadeIn">
+                                <div class="relative w-full h-full overflow-hidden select-none">
+                                    @if($isOwnerOnWeb ?? false)
+                                    {{-- پیش‌نمایش ویترین عکس‌دار واقعی فقط برای مالک گالری (به مشتریان و تلویزیون نشان داده نمی‌شود) --}}
+                                    <div x-show="!ownerSampleShowGuide"
+                                         class="relative w-full h-full overflow-hidden"
+                                         style="contain: paint layout; isolation: isolate;">
+                                        <template x-for="(sample, sIdx) in ownerSampleSlides" :key="sample.image">
+                                            <div class="absolute inset-0 transition-opacity duration-700 ease-in-out overflow-hidden"
+                                                 :class="sIdx === ownerSampleIndex ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'">
+                                                <img :src="sample.image"
+                                                     decoding="async"
+                                                     :alt="sample.title"
+                                                     class="apple-zoom-img"
+                                                     :class="sIdx === ownerSampleIndex && !ecoMode && !sliderPaused ? 'is-zooming' : ''"
+                                                     :style="'--zoom-duration: ' + (Math.max(Number(settings?.slider_interval_sec) || 8, 3)) + 's;'">
+                                            </div>
+                                        </template>
+
+                                        {{-- نوار پیشرفت اسلایدهای نمونه --}}
+                                        <div class="absolute top-5 right-6 flex items-center gap-1.5 z-30 pointer-events-auto" dir="rtl">
+                                            <template x-for="(sample, sIdx) in ownerSampleSlides" :key="'bar-' + sIdx">
+                                                <button type="button"
+                                                        @click="ownerSampleIndex = sIdx"
+                                                        :aria-label="'نمایش نمونه ' + (sIdx + 1)"
+                                                        class="h-1.5 w-12 rounded-full overflow-hidden transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                                        :class="sIdx === ownerSampleIndex ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]' : 'bg-white/35 hover:bg-white/60'"></button>
+                                            </template>
+                                        </div>
+
+                                        {{-- برچسب واضح نمونه نمایشی مخصوص مالک --}}
+                                        <div class="absolute top-4 left-4 z-30 flex items-center gap-2 rounded-full bg-slate-950/85 border border-amber-400/60 px-3.5 py-1.5 text-amber-200 backdrop-blur-md shadow-xl">
+                                            <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0" aria-hidden="true"></span>
+                                            <span class="text-xs font-black">نمونه نمایشی · فقط برای شما</span>
+                                        </div>
+
+                                        {{-- گرادیان محافظتی زیرین --}}
+                                        <div :class="isLightTheme ? 'slider-scrim-bottom-light' : 'slider-scrim-bottom-dark'"></div>
+
+                                        {{-- داک شیشه‌ای اطلاعات نمونه با قیمت زنده طلای ۱۸ عیار --}}
+                                        <div class="slider-glass-dock">
+                                            <div :class="[theme.headerBg || theme.card || 'neu-card-light-modern', 'slider-info-card-adaptive']"
+                                                 class="relative overflow-hidden border shadow-2xl space-y-2.5">
+                                                <div class="flex flex-row items-end justify-between gap-3">
+                                                    <div class="min-w-0 flex-1">
+                                                        <p :class="[theme.textPrimary, isLightTheme ? 'drop-shadow-sm' : 'drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]']"
+                                                           class="break-words text-xl xl:text-2xl font-black leading-tight line-clamp-1"
+                                                           x-text="activeOwnerSample.title"></p>
+                                                        <div class="mt-2 flex items-center gap-1.5 flex-wrap">
+                                                            <template x-if="Boolean(settings.show_weight ?? true)">
+                                                                <span :class="isLightTheme ? 'slider-chip-light' : 'slider-chip-dark'" class="slider-chip">
+                                                                    <span class="opacity-80">وزن:</span>
+                                                                    <span class="tabular-nums font-black" :class="isLightTheme ? 'text-amber-700' : 'text-amber-300'" x-text="activeOwnerSample.weight_gram"></span>
+                                                                    <span class="opacity-80">گرم</span>
+                                                                </span>
+                                                            </template>
+                                                            <template x-if="Boolean(settings.show_labor ?? true)">
+                                                                <span :class="isLightTheme ? 'slider-chip-light' : 'slider-chip-dark'" class="slider-chip">
+                                                                    <span class="opacity-80">اجرت ساخت:</span>
+                                                                    <span class="tabular-nums font-black" :class="isLightTheme ? 'text-amber-700' : 'text-amber-300'" x-text="formatNumber(activeOwnerSample.labor_fee)"></span>
+                                                                    <span class="opacity-80">تومان</span>
+                                                                </span>
+                                                            </template>
+                                                            <template x-if="Boolean(settings.show_profit ?? true)">
+                                                                <span :class="isLightTheme ? 'slider-chip-light' : 'slider-chip-dark'" class="slider-chip">
+                                                                    <span class="opacity-80">سود:</span>
+                                                                    <span class="tabular-nums font-black" :class="isLightTheme ? 'text-amber-700' : 'text-amber-300'" x-text="activeOwnerSample.profit_value + '%'"></span>
+                                                                </span>
+                                                            </template>
+                                                        </div>
+                                                    </div>
+                                                    <div :class="[theme.heroCard || (isLightTheme ? 'neu-hero-gold-pearl' : 'neu-hero-gold-imperial'), 'slider-price-badge-adaptive']" class="shrink-0">
+                                                        <div class="flex items-center justify-between gap-2 mb-0.5">
+                                                            <span :class="isLightTheme ? 'text-amber-950 font-black' : 'text-amber-300 drop-shadow-sm font-black'" class="text-[9px] xl:text-[10px]">مبلغ نهایی ویترین</span>
+                                                        </div>
+                                                        <template x-if="ownerSampleFinalPrice > 0">
+                                                            <div class="flex items-baseline gap-1.5 justify-between">
+                                                                <span :class="isLightTheme ? 'text-amber-950 drop-shadow-sm' : 'text-white drop-shadow-[0_2px_12px_rgba(251,191,36,0.6)]'"
+                                                                      class="text-xl xl:text-2xl font-black tabular-nums tracking-tight"
+                                                                      x-text="formatNumber(ownerSampleFinalPrice)"></span>
+                                                                <span :class="isLightTheme ? 'text-amber-900 font-bold' : 'text-amber-300 font-bold'" class="text-xs font-black whitespace-nowrap">تومان</span>
+                                                            </div>
+                                                        </template>
+                                                        <template x-if="ownerSampleFinalPrice <= 0">
+                                                            <span :class="isLightTheme ? 'text-amber-900 bg-amber-100/80 border border-amber-300' : 'text-amber-200 bg-amber-950/80 border border-amber-500/40'"
+                                                                  class="text-[11px] font-black rounded-lg px-2 py-0.5 block text-center">در حال استعلام نرخ...</span>
+                                                        </template>
+                                                    </div>
+                                                </div>
+
+                                                <div class="pt-2.5 border-t flex items-center justify-between gap-2 flex-wrap"
+                                                     :class="isLightTheme ? 'border-slate-300/70' : 'border-white/15'">
+                                                    <span class="text-[11px] font-bold" :class="isLightTheme ? 'text-slate-700' : 'text-slate-200'">
+                                                        به مشتریان مغازه نمایش داده نمی‌شود
+                                                    </span>
+                                                    <div class="flex items-center gap-2">
+                                                        <button type="button"
+                                                                @click="ownerSampleShowGuide = true"
+                                                                class="min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                                                :class="isLightTheme ? 'bg-white/90 hover:bg-white border-slate-300 text-slate-800' : 'bg-slate-900/85 hover:bg-slate-800 border-white/20 text-slate-100'">
+                                                            مشاهده راهنما
+                                                        </button>
+                                                        <a href="{{ route('admin.products.index') }}"
+                                                           class="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 text-xs font-black transition-colors cursor-pointer shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-200">
+                                                            <svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                                            <span>افزودن محصول واقعی</span>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endif
+
+                                <div @if($isOwnerOnWeb ?? false) x-show="ownerSampleShowGuide" @endif class="relative w-full h-full flex flex-col justify-between p-6 xl:p-8 overflow-hidden select-none animate-fadeIn">
                                     <!-- نورپردازی پس‌زمینه ملایم لوکس -->
                                     <div class="absolute -top-20 -right-20 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-20"
                                          :class="isLightTheme ? 'bg-amber-400' : 'bg-amber-500'"></div>
@@ -2729,9 +2842,12 @@
                                     <div class="relative z-10 pt-3 border-t flex items-center justify-between gap-2"
                                          :class="isLightTheme ? 'border-slate-200 text-slate-600' : 'border-white/10 text-slate-300'">
                                         @if($isOwnerOnWeb ?? false)
-                                            <span class="text-xs xl:text-sm font-bold opacity-90">
-                                                ثبت عکس زیورآلات با محاسبه خودکار قیمت روز
-                                            </span>
+                                            <button type="button"
+                                                    @click="ownerSampleShowGuide = false"
+                                                    class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                                    :class="isLightTheme ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800' : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'">
+                                                <span>بازگشت به نمونه عکس‌دار</span>
+                                            </button>
                                             <a href="{{ route('admin.products.index') }}"
                                                class="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 text-xs xl:text-sm font-black transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
                                                 <span>افزودن اولین محصول به ویترین</span>
@@ -2743,6 +2859,7 @@
                                             <span class="text-xs xl:text-sm font-mono opacity-70">talalive.ir/admin</span>
                                         @endif
                                     </div>
+                                </div>
                                 </div>
                             </template>
                         </div>
@@ -3242,26 +3359,78 @@
             </div>
 
             @if($isOwnerOnWeb ?? false)
-                {{-- کارت معرفی ویترین در نمای موبایل برای مالک گالری پیش از افزودن محصول --}}
+                {{-- پیش‌نمایش عکس‌دار ویترین در نمای موبایل فقط برای مالک گالری پیش از افزودن اولین محصول --}}
                 <div x-show="!isShowcaseHidden && !activeProduct && settings.empty_showcase_mode !== 'custom_message'"
-                     class="rounded-2xl border p-4 space-y-3"
+                     class="rounded-2xl border overflow-hidden"
                      :class="isLightTheme ? 'bg-white/95 border-slate-200 text-slate-900 shadow-sm' : 'bg-slate-900/90 border-white/15 text-white shadow-md'">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="space-y-1 min-w-0">
-                            <h3 class="text-sm font-black leading-snug">ویترین عکس‌دار گالری شما</h3>
-                            <p class="text-xs leading-relaxed opacity-85">
-                                با بارگذاری تصویر هر کار به همراه وزن و اجرت، قیمت نهایی فروش بر پایه نرخ لحظه‌ای طلای ۱۸ عیار به‌طور خودکار محاسبه و در تابلو نمایش داده می‌شود.
-                            </p>
+                    <div class="relative aspect-[4/3] w-full bg-slate-950 overflow-hidden">
+                        <img :src="activeOwnerSample.image"
+                             :alt="activeOwnerSample.title"
+                             decoding="async"
+                             class="w-full h-full object-cover object-center">
+                        <div class="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full bg-slate-950/85 border border-amber-400/60 px-3 py-1 text-[11px] font-black text-amber-200 backdrop-blur-md">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400" aria-hidden="true"></span>
+                            <span>نمونه نمایشی · فقط برای شما</span>
                         </div>
-                        <span class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-500 flex items-center justify-center shrink-0" aria-hidden="true">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-                        </span>
+                        <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
+                            <button type="button"
+                                    @click="prevOwnerSample()"
+                                    aria-label="نمونه قبلی"
+                                    class="w-10 h-10 rounded-full bg-slate-950/75 border border-white/25 text-white flex items-center justify-center backdrop-blur-sm cursor-pointer active:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                                <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </button>
+                            <button type="button"
+                                    @click="nextOwnerSample()"
+                                    aria-label="نمونه بعدی"
+                                    class="w-10 h-10 rounded-full bg-slate-950/75 border border-white/25 text-white flex items-center justify-center backdrop-blur-sm cursor-pointer active:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                                <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                            </button>
+                        </div>
                     </div>
-                    <a href="{{ route('admin.products.index') }}"
-                       class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 text-xs font-black transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
-                        <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-                        <span>افزودن محصول به ویترین</span>
-                    </a>
+                    <div class="p-4 space-y-3">
+                        <div class="space-y-1.5">
+                            <h3 class="text-sm font-black leading-snug" x-text="activeOwnerSample.title"></h3>
+                            <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                                <span x-show="Boolean(settings.show_weight ?? true)"
+                                      class="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 border"
+                                      :class="isLightTheme ? 'bg-slate-100 border-slate-200 text-slate-800' : 'bg-white/5 border-white/15 text-slate-200'">
+                                    <span>وزن:</span>
+                                    <span class="tabular-nums font-black" x-text="activeOwnerSample.weight_gram"></span>
+                                    <span>گرم</span>
+                                </span>
+                                <span x-show="Boolean(settings.show_labor ?? true)"
+                                      class="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 border"
+                                      :class="isLightTheme ? 'bg-slate-100 border-slate-200 text-slate-800' : 'bg-white/5 border-white/15 text-slate-200'">
+                                    <span>اجرت:</span>
+                                    <span class="tabular-nums font-black" x-text="formatNumber(activeOwnerSample.labor_fee)"></span>
+                                    <span>تومان</span>
+                                </span>
+                                <span x-show="Boolean(settings.show_profit ?? true)"
+                                      class="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 border"
+                                      :class="isLightTheme ? 'bg-slate-100 border-slate-200 text-slate-800' : 'bg-white/5 border-white/15 text-slate-200'">
+                                    <span>سود:</span>
+                                    <span class="tabular-nums font-black" x-text="activeOwnerSample.profit_value + '%'"></span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t"
+                             :class="isLightTheme ? 'border-slate-200' : 'border-white/10'">
+                            <span class="text-xs font-bold opacity-75">مبلغ نهایی ویترین</span>
+                            <div x-show="ownerSampleFinalPrice > 0" class="flex items-baseline gap-1">
+                                <span class="text-lg font-black tabular-nums text-amber-500" x-text="formatNumber(ownerSampleFinalPrice)"></span>
+                                <span class="text-xs font-bold opacity-80">تومان</span>
+                            </div>
+                            <span x-show="ownerSampleFinalPrice <= 0" class="text-xs font-bold text-amber-500">در حال استعلام نرخ...</span>
+                        </div>
+                        <p class="text-[11px] leading-relaxed opacity-75">
+                            این نمونه به مشتریان مغازه نمایش داده نمی‌شود و قیمت آن بر پایه نرخ لحظه‌ای طلای ۱۸ عیار محاسبه شده است.
+                        </p>
+                        <a href="{{ route('admin.products.index') }}"
+                           class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 text-xs font-black transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                            <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                            <span>افزودن محصول واقعی به ویترین</span>
+                        </a>
+                    </div>
                 </div>
             @endif
 
@@ -3890,6 +4059,45 @@
                     { key: 'dark-glass', label: 'سرمه‌ای تیره', swatch: '#0f172a' },
                     { key: 'gold-royal', label: 'طلایی تیره', swatch: '#451a03' }
                 ],
+                @if($isOwnerOnWeb ?? false)
+                ownerSampleShowGuide: false,
+                ownerSampleIndex: 0,
+                ownerSampleSlides: [
+                    {
+                        title: 'گردنبند طلای ۱۸ عیار',
+                        image: '/images/demo-showcase/necklace.webp',
+                        weight_gram: 6.45,
+                        labor_fee: 2200000,
+                        profit_type: 'percent',
+                        profit_value: 7
+                    },
+                    {
+                        title: 'دستبند کارتیه طلای ۱۸ عیار',
+                        image: '/images/demo-showcase/bracelet.webp',
+                        weight_gram: 9.8,
+                        labor_fee: 3100000,
+                        profit_type: 'percent',
+                        profit_value: 7
+                    }
+                ],
+                get activeOwnerSample() {
+                    return this.ownerSampleSlides[this.ownerSampleIndex] || this.ownerSampleSlides[0];
+                },
+                get ownerSampleFinalPrice() {
+                    const s = this.activeOwnerSample;
+                    const gold18 = this.snapshotData.priceFeed?.find(p => p.symbol === 'gold18')?.value;
+                    if (!s || !gold18 || Number(gold18) <= 0) return 0;
+                    const base = (Number(gold18) * Number(s.weight_gram)) + Number(s.labor_fee || 0);
+                    const profit = base * (Number(s.profit_value || 0) / 100);
+                    return Math.round(base + profit);
+                },
+                nextOwnerSample() {
+                    this.ownerSampleIndex = (this.ownerSampleIndex + 1) % this.ownerSampleSlides.length;
+                },
+                prevOwnerSample() {
+                    this.ownerSampleIndex = (this.ownerSampleIndex - 1 + this.ownerSampleSlides.length) % this.ownerSampleSlides.length;
+                },
+                @endif
                 currentTehranMinutes: (typeof initialSnapshot?.tehranMinutes === 'number') ? initialSnapshot.tehranMinutes : null,
                 tehranAnchorMinutes: (typeof initialSnapshot?.tehranMinutes === 'number') ? initialSnapshot.tehranMinutes : null,
                 tehranAnchorPerfMs: (typeof performance !== 'undefined') ? performance.now() : 0,
@@ -4269,6 +4477,11 @@
                         } else {
                             // چرخش خودکار اسلایدهای راهنمای ویترین در حالت بدون محصول
                             this.emptyGuideIndex = (this.emptyGuideIndex + 1) % 3;
+                            @if($isOwnerOnWeb ?? false)
+                            if (!this.ownerSampleShowGuide && this.ownerSampleSlides.length > 1) {
+                                this.ownerSampleIndex = (this.ownerSampleIndex + 1) % this.ownerSampleSlides.length;
+                            }
+                            @endif
                         }
                     }, Math.max(intervalSec, 3) * 1000);
                 },

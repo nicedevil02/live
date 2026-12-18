@@ -202,6 +202,8 @@ $criticalSyncFiles = [
     'public_html/downloads/talalive-tv.json',
     'public_html/downloads/talalive-tv-legacy.json',
     'public_html/downloads/talalive-tv-legacy.apk',
+    'public_html/images/demo-showcase/necklace.webp',
+    'public_html/images/demo-showcase/bracelet.webp',
     'public_html/deploy-run.php',
 ];
 
