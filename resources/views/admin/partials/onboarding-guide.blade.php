@@ -3,7 +3,12 @@
     $guideUser = auth()->user();
     $guideShortUrl = url('/' . $guideUser->username);
     $guideShortDisplay = preg_replace('#^https?://#i', '', $guideShortUrl);
-    $guideAutoOpen = (bool) session('show_onboarding_tour', false);
+    $connectTvRequested = request()->boolean('connect_tv');
+    $isDashboardRoute = request()->routeIs('admin.dashboard');
+    $pulledPendingTour = ($connectTvRequested || $isDashboardRoute)
+        ? (bool) session()->pull('pending_onboarding_tour', false)
+        : false;
+    $guideAutoOpen = (bool) session('show_onboarding_tour', false) || $connectTvRequested || $pulledPendingTour;
     $tvApkUrl = config('tv.apk_url', url('/downloads/talalive-tv.apk'));
     $tvApkVersion = config('tv.latest_version', '1.1.0');
 @endphp

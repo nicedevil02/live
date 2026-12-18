@@ -462,4 +462,28 @@ class DisplaySettingController extends Controller
             'hide_showcase' => (bool) $settings->hide_showcase,
         ]);
     }
+
+    /**
+     * تغییر فوری پوسته تابلو از نوار خوش‌آمدگویی مالک روی صفحه نمایشگر زنده
+     */
+    public function updateQuickTheme(Request $request)
+    {
+        self::ensureBoardEnhancementColumnsExist();
+        $validated = $request->validate([
+            'theme_mode' => ['required', 'string', Rule::in(self::VALID_THEMES)],
+        ]);
+
+        $settings = DisplaySetting::firstOrCreate(['user_id' => auth()->id()]);
+        $settings->theme_mode = $validated['theme_mode'];
+        $settings->auto_theme_enabled = false;
+        $settings->published_at = now();
+        $settings->save();
+
+        return response()->json([
+            'success'      => true,
+            'theme_mode'   => $settings->theme_mode,
+            'published_at' => $settings->toArray()['published_at'] ?? $settings->published_at->toISOString(),
+            'message'      => 'پوسته تابلوی گالری ذخیره شد.',
+        ]);
+    }
 }

@@ -729,12 +729,19 @@ class AuthController extends Controller
         if ($this->handlePendingPairing($user)) {
             return redirect()->route('admin.dashboard')
                 ->with('show_onboarding_tour', true)
-                ->with('success_pair', 'ثبت‌نام با موفقیت انجام شد و تلویزیون مغازه شما متصل گردید! 🎉');
+                ->with('success_pair', 'ثبت‌نام با موفقیت انجام شد و تلویزیون مغازه شما متصل گردید!');
         }
 
-        return redirect()->route('admin.dashboard')
-            ->with('show_onboarding_tour', true)
-            ->with('success', 'به سامانه طلالایو خوش آمدید! دوره آزمایشی ۱۴ روزه گالری شما با موفقیت فعال شد.');
+        // ذخیره پایدار در سشن تا نمایش تابلوی زنده باعث سوختن پیام در ریدایرکت اول نشود
+        session([
+            'pending_onboarding_tour' => true,
+            'pending_welcome_notice'  => 'به سامانه طلالایو خوش آمدید! دوره آزمایشی ۱۴ روزه گالری شما با موفقیت فعال شد.',
+        ]);
+
+        return redirect()->route('display.live', [
+            'username' => $user->username,
+            'welcome'  => 1,
+        ]);
     }
 
     /**

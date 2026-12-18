@@ -81,7 +81,16 @@ class PublicDisplayController extends Controller
         $galleryIntro = "تابلوی اعلام قیمت لحظه‌ای طلا، مسکوکات و تتر {$galleryDisplayName} واقع در {$cityFullDisplay}. نرخ‌ها به صورت خودکار و برخط مطابق آخرین نوسانات بازار طلا و اتحادیه به‌روزرسانی می‌شوند.";
         $phone = $user->displaySetting?->phone ?? '';
 
-        $isNoIndex = $isExpired || $request->has('tv') || $request->has('app');
+        $isTv = $request->boolean('tv');
+        $isApp = $request->boolean('app');
+        $isPreview = $request->has('preview_theme');
+        $isOwnerOnWeb = auth()->check()
+            && ((int) auth()->id() === (int) $user->id)
+            && !$isTv
+            && !$isApp
+            && !$isPreview;
+        $isWelcome = $isOwnerOnWeb && $request->boolean('welcome');
+        $isNoIndex = $isExpired || $isTv || $isApp || $request->has('welcome') || $isPreview;
 
         $response = response()->view('display.live', [
             'snapshot'           => $snapshot,
@@ -99,8 +108,10 @@ class PublicDisplayController extends Controller
             'metaDescription'    => $metaDescription,
             'phone'              => $phone,
             'isExpired'          => $isExpired,
-            'isTv'               => $request->boolean('tv'),
-            'isApp'              => $request->boolean('app'),
+            'isTv'               => $isTv,
+            'isApp'              => $isApp,
+            'isOwnerOnWeb'       => $isOwnerOnWeb,
+            'isWelcome'          => $isWelcome,
             'isNoIndex'          => $isNoIndex,
             'subscriptionWarning'=> $snapshot['subscriptionWarning'] ?? null,
         ]);

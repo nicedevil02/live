@@ -7,7 +7,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="TalaLive">
-    <meta name="robots" content="{{ (($isExpired ?? false) || ($isTv ?? false) || ($isApp ?? false) || request()->has('tv') || request()->has('app')) ? 'noindex, follow' : 'index, follow, max-image-preview:large' }}">
+    <meta name="robots" content="{{ (($isNoIndex ?? false) || ($isExpired ?? false) || ($isTv ?? false) || ($isApp ?? false) || request()->has('tv') || request()->has('app')) ? 'noindex, follow' : 'index, follow, max-image-preview:large' }}">
     <title>{{ $pageTitle ?? ("قیمت لحظه‌ای طلا و سکه — " . ($galleryDisplayName ?? 'گالری طلا') . " در " . ($cityFullDisplay ?? $cityName ?? 'ایران') . " | طلالایو") }}</title>
     <meta name="description" content="{{ $metaDescription ?? ("مشاهده آنلاین قیمت لحظه‌ای طلا ۱۸ عیار، سکه و مسکوکات در " . ($galleryDisplayName ?? 'گالری طلا') . " " . ($cityFullDisplay ?? $cityName ?? '') . ". نرخ‌های بروزرسانی شده متصل به شبکه ابری طلالایو.") }}">
     <link rel="canonical" href="{{ url('/' . ($username ?? '')) }}">
@@ -2728,10 +2728,20 @@
                                     <!-- نوار فوتر کارت راهنما -->
                                     <div class="relative z-10 pt-3 border-t flex items-center justify-between gap-2"
                                          :class="isLightTheme ? 'border-slate-200 text-slate-600' : 'border-white/10 text-slate-300'">
-                                        <span class="text-xs xl:text-sm font-bold opacity-85">
-                                            ثبت و ویرایش محصولات: <span class="text-amber-500 font-black">پنل کاربری طلالایو</span>
-                                        </span>
-                                        <span class="text-xs xl:text-sm font-mono opacity-70">talalive.ir/admin</span>
+                                        @if($isOwnerOnWeb ?? false)
+                                            <span class="text-xs xl:text-sm font-bold opacity-90">
+                                                ثبت عکس زیورآلات با محاسبه خودکار قیمت روز
+                                            </span>
+                                            <a href="{{ route('admin.products.index') }}"
+                                               class="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 text-xs xl:text-sm font-black transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+                                                <span>افزودن اولین محصول به ویترین</span>
+                                            </a>
+                                        @else
+                                            <span class="text-xs xl:text-sm font-bold opacity-85">
+                                                ثبت و ویرایش محصولات: <span class="text-amber-500 font-black">پنل کاربری طلالایو</span>
+                                            </span>
+                                            <span class="text-xs xl:text-sm font-mono opacity-70">talalive.ir/admin</span>
+                                        @endif
                                     </div>
                                 </div>
                             </template>
@@ -3017,8 +3027,12 @@
         {{-- نمای اختصاصی موبایل مشتریان (هنگام اسکن QR روی گوشی هوشمند - فقط روی موبایل رندر می‌شود) --}}
         <template x-if="isMobileCustomerView">
         <section dir="rtl"
+                 @if($isOwnerOnWeb ?? false)
+                 :class="[(connectionState !== 'online' || (snapshotData?.isStale ?? false)) ? 'pt-11' : 'pt-4', ownerDockExpanded ? 'pb-72' : 'pb-24']"
+                 @else
                  :class="(connectionState !== 'online' || (snapshotData?.isStale ?? false)) ? 'pt-11' : 'pt-4'"
-                 class="relative z-20 mx-auto w-full max-w-md px-3.5 pb-8 space-y-3.5">
+                 @endif
+                 class="relative z-20 mx-auto w-full max-w-md px-3.5 {{ ($isOwnerOnWeb ?? false) ? '' : 'pb-8' }} space-y-3.5">
 
             {{-- هدر گالری در موبایل --}}
             <header class="rounded-2xl border p-4 backdrop-blur-md space-y-3"
@@ -3227,6 +3241,30 @@
                 <p class="text-xs leading-relaxed opacity-80" x-text="settings.empty_showcase_text || ''"></p>
             </div>
 
+            @if($isOwnerOnWeb ?? false)
+                {{-- کارت معرفی ویترین در نمای موبایل برای مالک گالری پیش از افزودن محصول --}}
+                <div x-show="!isShowcaseHidden && !activeProduct && settings.empty_showcase_mode !== 'custom_message'"
+                     class="rounded-2xl border p-4 space-y-3"
+                     :class="isLightTheme ? 'bg-white/95 border-slate-200 text-slate-900 shadow-sm' : 'bg-slate-900/90 border-white/15 text-white shadow-md'">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="space-y-1 min-w-0">
+                            <h3 class="text-sm font-black leading-snug">ویترین عکس‌دار گالری شما</h3>
+                            <p class="text-xs leading-relaxed opacity-85">
+                                با بارگذاری تصویر هر کار به همراه وزن و اجرت، قیمت نهایی فروش بر پایه نرخ لحظه‌ای طلای ۱۸ عیار به‌طور خودکار محاسبه و در تابلو نمایش داده می‌شود.
+                            </p>
+                        </div>
+                        <span class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-500 flex items-center justify-center shrink-0" aria-hidden="true">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                        </span>
+                    </div>
+                    <a href="{{ route('admin.products.index') }}"
+                       class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 text-xs font-black transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                        <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                        <span>افزودن محصول به ویترین</span>
+                    </a>
+                </div>
+            @endif
+
             {{-- فوتر موبایل --}}
             <footer class="pt-2 pb-4 text-center text-[11px] font-semibold opacity-75 space-y-1">
                 <p>
@@ -3306,6 +3344,116 @@
                         title="نمودار تغییرات قیمت"></iframe>
             </div>
         </template>
+
+        @if($isOwnerOnWeb ?? false)
+            {{-- نوار شناور مدیریت سریع و خوش‌آمدگویی ویژه مالک گالری در مرورگر وب (غیرفعال در حالت تلویزیون/اپ و نامرئی برای مشتریان) --}}
+            <div x-show="ownerDockExpanded && !activeChartUrl && !showDisconnectModal"
+                 x-cloak
+                 dir="rtl"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 translate-y-4"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 translate-y-0"
+                 x-transition:leave-end="opacity-0 translate-y-4"
+                 style="padding-bottom: max(0.875rem, env(safe-area-inset-bottom));"
+                 class="fixed bottom-3 inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-2xl z-[240] rounded-2xl bg-slate-950/95 text-slate-100 border border-amber-400/50 shadow-2xl p-3.5 sm:p-4 space-y-3 select-auto">
+
+                {{-- سربرگ نوار --}}
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0 space-y-0.5">
+                        <p class="text-xs sm:text-sm font-black text-amber-300 leading-snug">
+                            <span x-text="isWelcomeVisit ? 'تابلوی زنده «{{ $galleryDisplayName ?? 'گالری شما' }}» آماده است' : 'مدیریت سریع تابلوی گالری'"></span>
+                        </p>
+                        <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+                            <span x-text="isWelcomeVisit ? '۱۴ روز تست رایگان فعال شد · برای مشاهده نمودار روی هر کارت قیمت بزنید' : 'تغییر فوری پوسته یا ورود به پنل تنظیمات و اتصال تلویزیون'"></span>
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span x-show="ownerThemeSavedNote"
+                              x-cloak
+                              aria-live="polite"
+                              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-bold">
+                            <svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span x-text="ownerThemeSavedNote"></span>
+                        </span>
+
+                        <button type="button"
+                                @click="collapseOwnerDock()"
+                                aria-label="جمع کردن نوار مدیریت"
+                                title="جمع کردن نوار"
+                                class="min-w-[44px] min-h-[44px] rounded-xl bg-slate-800/90 hover:bg-slate-700 active:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                            <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- انتخاب آنی پوسته و جابجایی نمای موبایل / تلویزیون --}}
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-slate-800/90">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[11px] font-bold text-slate-400 ml-1">پوسته تابلو:</span>
+                        <template x-for="t in ownerQuickThemes" :key="t.key">
+                            <button type="button"
+                                    @click="selectOwnerQuickTheme(t.key)"
+                                    :aria-pressed="themeKey === t.key"
+                                    :disabled="ownerThemeSaving"
+                                    class="min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                                    :class="themeKey === t.key
+                                        ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                                        : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white'">
+                                <span class="w-3 h-3 rounded-full border border-white/30 shrink-0" aria-hidden="true" :style="{ backgroundColor: t.swatch }"></span>
+                                <span x-text="t.label"></span>
+                            </button>
+                        </template>
+                    </div>
+
+                    <button x-show="isMobileViewport"
+                            x-cloak
+                            type="button"
+                            @click="forceTvView ? setMobileView() : forceTvLayout()"
+                            :aria-pressed="forceTvView"
+                            class="min-h-[44px] w-full sm:w-auto px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 active:bg-slate-900 text-xs font-bold text-amber-300 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                        <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+                        <span x-text="forceTvView ? 'بازگشت به نمای موبایل مشتری' : 'پیش‌نمایش نمای عریض تلویزیون'"></span>
+                    </button>
+                </div>
+
+                {{-- دکمه‌های ورود به پنل کاربری و اتصال تلویزیون --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <a href="{{ route('admin.dashboard') }}"
+                       class="min-h-[46px] px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-black text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-200">
+                        <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                        <span>ورود به پنل کاربری و تنظیمات تابلو</span>
+                    </a>
+                    <a href="{{ route('admin.dashboard', ['connect_tv' => 1]) }}"
+                       class="min-h-[46px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-800 text-white border border-slate-600 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                        <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+                        <span>اتصال به تلویزیون مغازه</span>
+                    </a>
+                </div>
+            </div>
+
+            {{-- دکمه جمع‌وجور همیشگی بازگشت به پنل کاربری پس از بستن نوار خوش‌آمد --}}
+            <div x-show="!ownerDockExpanded && !activeChartUrl && !showDisconnectModal"
+                 x-cloak
+                 dir="rtl"
+                 style="padding-bottom: env(safe-area-inset-bottom);"
+                 class="fixed bottom-3 left-3 z-[240] flex items-center gap-1.5 select-auto">
+                <a href="{{ route('admin.dashboard') }}"
+                   class="min-h-[44px] px-4 py-2 rounded-xl bg-slate-950/95 hover:bg-slate-900 active:bg-slate-950 text-amber-300 border border-amber-400/50 font-black text-xs inline-flex items-center gap-2 shadow-xl transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                    <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                    <span>پنل کاربری گالری</span>
+                </a>
+                <button type="button"
+                        @click="expandOwnerDock()"
+                        aria-label="باز کردن نوار تنظیمات سریع تابلو"
+                        title="تنظیمات سریع تابلو"
+                        class="min-w-[44px] min-h-[44px] rounded-xl bg-slate-950/95 hover:bg-slate-900 active:bg-slate-950 text-slate-200 border border-slate-700 inline-flex items-center justify-center shadow-xl transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                    <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>
+                </button>
+            </div>
+        @endif
     </main>
 
     {{-- Loading Screen --}}
@@ -3730,6 +3878,18 @@
                 forceTvView: (function() {
                     try { return sessionStorage.getItem('display_force_tv') === '1'; } catch (e) { return false; }
                 })(),
+                isOwnerOnWeb: {{ ($isOwnerOnWeb ?? false) ? 'true' : 'false' }},
+                isWelcomeVisit: {{ ($isWelcome ?? false) ? 'true' : 'false' }},
+                ownerDockExpanded: {{ ($isWelcome ?? false) ? 'true' : 'false' }},
+                ownerThemeSaving: false,
+                ownerThemeSavedNote: '',
+                ownerThemeTimer: null,
+                ownerQuickThemes: [
+                    { key: 'light-modern', label: 'روشن طلایی', swatch: '#f8fafc' },
+                    { key: 'imperial-onyx', label: 'مشکی سلطنتی', swatch: '#1c1917' },
+                    { key: 'dark-glass', label: 'سرمه‌ای تیره', swatch: '#0f172a' },
+                    { key: 'gold-royal', label: 'طلایی تیره', swatch: '#451a03' }
+                ],
                 currentTehranMinutes: (typeof initialSnapshot?.tehranMinutes === 'number') ? initialSnapshot.tehranMinutes : null,
                 tehranAnchorMinutes: (typeof initialSnapshot?.tehranMinutes === 'number') ? initialSnapshot.tehranMinutes : null,
                 tehranAnchorPerfMs: (typeof performance !== 'undefined') ? performance.now() : 0,
@@ -3837,6 +3997,52 @@
                 setMobileView() {
                     this.forceTvView = false;
                     try { sessionStorage.removeItem('display_force_tv'); } catch (e) {}
+                },
+                collapseOwnerDock() {
+                    this.ownerDockExpanded = false;
+                },
+                expandOwnerDock() {
+                    this.ownerDockExpanded = true;
+                },
+                async selectOwnerQuickTheme(themeMode) {
+                    if (!this.isOwnerOnWeb || !THEMES[themeMode] || this.ownerThemeSaving) return;
+
+                    this.previewTheme = '';
+                    if (this.snapshotData && this.snapshotData.settings) {
+                        this.snapshotData.settings.theme_mode = themeMode;
+                        this.snapshotData.settings.auto_theme_enabled = false;
+                    }
+
+                    this.ownerThemeSaving = true;
+                    if (this.ownerThemeTimer) clearTimeout(this.ownerThemeTimer);
+
+                    try {
+                        const res = await fetch('{{ ($isOwnerOnWeb ?? false) ? route('admin.quick-theme.update') : '' }}', {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': '{{ ($isOwnerOnWeb ?? false) ? csrf_token() : '' }}'
+                            },
+                            body: JSON.stringify({ theme_mode: themeMode })
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (res.ok) {
+                            if (data.published_at && this.snapshotData && this.snapshotData.settings) {
+                                this.snapshotData.settings.published_at = data.published_at;
+                            }
+                            this.ownerThemeSavedNote = 'پوسته ذخیره شد';
+                        } else {
+                            this.ownerThemeSavedNote = data.message || 'خطا در ذخیره پوسته';
+                        }
+                    } catch (e) {
+                        this.ownerThemeSavedNote = 'خطا در ذخیره پوسته';
+                    } finally {
+                        this.ownerThemeSaving = false;
+                        this.ownerThemeTimer = setTimeout(() => {
+                            this.ownerThemeSavedNote = '';
+                        }, 2500);
+                    }
                 },
                 updateViewportMode() {
                     this.isMobileViewport = (window.innerWidth < 768) && (window.innerHeight > window.innerWidth);
@@ -4497,6 +4703,12 @@
                         return;
                     }
 
+                    if (e.key === 'Escape' && this.isOwnerOnWeb && this.ownerDockExpanded) {
+                        e.preventDefault();
+                        this.collapseOwnerDock();
+                        return;
+                    }
+
                     if ((tagName === 'button' || tagName === 'a') && (e.key === ' ' || e.key === 'Enter')) {
                         return;
                     }
@@ -4560,6 +4772,17 @@
 
                 init() {
                     this.updateViewportMode();
+
+                    if (this.isWelcomeVisit) {
+                        try {
+                            const wParams = new URLSearchParams(window.location.search);
+                            if (wParams.has('welcome')) {
+                                wParams.delete('welcome');
+                                const nextQuery = wParams.toString();
+                                window.history.replaceState({}, document.title, window.location.pathname + (nextQuery ? '?' + nextQuery : ''));
+                            }
+                        } catch (e) {}
+                    }
 
                     // مقداردهی و بررسی وضعیت هشدار انقضای اشتراک
                     this.initSubscriptionWarning();
@@ -4776,9 +4999,13 @@
     <script>
         (function() {
             const urlParams = new URLSearchParams(window.location.search);
-            const isJustPaired = urlParams.get('paired') === '1' || 
+            const isTvBrowser = (
+                urlParams.get('tv') === '1' ||
+                /SmartTV|SMART-TV|Tizen|Web0S|webOS|NetCast|HbbTV|Android TV|GoogleTV|BRAVIA|Hisense|VIDAA|Viera|Opera TV|MIBOX|MiTV/i.test(navigator.userAgent || '')
+            ) && urlParams.get('app') !== '1' && !{{ ($isOwnerOnWeb ?? false) ? 'true' : 'false' }};
+            const isJustPaired = urlParams.get('paired') === '1' ||
                                  sessionStorage.getItem('tv_just_paired') === '1' ||
-                                 !localStorage.getItem('tv_pwa_welcome_shown');
+                                 (isTvBrowser && !localStorage.getItem('tv_pwa_welcome_shown'));
             
             if (isJustPaired) {
                 sessionStorage.removeItem('tv_just_paired');

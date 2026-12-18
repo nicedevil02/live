@@ -187,6 +187,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::put('/slider-timing', [DisplaySettingController::class, 'updateSliderTiming'])->name('slider-timing.update');
     Route::put('/empty-showcase', [DisplaySettingController::class, 'updateEmptyShowcase'])->name('empty-showcase.update');
     Route::put('/showcase-visibility', [DisplaySettingController::class, 'updateShowcaseVisibility'])->name('showcase-visibility.update');
+    Route::put('/quick-theme', [DisplaySettingController::class, 'updateQuickTheme'])->name('quick-theme.update');
     Route::get('/display-control', [DisplaySettingController::class, 'index'])->name('display-control');
     Route::put('/display-settings', [DisplaySettingController::class, 'update'])->name('display-settings.update');
     Route::post('/publish', [DisplaySettingController::class, 'publish'])->name('publish');

@@ -16,6 +16,13 @@ class DashboardController extends Controller
         $user = auth()->user();
         $username = $user->username;
 
+        if (session()->has('pending_welcome_notice')) {
+            $welcomeNotice = session()->pull('pending_welcome_notice');
+            if (!session()->has('success')) {
+                session()->now('success', $welcomeNotice);
+            }
+        }
+
         $tvConnected = false;
         $productAdded = false;
         $profileCustomized = false;
