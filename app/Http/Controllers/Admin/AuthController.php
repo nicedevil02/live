@@ -399,7 +399,20 @@ class AuthController extends Controller
             return redirect()->route('admin.dashboard');
         }
         $initialTab = request('tab') === 'login' ? 'login' : 'register';
-        return view('admin.auth', compact('initialTab'));
+        $verifiedRegisterState = null;
+
+        if ($initialTab === 'register' && session()->has('verified_register_phone') && session()->has('verified_register_otp')) {
+            $vPhone = (string) session('verified_register_phone');
+            $vOtp   = (string) session('verified_register_otp');
+            if (\Illuminate\Support\Facades\Schema::hasTable('otp_verifications')
+                && DB::table('otp_verifications')->where('phone', $vPhone)->where('code', $vOtp)->where('expires_at', '>', now())->exists()) {
+                $verifiedRegisterState = ['phone' => $vPhone, 'otp' => $vOtp];
+            } else {
+                session()->forget(['verified_register_phone', 'verified_register_otp']);
+            }
+        }
+
+        return view('admin.auth', compact('initialTab', 'verifiedRegisterState'));
     }
 
     /**
@@ -563,7 +576,10 @@ class AuthController extends Controller
                 'updated_at' => now(),
             ]);
 
-        session(['verified_register_phone' => $phone]);
+        session([
+            'verified_register_phone' => $phone,
+            'verified_register_otp'   => $code,
+        ]);
 
         return response()->json([
             'success' => true,
@@ -818,7 +834,7 @@ class AuthController extends Controller
         ]);
 
         // ورود خودکار طلافروش به پنل بدون معطلی
-        session()->forget('verified_register_phone');
+        session()->forget(['verified_register_phone', 'verified_register_otp']);
         Auth::login($user);
         $request->session()->regenerate();
 

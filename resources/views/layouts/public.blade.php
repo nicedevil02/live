@@ -226,25 +226,10 @@
                     <a href="tel:09001114025"
                        aria-label="تماس تلفنی با پشتیبانی طلالایو"
                        dir="ltr"
-                       class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/60 dark:hover:bg-white/5 text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-400 transition-colors text-xs font-semibold"
+                       class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/60 dark:hover:bg-white/5 text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-400 transition-colors text-xs font-semibold"
                        title="تماس تلفنی با پشتیبانی: ۰۹۰۰۱۱۱۴۰۲۵">
                         @include('partials.ui-icon', ['name' => 'phone', 'class' => 'w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0'])
                         <bdi dir="ltr" class="tabular-nums">0900 111 4025</bdi>
-                    </a>
-
-                    {{-- دانلود اپ تلویزیون --}}
-                    <a href="{{ route('public.app') }}" 
-                       class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg tl-neu-btn text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 text-xs font-semibold whitespace-nowrap">
-                        @include('partials.ui-icon', ['name' => 'smartphone', 'class' => 'w-3.5 h-3.5 text-amber-700 dark:text-amber-400'])
-                        <span>دانلود اپ تلویزیون</span>
-                    </a>
-
-                    {{-- اتصال دستگاه --}}
-                    <a href="{{ route('display.tv') }}"
-                       class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg tl-glass-badge text-amber-900 dark:text-amber-300 hover:brightness-105 text-xs font-semibold transition-all whitespace-nowrap"
-                       title="اتصال تلویزیون مغازه به سامانه طلالایو">
-                        @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-3.5 h-3.5 text-amber-700 dark:text-amber-400'])
-                        <span>اتصال دستگاه</span>
                     </a>
 
                     {{-- دکمه نئومورفیک تغییر تم تاریک / روشن با ناحیه لمسی ۴۸×۴۸ پیکسل (R-03) --}}
@@ -281,15 +266,11 @@
                     </div>
                 </a>
 
-                {{-- ریل سگمنت نئومورفیک منوی دسکتاپ (Cupertino Segmented Track) --}}
-                <nav aria-label="ناوبری اصلی" class="hidden xl:flex items-center gap-1 p-1.5 rounded-2xl tl-neu-track text-xs font-semibold text-stone-700 dark:text-stone-300">
-                    <a href="/" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all {{ request()->is('/') ? 'tl-neu-pill-active text-amber-800 dark:text-amber-300 font-bold' : 'hover:text-amber-800 dark:hover:text-amber-300 hover:bg-white/60 dark:hover:bg-white/5' }}"{!! request()->is('/') ? ' aria-current="page"' : '' !!}>
-                        صفحه اصلی
-                    </a>
-
+                {{-- ناوبری متمرکز ۳ گزینه‌ای دسکتاپ (حفظ تمام لینک‌های ابزارها، مقالات و شهرها در فوتر و منوی موبایل) --}}
+                <nav aria-label="ناوبری اصلی" class="hidden lg:flex items-center gap-1 p-1.5 rounded-2xl tl-neu-track text-xs font-semibold text-stone-700 dark:text-stone-300">
                     @include('partials.nav-desktop')
 
-                    <a href="{{ route('public.contact') }}" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all {{ request()->routeIs('public.contact') ? 'tl-neu-pill-active text-amber-800 dark:text-amber-300 font-bold' : 'hover:text-amber-800 dark:hover:text-amber-300 hover:bg-white/60 dark:hover:bg-white/5' }}"{!! request()->routeIs('public.contact') ? ' aria-current="page"' : '' !!}>
+                    <a href="{{ route('public.contact') }}" class="px-4 py-2 rounded-xl whitespace-nowrap transition-all {{ request()->routeIs('public.contact') ? 'tl-neu-pill-active text-amber-800 dark:text-amber-300 font-bold' : 'hover:text-amber-800 dark:hover:text-amber-300 hover:bg-white/60 dark:hover:bg-white/5' }}"{!! request()->routeIs('public.contact') ? ' aria-current="page"' : '' !!}>
                         تماس
                     </a>
                 </nav>
@@ -298,12 +279,11 @@
                 <div class="flex items-center gap-2 shrink-0">
                     <a href="{{ route('admin.login') }}"
                        class="hidden sm:inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-xl tl-neu-btn text-stone-800 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 font-semibold text-xs whitespace-nowrap">
-                        @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-3.5 h-3.5 text-amber-700 dark:text-amber-400'])
-                        <span>ورود طلافروشان</span>
+                        <span>ورود</span>
                     </a>
 
                     <a href="{{ route('admin.register') }}" class="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-xl tl-btn-bullion text-xs font-bold whitespace-nowrap shrink-0">
-                        <span>ثبت‌نام<span class="hidden sm:inline"> گالری طلا</span></span>
+                        <span>شروع رایگان</span>
                     </a>
 
                     {{-- دکمه همبرگری موبایل با ابعاد لمسی استاندارد ۴۴ پیکسل --}}
@@ -312,7 +292,7 @@
                             aria-label="منوی اصلی"
                             aria-controls="mobile-menu"
                             :aria-expanded="mobileMenuOpen ? 'true' : 'false'"
-                            class="xl:hidden w-11 h-11 rounded-xl tl-neu-btn flex items-center justify-center text-stone-800 dark:text-stone-200 cursor-pointer shrink-0">
+                            class="lg:hidden w-11 h-11 rounded-xl tl-neu-btn flex items-center justify-center text-stone-800 dark:text-stone-200 cursor-pointer shrink-0">
                         <svg aria-hidden="true" x-show="!mobileMenuOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
                         <svg aria-hidden="true" x-show="mobileMenuOpen" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
@@ -332,7 +312,7 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100 translate-y-0 scale-100"
              x-transition:leave-end="opacity-0 -translate-y-2 scale-[0.98]"
-             class="xl:hidden max-w-7xl mx-auto mt-2 pointer-events-auto rounded-2xl tl-glass-sheet px-5 py-6 space-y-6 max-h-[82dvh] overflow-y-auto">
+             class="lg:hidden max-w-7xl mx-auto mt-2 pointer-events-auto rounded-2xl tl-glass-sheet px-5 py-6 space-y-6 max-h-[82dvh] overflow-y-auto">
             
             @include('partials.nav-mobile')
 

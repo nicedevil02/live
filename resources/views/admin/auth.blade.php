@@ -26,6 +26,7 @@
 
         $initialRegStep = 1;
         $initialRegOtpSent = false;
+        $prefillOtp = (string) old('otp', '');
         if ($resolvedInitialTab === 'register') {
             if (($errors->has('name') || $errors->has('city') || $errors->has('password')) && !$errors->has('phone') && !$errors->has('otp') && old('phone') && old('otp')) {
                 $initialRegStep = 2;
@@ -33,6 +34,10 @@
             } elseif ($errors->has('otp') && old('phone')) {
                 $initialRegStep = 1;
                 $initialRegOtpSent = true;
+            } elseif (!empty($verifiedRegisterState['phone']) && !empty($verifiedRegisterState['otp'])) {
+                $initialRegStep = 2;
+                $initialRegOtpSent = true;
+                $prefillOtp = (string) $verifiedRegisterState['otp'];
             }
         }
 
@@ -57,7 +62,7 @@
             ];
         }
 
-        $prefillPhone = old('phone', request('phone', request('mobile', '')));
+        $prefillPhone = old('phone', request('phone', request('mobile', $verifiedRegisterState['phone'] ?? '')));
     @endphp
 
     <title>{{ $resolvedInitialTab === 'register' ? 'ثبت‌نام طلافروشی جدید (۱۴ روز تست رایگان) | طلالایو' : 'ورود به پنل تابلوی زنده | طلالایو' }}</title>
@@ -744,7 +749,7 @@
                 // وضعیت‌های تب ثبت‌نام ۲ مرحله‌ای
                 regStep: @js($initialRegStep),
                 regPhone: @js((string) $prefillPhone),
-                regOtp: @js((string) old('otp', '')),
+                regOtp: @js((string) $prefillOtp),
                 regOtpSent: @js($initialRegOtpSent),
                 isSendingRegOtp: false,
                 isVerifyingRegOtp: false,
@@ -766,6 +771,14 @@
                 loginTimer: null,
                 showLoginPass: false,
                 showNewPass: false,
+
+                init() {
+                    if (this.activeTab === 'register' && this.regStep === 2) {
+                        this.$nextTick(() => {
+                            if (this.$refs.shopNameInput) this.$refs.shopNameInput.focus();
+                        });
+                    }
+                },
 
                 toggleTheme() {
                     const isDark = document.documentElement.classList.toggle('dark');
