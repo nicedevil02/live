@@ -33,10 +33,11 @@
           "screenshot" => "https://talalive.ir/images/logo.png",
           "softwareVersion" => "2.5",
           "offers" => [
-            "@type" => "Offer",
-            "price" => "0",
+            "@type" => "AggregateOffer",
             "priceCurrency" => "IRR",
-            "category" => "Free Trial"
+            "lowPrice" => "0",
+            "highPrice" => "47000000",
+            "offerCount" => "4"
           ],
           "featureList" => [
             "اتصال بی‌سیم به انواع تلویزیون هوشمند با اسکن بارکد",

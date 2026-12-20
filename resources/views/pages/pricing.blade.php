@@ -17,7 +17,7 @@
         "@@type": "AggregateOffer",
         "priceCurrency": "IRR",
         "lowPrice": "0",
-        "highPrice": "49000000",
+        "highPrice": "47000000",
         "offerCount": "4"
       }
     },

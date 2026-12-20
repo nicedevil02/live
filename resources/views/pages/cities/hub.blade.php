@@ -4,7 +4,7 @@
 @section('meta_description', $info['meta_description'] ?? ('سامانه ابری تابلوی هوشمند طلافروشی ویژه گالری‌های طلا و جواهر در شهر ' . $info['name'] . '. نمایش لحظه‌ای نرخ طلا و سکه بدون مینی‌کیس.'))
 @section('canonical', 'https://talalive.ir/cities/' . $city)
 @if(empty($info['union_text']) || empty($info['bazaar_text']))
-@section('robots', 'noindex, follow')
+@section('meta_robots', 'noindex, follow')
 @endif
 
 @section('schema')

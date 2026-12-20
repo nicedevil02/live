@@ -82,15 +82,18 @@ class SitemapController extends Controller
     {
         $cityDate = $this->getViewLastMod('pages.cities.hub');
 
-        // در گام ۷.۴ تمامی ۱۰ شهر با محتوای اختصاصی کامل در نقشه سایت قرار می‌گیرند
-        $cities = array_keys(config('cities', []));
+        // فقط شهرهایی که محتوای یکتای اتحادیه و بازار دارند در نقشه سایت درج می‌شوند (هم‌تراز با meta_robots صفحه)
+        $cities = config('cities', []);
 
         $urls = [];
         $urls[] = [
             'url' => 'https://talalive.ir/cities',
             'lastmod' => $this->getViewLastMod('pages.cities.index'),
         ];
-        foreach ($cities as $citySlug) {
+        foreach ($cities as $citySlug => $info) {
+            if (empty($info['union_text']) || empty($info['bazaar_text'])) {
+                continue;
+            }
             $urls[] = [
                 'url' => "https://talalive.ir/cities/{$citySlug}",
                 'lastmod' => $cityDate,

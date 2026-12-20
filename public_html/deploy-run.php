@@ -644,6 +644,17 @@ if (file_exists($apkMetaFile)) {
     }
 }
 
+// 6b. Remove any stale static sitemap.xml shadowing Laravel's SitemapController index
+foreach (["$targetDir/public_html/sitemap.xml", "$targetDir/public/sitemap.xml", "$sourceDir/public_html/sitemap.xml"] as $staleSitemap) {
+    if (is_file($staleSitemap)) {
+        if (@unlink($staleSitemap)) {
+            $log[] = "Removed stale static sitemap file: $staleSitemap";
+        } else {
+            $log[] = "Warning: Failed to remove stale static sitemap file: $staleSitemap";
+        }
+    }
+}
+
 // 7. Clear Blade compiled views cache
 $viewCacheDir = "$targetDir/storage/framework/views";
 $clearedViews = 0;
