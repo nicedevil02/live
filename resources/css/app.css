@@ -1291,7 +1291,7 @@ html.dark .tl-admin table tbody tr:hover {
 .tl-hl-diamond-2 { bottom: 22%; left: 18%; width: 12px; height: 12px; animation-delay: 1.4s; }
 .tl-hl-diamond-3 { top: 52%; left: 32%; width: 10px; height: 10px; animation-delay: 2.3s; }
 
-/* ---------- احترام کامل به حالت سبک تلویزیون (eco-mode) و کاهش حرکت ---------- */
+/* ---------- احترام کامل به حالت سبک تلویزیون (eco-mode / tv-gpu-lite) و کاهش حرکت ---------- */
 .eco-mode .tl-hl-fx,
 .eco-mode .tl-hl-side_ribbon::after {
     display: none !important;
@@ -1304,6 +1304,19 @@ html.dark .tl-admin table tbody tr:hover {
 .eco-mode .tl-hl-border_glow.tl-hl-light {
     background: linear-gradient(155deg, #fffdf9 0%, #fef9eb 100%) !important;
     border: 2px solid rgba(180, 83, 9, 0.78) !important;
+}
+.tv-gpu-lite .tl-hl-fx *,
+.tv-gpu-lite .tl-hl-side_ribbon::after {
+    animation: none !important;
+}
+.tv-gpu-lite .tl-hl-beam-streak,
+.tv-gpu-lite .tl-hl-glint,
+.tv-gpu-lite .tl-hl-edge-glint,
+.tv-gpu-lite .tl-hl-ribbon-wave,
+.tv-gpu-lite .tl-hl-ribbon-beacon::after,
+.tv-gpu-lite .tl-hl-diamond,
+.tv-gpu-lite .tl-hl-side_ribbon::after {
+    display: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
     .tl-hl-fx *,

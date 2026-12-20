@@ -66,5 +66,6 @@ tv_app_native/.kotlin/
 tv_app_native/local.properties
 *.jks
 *.keystore
+public_html/downloads/talalive-tv-flutter.apk
 
 

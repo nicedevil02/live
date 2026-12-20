@@ -1,0 +1,1717 @@
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideSwap { 0% { opacity: 0; transform: scale(1.03) translate3d(0,0,0); } 100% { opacity: 1; transform: scale(1) translate3d(0,0,0); } }
+        @keyframes crossFadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+        .animate-crossFade { animation: crossFadeIn 0.7s ease-in-out forwards; }
+        /* شیوه سخت‌افزاری اپل: ترنزیشن مقیاس مستقیم روی کارت گرافیک (Zero CPU / 60-120 FPS GPU Compositing) */
+        .apple-zoom-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1) translateZ(0);
+            transform-origin: center center;
+            will-change: transform;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transition: transform var(--zoom-duration, 8s) linear;
+        }
+        .apple-zoom-img.is-zooming {
+            transform: scale(1.08) translateZ(0);
+        }
+
+        .apple-story-bar {
+            width: 100%;
+            height: 100%;
+            transform-origin: right center; /* RTL */
+            transform: scaleX(0) translateZ(0);
+            will-change: transform;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .apple-story-bar.is-waiting {
+            transform: scaleX(0) translateZ(0);
+            transition: none;
+        }
+        .apple-story-bar.is-completed {
+            transform: scaleX(1) translateZ(0);
+            transition: none;
+        }
+        .apple-story-bar.is-active {
+            transform: scaleX(1) translateZ(0);
+            transition: transform var(--story-duration, 8s) linear;
+        }
+        @keyframes float1 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-5%, 5%); } }
+        @keyframes float2 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(5%, -5%); } }
+        @keyframes float3 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-3%, -3%); } }
+        /* انیمیشن پرمیوم پرتو نوری مایع آینه‌ای (Liquid Gold Specular Beam) - ۱۰۰٪ شتاب‌یافته 3D */
+        .gold-beam-shimmer {
+            position: absolute;
+            top: -120%;
+            bottom: -120%;
+            left: 0;
+            width: 45%;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(251, 191, 36, 0.0) 15%,
+                rgba(254, 240, 138, 0.20) 38%,
+                rgba(255, 255, 255, 0.75) 50%,
+                rgba(254, 240, 138, 0.20) 62%,
+                rgba(251, 191, 36, 0.0) 85%,
+                transparent 100%
+            );
+            transform: translate3d(-200%, 0, 0) rotate(28deg);
+            transform-origin: center center;
+            will-change: transform;
+            backface-visibility: hidden;
+            pointer-events: none;
+        }
+
+        @keyframes gold-beam-sweep {
+            0% {
+                transform: translate3d(-200%, 0, 0) rotate(28deg);
+                opacity: 0;
+            }
+            3% {
+                opacity: 1;
+            }
+            24% {
+                transform: translate3d(380%, 0, 0) rotate(28deg);
+                opacity: 1;
+            }
+            27%, 100% {
+                transform: translate3d(380%, 0, 0) rotate(28deg);
+                opacity: 0;
+            }
+        }
+        .animate-gold-beam {
+            animation: gold-beam-sweep 6s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+        }
+
+        /* انیمیشن تنفس نوری کادر طلای ۱۸ عیار با شتاب‌دهنده سخت‌افزاری 3D Compositor (بدون فشار به پردازنده) */
+        @keyframes gold-glow-pulse {
+            0%, 100% { opacity: 0.25; }
+            50% { opacity: 0.95; }
+        }
+
+        /* چشمک ملایم ستاره درخشان طلایی هدر (100% GPU Compositor با text-shadow استاتیک) */
+        @keyframes sparkle-twinkle {
+            0%, 100% { opacity: 0.35; transform: scale(0.85) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.2) rotate(45deg); }
+        }
+        .animate-sparkle {
+            display: inline-block;
+            animation: sparkle-twinkle 3s ease-in-out infinite;
+            text-shadow: 0 0 6px rgba(251, 191, 36, 0.85);
+            will-change: transform, opacity;
+            backface-visibility: hidden;
+        }
+
+        .animate-fadeInUp { animation: fadeInUp 0.6s ease-out; }
+        .animate-slideSwap { animation: slideSwap 0.5s ease-out; }
+        .animate-float1 { animation: float1 20s ease-in-out infinite; }
+        .animate-float2 { animation: float2 25s ease-in-out infinite; }
+        .animate-float3 { animation: float3 18s ease-in-out infinite; }
+
+        /* =========================================================================
+           12-ZONE HARDWARE-ACCELERATED FLOATING AMBIENT ORBS ENGINE
+           کاملاً ایزوله در لایه GPU Compositor با translate3d بدون ری‌پینت و بدون داغ کردن پردازنده
+           ========================================================================= */
+        @keyframes orb-float-1 {
+            0% { transform: translate3d(0, 0, 0); }
+            33% { transform: translate3d(75px, 55px, 0); }
+            66% { transform: translate3d(-30px, 80px, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+        @keyframes orb-float-2 {
+            0% { transform: translate3d(0, 0, 0); }
+            35% { transform: translate3d(65px, -70px, 0); }
+            70% { transform: translate3d(-40px, -45px, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+        @keyframes orb-float-3 {
+            0% { transform: translate3d(0, 0, 0); }
+            30% { transform: translate3d(-70px, 60px, 0); }
+            65% { transform: translate3d(50px, 75px, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+        @keyframes orb-float-4 {
+            0% { transform: translate3d(0, 0, 0); }
+            35% { transform: translate3d(60px, -60px, 0); }
+            70% { transform: translate3d(-50px, -35px, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+        @keyframes orb-float-5 {
+            0% { transform: translate3d(0, 0, 0); }
+            33% { transform: translate3d(-55px, -65px, 0); }
+            66% { transform: translate3d(65px, 40px, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+        @keyframes orb-float-6 {
+            0% { transform: translate3d(0, 0, 0); }
+            35% { transform: translate3d(65px, 70px, 0); }
+            70% { transform: translate3d(-45px, 50px, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+        @keyframes orb-float-7 {
+            0% { transform: translate3d(0, 0, 0); }
+            38% { transform: translate3d(-60px, -60px, 0); }
+            72% { transform: translate3d(45px, -40px, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+        @keyframes orb-float-8 {
+            0% { transform: translate3d(0, 0, 0); }
+            30% { transform: translate3d(70px, -45px, 0); }
+            68% { transform: translate3d(-40px, 65px, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+        @keyframes orb-float-9 {
+            0% { transform: translate3d(0, 0, 0); }
+            36% { transform: translate3d(60px, 60px, 0); }
+            72% { transform: translate3d(-50px, 40px, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+        @keyframes orb-float-10 {
+            0% { transform: translate3d(0, 0, 0); }
+            32% { transform: translate3d(-65px, -55px, 0); }
+            68% { transform: translate3d(55px, -65px, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+        @keyframes orb-float-11 {
+            0% { transform: translate3d(0, 0, 0); }
+            34% { transform: translate3d(65px, -50px, 0); }
+            70% { transform: translate3d(-55px, 55px, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+        @keyframes orb-float-12 {
+            0% { transform: translate3d(0, 0, 0); }
+            38% { transform: translate3d(-60px, 65px, 0); }
+            74% { transform: translate3d(50px, -45px, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+        @keyframes ticker-rtl {
+            0% { transform: translateX(-100vw); }
+            100% { transform: translateX(100%); }
+        }
+        .animate-ticker-rtl {
+            animation: ticker-rtl 45s linear infinite;
+        }
+        html { background: #020617; }
+        body { font-family: Vazirmatn, ui-sans-serif, system-ui, sans-serif; }
+        .market-tile-label { overflow-wrap: anywhere; }
+        .market-tile-label { line-height: 1.12; }
+        .market-price-number { line-height: 0.95; white-space: nowrap; }
+        .tv-price-featured {
+            font-size: 3.85rem !important;
+            line-height: 1 !important;
+        }
+        .tv-price-regular {
+            font-size: 2.5rem !important;
+            line-height: 1.05 !important;
+        }
+        .price-grid {
+            grid-template-rows: 1.5fr 1fr 1fr 1fr;
+        }
+        .rates-fullwidth .tv-price-featured {
+            font-size: 4.85rem !important;
+            line-height: 1 !important;
+        }
+        .rates-fullwidth .tv-price-regular {
+            font-size: 3.15rem !important;
+            line-height: 1.05 !important;
+        }
+        @keyframes footer-ticker-rtl {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        .animate-footer-ticker-rtl {
+            display: inline-block;
+            white-space: nowrap;
+            animation: footer-ticker-rtl 22s linear infinite;
+        }
+        @media (min-width: 1280px) and (max-height: 760px) {
+            .display-shell { gap: 0.5rem; padding: 0.75rem; }
+            .display-header { padding-block: 0.75rem; }
+            .price-grid { gap: 0.5rem; }
+        }
+        @keyframes flash-green {
+            0%, 87% { color: #10b981; } /* emerald-500 */
+            100% { color: inherit; }
+        }
+        @keyframes flash-red {
+            0%, 87% { color: #f43f5e; } /* rose-500 */
+            100% { color: inherit; }
+        }
+        .flash-green-tv {
+            animation: flash-green 2.3s ease-out forwards;
+        }
+        .flash-red-tv {
+            animation: flash-red 2.3s ease-out forwards;
+        }
+        .glow-amber { text-shadow: 0 0 10px rgba(245, 158, 11, 0.4), 0 0 20px rgba(245, 158, 11, 0.2); }
+        .glow-amber-imperial { text-shadow: 0 0 12px rgba(251, 191, 36, 0.60), 0 0 26px rgba(217, 119, 6, 0.40), 0 2px 4px rgba(0, 0, 0, 0.9); }
+        .glow-cyan { text-shadow: 0 0 10px rgba(6, 182, 212, 0.45), 0 0 20px rgba(6, 182, 212, 0.2); }
+        .glow-purple { text-shadow: 0 0 10px rgba(217, 70, 239, 0.45), 0 0 20px rgba(217, 70, 239, 0.2); }
+        .glow-emerald { text-shadow: 0 0 10px rgba(16, 185, 129, 0.45), 0 0 20px rgba(16, 185, 129, 0.2); }
+        .glow-rose { text-shadow: 0 0 10px rgba(244, 63, 94, 0.45), 0 0 20px rgba(244, 63, 94, 0.2); }
+
+        /* Ambient QR Laser Sweep (100% GPU Composited with translate3d) */
+        @keyframes laser-sweep {
+            0% { transform: translate3d(0, -100%, 0); opacity: 0; }
+            15% { opacity: 0.85; }
+            85% { opacity: 0.85; }
+            100% { transform: translate3d(0, 220%, 0); opacity: 0; }
+        }
+        .animate-laser-sweep {
+            animation: laser-sweep 3.5s ease-in-out infinite;
+            will-change: transform, opacity;
+            backface-visibility: hidden;
+        }
+
+        /* Neumorphic + Apple HIG Soft Physics Engine (All Luxury Themes) */
+        
+        /* Dedicated Hardware-Accelerated Canvas Backgrounds */
+        .theme-bg-dark-glass {
+            background-color: #030712 !important;
+            background-image: 
+                radial-gradient(ellipse 75% 65% at 85% 15%, rgba(49, 46, 129, 0.35) 0%, transparent 70%),
+                radial-gradient(ellipse 65% 55% at 15% 85%, rgba(15, 23, 42, 0.70) 0%, transparent 70%),
+                linear-gradient(145deg, #0f172a 0%, #070b14 50%, #020617 100%) !important;
+        }
+
+        .theme-bg-gold-royal {
+            background-color: #0a0400 !important;
+            background-image: 
+                radial-gradient(ellipse 75% 65% at 50% 12%, rgba(217, 119, 6, 0.22) 0%, transparent 65%),
+                radial-gradient(ellipse 60% 50% at 15% 85%, rgba(180, 83, 9, 0.18) 0%, transparent 65%),
+                linear-gradient(145deg, #1c0b02 0%, #0d0501 50%, #050200 100%) !important;
+        }
+
+        .theme-bg-blue-ocean {
+            background-color: #010712 !important;
+            background-image: 
+                radial-gradient(ellipse 75% 65% at 50% 12%, rgba(6, 182, 212, 0.22) 0%, transparent 65%),
+                radial-gradient(ellipse 65% 55% at 85% 85%, rgba(14, 165, 233, 0.18) 0%, transparent 65%),
+                linear-gradient(145deg, #06192e 0%, #030d1a 50%, #00040a 100%) !important;
+        }
+
+        .theme-bg-purple-haze {
+            background-color: #07010e !important;
+            background-image: 
+                radial-gradient(ellipse 75% 65% at 50% 12%, rgba(192, 38, 211, 0.22) 0%, transparent 65%),
+                radial-gradient(ellipse 65% 55% at 15% 85%, rgba(147, 51, 234, 0.18) 0%, transparent 65%),
+                linear-gradient(145deg, #1b072c 0%, #0e0317 50%, #04010a 100%) !important;
+        }
+
+        .theme-bg-emerald-night {
+            background-color: #000a06 !important;
+            background-image: 
+                radial-gradient(ellipse 75% 65% at 50% 12%, rgba(16, 185, 129, 0.22) 0%, transparent 65%),
+                radial-gradient(ellipse 65% 55% at 85% 85%, rgba(5, 150, 105, 0.18) 0%, transparent 65%),
+                linear-gradient(145deg, #02261b 0%, #01140e 50%, #000604 100%) !important;
+        }
+
+        .theme-bg-rose-dark {
+            background-color: #0c0004 !important;
+            background-image: 
+                radial-gradient(ellipse 75% 65% at 50% 12%, rgba(244, 63, 94, 0.22) 0%, transparent 65%),
+                radial-gradient(ellipse 65% 55% at 15% 85%, rgba(225, 29, 72, 0.18) 0%, transparent 65%),
+                linear-gradient(145deg, #2b020d 0%, #150006 50%, #060002 100%) !important;
+        }
+
+        .theme-bg-pure-black {
+            background-color: #000000 !important;
+            background-image: none !important;
+        }
+
+        .theme-bg-bing {
+            background-color: #020617 !important;
+        }
+
+        /* Royal Champagne & Silk Mesh (Light Theme Canvas - Zero CPU, 100% GPU) */
+        .theme-light-champagne-silk {
+            background-color: #fbfbfd !important;
+            background-image: 
+                radial-gradient(ellipse 65% 55% at 15% 15%, rgba(251, 191, 36, 0.25) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 50% at 85% 18%, rgba(186, 230, 253, 0.38) 0%, transparent 70%),
+                radial-gradient(ellipse 70% 60% at 50% 85%, rgba(254, 215, 170, 0.30) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 50% at 85% 85%, rgba(224, 231, 255, 0.28) 0%, transparent 70%),
+                linear-gradient(135deg, #fdfbf7 0%, #f7f5f0 50%, #f1f4f9 100%) !important;
+        }
+
+        .neu-card-light-modern {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(248, 250, 252, 0.50) 100%) !important;
+            box-shadow: inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 0 rgba(255, 255, 255, 0.4), -5px -5px 14px rgba(255, 255, 255, 0.9), 5px 8px 20px rgba(148, 163, 184, 0.22) !important;
+            border: 1px solid rgba(255, 255, 255, 0.88) !important;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+        .neu-card-light-modern:hover {
+            transform: translateY(-2px) scale(1.008) translateZ(0);
+            box-shadow: inset 0 1px 1.5px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 0 rgba(255, 255, 255, 0.5), -7px -7px 18px rgba(255, 255, 255, 1), 7px 12px 26px rgba(148, 163, 184, 0.28) !important;
+        }
+
+        /* 0. Imperial Onyx & 24K Gold VIP Theme (شاهکار اونیکس شاهنشاهی ۲۴ عیار - فوق‌العاده باوقار و لوکس) */
+        .theme-imperial-onyx {
+            background-color: #05070c !important;
+            background-image: 
+                radial-gradient(circle 900px at 50% 35%, rgba(217, 119, 6, 0.12) 0%, transparent 65%),
+                radial-gradient(ellipse 65% 50% at 15% 15%, rgba(251, 191, 36, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 45% at 85% 85%, rgba(180, 83, 9, 0.09) 0%, transparent 60%),
+                linear-gradient(145deg, #07090f 0%, #030407 50%, #000103 100%) !important;
+        }
+
+        .neu-card-imperial-onyx {
+            background: linear-gradient(145deg, rgba(22, 28, 42, 0.52) 0%, rgba(10, 14, 23, 0.68) 100%) !important;
+            border: 1px solid rgba(251, 191, 36, 0.38) !important;
+            box-shadow: 
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.22),
+                inset 0 -1px 0 0 rgba(251, 191, 36, 0.18),
+                0 16px 40px -8px rgba(0, 0, 0, 0.88),
+                0 0 20px -2px rgba(245, 158, 11, 0.10) !important;
+            transform: scale(1) translateZ(0);
+            backface-visibility: hidden;
+            transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.38s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+        }
+        .neu-card-imperial-onyx:hover {
+            transform: scale(1.025) translateY(-4px) translateZ(0) !important;
+            box-shadow: 
+                inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.35),
+                0 24px 52px -6px rgba(0, 0, 0, 0.98),
+                0 0 32px rgba(251, 191, 36, 0.30) !important;
+            border-color: rgba(251, 191, 36, 0.80) !important;
+        }
+
+        .neu-hero-gold-imperial {
+            position: relative;
+            background: linear-gradient(145deg, rgba(69, 26, 3, 0.88) 0%, rgba(30, 11, 2, 0.94) 50%, rgba(15, 5, 1, 0.98) 100%) !important;
+            border: 1.5px solid rgba(251, 191, 36, 0.70) !important;
+            box-shadow: 
+                inset 0 2px 2px 0 rgba(255, 255, 255, 0.40),
+                inset 0 -1.5px 2px 0 rgba(180, 83, 9, 0.35),
+                0 10px 28px -4px rgba(217, 119, 6, 0.45),
+                0 0 16px rgba(251, 191, 36, 0.20) !important;
+            transform: translate3d(0, 0, 0) !important;
+            backface-visibility: hidden;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+        }
+        .neu-hero-gold-imperial::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            pointer-events: none;
+            border: 1.5px solid rgba(254, 240, 138, 0.95);
+            box-shadow: 0 0 28px rgba(251, 191, 36, 0.45), inset 0 0 14px rgba(251, 191, 36, 0.25);
+            animation: gold-glow-pulse 4s ease-in-out infinite;
+            will-change: opacity;
+            z-index: 2;
+        }
+        .neu-hero-gold-imperial:hover {
+            transform: translateY(-3px) translateZ(0) !important;
+            border-color: #fef08a !important;
+        }
+
+        /* 0.1 Imperial Pearl & 24K Gold VIP Theme (مروارید و طلای شاهنشاهی ۲۴ عیار - روشن VIP) */
+        .theme-imperial-pearl {
+            background-color: #f6f7fb !important;
+            background-image: 
+                radial-gradient(circle 900px at 50% 30%, rgba(251, 191, 36, 0.16) 0%, transparent 65%),
+                radial-gradient(ellipse 70% 55% at 15% 15%, rgba(245, 158, 11, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 65% 50% at 85% 85%, rgba(217, 119, 6, 0.10) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 50% at 85% 15%, rgba(224, 231, 255, 0.45) 0%, transparent 60%),
+                linear-gradient(145deg, #fafafa 0%, #f4f5f9 50%, #ebedf5 100%) !important;
+        }
+
+        .neu-card-imperial-pearl {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 250, 252, 0.72) 100%) !important;
+            border: 1.5px solid rgba(217, 119, 6, 0.35) !important;
+            box-shadow: 
+                inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 1),
+                inset 0 -1px 0 0 rgba(217, 119, 6, 0.15),
+                -6px -6px 18px rgba(255, 255, 255, 0.95),
+                8px 16px 32px rgba(148, 163, 184, 0.22),
+                0 0 16px rgba(245, 158, 11, 0.08) !important;
+            transform: scale(1) translateZ(0);
+            backface-visibility: hidden;
+            transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.38s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+        }
+        .neu-card-imperial-pearl:hover {
+            transform: scale(1.025) translateY(-4px) translateZ(0) !important;
+            box-shadow: 
+                inset 0 2px 2px 0 rgba(255, 255, 255, 1),
+                -8px -8px 24px rgba(255, 255, 255, 1),
+                12px 24px 44px rgba(148, 163, 184, 0.30),
+                0 0 28px rgba(217, 119, 6, 0.22) !important;
+            border-color: rgba(217, 119, 6, 0.75) !important;
+        }
+
+        .neu-hero-gold-pearl {
+            position: relative;
+            background: linear-gradient(145deg, rgba(255, 253, 245, 0.97) 0%, rgba(254, 243, 199, 0.72) 50%, rgba(253, 230, 138, 0.50) 100%) !important;
+            border: 1.5px solid rgba(217, 119, 6, 0.65) !important;
+            box-shadow: 
+                inset 0 2px 2px 0 rgba(255, 255, 255, 1),
+                inset 0 -1.5px 2px 0 rgba(217, 119, 6, 0.18),
+                -4px -4px 14px rgba(255, 255, 255, 0.95),
+                0 8px 24px -2px rgba(245, 158, 11, 0.20),
+                0 0 16px rgba(251, 191, 36, 0.15) !important;
+            transform: translate3d(0, 0, 0) !important;
+            backface-visibility: hidden;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+        }
+        .neu-hero-gold-pearl::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            pointer-events: none;
+            border: 1.5px solid rgba(217, 119, 6, 0.90);
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.35), inset 0 0 12px rgba(251, 191, 36, 0.20);
+            animation: gold-glow-pulse 4s ease-in-out infinite;
+            will-change: opacity;
+            z-index: 2;
+        }
+        .neu-hero-gold-pearl:hover {
+            transform: translateY(-3px) translateZ(0) !important;
+            border-color: #b45309 !important;
+        }
+
+        /* Neumorphic Inset Badges (کپسول فرورفته تومان) */
+        .neu-inset-onyx {
+            background: rgba(10, 14, 23, 0.75) !important;
+            box-shadow: inset 1.5px 1.5px 3px rgba(0, 0, 0, 0.85), inset -1px -1px 2px rgba(251, 191, 36, 0.18) !important;
+            border: 1px solid rgba(251, 191, 36, 0.25) !important;
+            color: #fef08a !important;
+        }
+        .neu-inset-pearl {
+            background: rgba(235, 239, 245, 0.85) !important;
+            box-shadow: inset 1.5px 1.5px 3px rgba(148, 163, 184, 0.45), inset -1.5px -1.5px 3px rgba(255, 255, 255, 0.95) !important;
+            border: 1px solid rgba(217, 119, 6, 0.25) !important;
+            color: #92400e !important;
+        }
+
+        /* Neumorphic Convex Pills (کپسول نوسان و درصد) */
+        .neu-pill-convex-dark-up {
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.50), rgba(4, 47, 36, 0.75)) !important;
+            border: 1px solid rgba(52, 211, 153, 0.45) !important;
+            color: #34d399 !important;
+            box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.20), 0 4px 10px rgba(0, 0, 0, 0.50), 0 0 12px rgba(16, 185, 129, 0.25) !important;
+        }
+        .neu-pill-convex-dark-down {
+            background: linear-gradient(135deg, rgba(136, 19, 55, 0.50), rgba(76, 5, 25, 0.75)) !important;
+            border: 1px solid rgba(251, 113, 133, 0.45) !important;
+            color: #fb7185 !important;
+            box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.20), 0 4px 10px rgba(0, 0, 0, 0.50), 0 0 12px rgba(244, 63, 94, 0.25) !important;
+        }
+        .neu-pill-convex-dark-flat {
+            background: rgba(15, 23, 42, 0.60) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            color: #94a3b8 !important;
+            box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.10), 0 4px 8px rgba(0, 0, 0, 0.40) !important;
+        }
+
+        .neu-pill-convex-light-up {
+            background: linear-gradient(135deg, rgba(209, 250, 229, 0.92), rgba(167, 243, 208, 0.80)) !important;
+            border: 1px solid rgba(5, 150, 105, 0.35) !important;
+            color: #065f46 !important;
+            box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 1), 0 4px 12px rgba(5, 150, 105, 0.18), -2px -2px 6px rgba(255, 255, 255, 0.90) !important;
+        }
+        .neu-pill-convex-light-down {
+            background: linear-gradient(135deg, rgba(255, 228, 230, 0.92), rgba(254, 205, 211, 0.80)) !important;
+            border: 1px solid rgba(225, 29, 72, 0.35) !important;
+            color: #9f1239 !important;
+            box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 1), 0 4px 12px rgba(225, 29, 72, 0.18), -2px -2px 6px rgba(255, 255, 255, 0.90) !important;
+        }
+        .neu-pill-convex-light-flat {
+            background: rgba(241, 245, 249, 0.85) !important;
+            border: 1px solid rgba(203, 213, 225, 0.60) !important;
+            color: #475569 !important;
+            box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 1), 0 4px 8px rgba(148, 163, 184, 0.15), -2px -2px 6px rgba(255, 255, 255, 0.90) !important;
+        }
+
+        /* Neumorphic Live Status Badge (کپسول وضعیت لحظه‌ای) */
+        .neu-status-pill-dark {
+            background: rgba(6, 78, 59, 0.35) !important;
+            border: 1px solid rgba(52, 211, 153, 0.35) !important;
+            color: #6ee7b7 !important;
+            box-shadow: inset 1px 1px 1.5px rgba(255, 255, 255, 0.20), 0 2px 8px rgba(0, 0, 0, 0.50), 0 0 10px rgba(16, 185, 129, 0.20) !important;
+        }
+        .neu-status-pill-light {
+            background: rgba(236, 253, 245, 0.85) !important;
+            border: 1px solid rgba(16, 185, 129, 0.40) !important;
+            color: #047857 !important;
+            box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 1), -2px -2px 6px rgba(255, 255, 255, 0.90), 0 2px 8px rgba(16, 185, 129, 0.15) !important;
+        }
+
+        /* Neumorphic Currency Unit Badge (کپسول واحد پول) */
+        .neu-unit-pill-dark {
+            background: rgba(15, 23, 42, 0.60) !important;
+            border: 1px solid rgba(251, 191, 36, 0.30) !important;
+            color: #fde68a !important;
+            box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.10), 0 4px 8px rgba(0, 0, 0, 0.40) !important;
+        }
+        .neu-unit-pill-light {
+            background: rgba(241, 245, 249, 0.85) !important;
+            border: 1px solid rgba(217, 119, 6, 0.35) !important;
+            color: #78350f !important;
+            box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 1), 0 4px 8px rgba(148, 163, 184, 0.15), -2px -2px 6px rgba(255, 255, 255, 0.90) !important;
+        }
+
+        /* 1. Apple Vision Pro / Dark Obsidian Glass (پیشنهاد اول - شیشه دودی ابسیدین با لبه طلایی ۲۴ عیار و اسکیل) */
+        .neu-card-bing-obsidian {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.70) 0%, rgba(2, 6, 23, 0.86) 100%) !important;
+            backdrop-filter: blur(12px) saturate(140%) !important;
+            -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+            border: 1px solid rgba(251, 191, 36, 0.30) !important;
+            box-shadow: 
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.18),
+                inset 0 -1px 0 0 rgba(251, 191, 36, 0.15),
+                0 14px 36px -4px rgba(0, 0, 0, 0.75),
+                0 4px 14px 0 rgba(0, 0, 0, 0.35) !important;
+            transform: scale(1) translateZ(0);
+            backface-visibility: hidden;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+        }
+        .neu-card-bing-obsidian:hover {
+            transform: scale(1.025) translateY(-4px) translateZ(0) !important;
+            box-shadow: 
+                inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.28),
+                0 24px 50px -6px rgba(0, 0, 0, 0.90),
+                0 0 25px rgba(245, 158, 11, 0.22) !important;
+            border-color: rgba(251, 191, 36, 0.65) !important;
+        }
+
+        .neu-hero-gold-obsidian {
+            position: relative;
+            background: linear-gradient(145deg, rgba(50, 18, 1, 0.88) 0%, rgba(20, 8, 0, 0.95) 100%) !important;
+            backdrop-filter: blur(12px) saturate(140%) !important;
+            -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+            border: 1.5px solid rgba(251, 191, 36, 0.70) !important;
+            box-shadow: 
+                inset 0 2px 2px 0 rgba(255, 255, 255, 0.40),
+                0 10px 28px -4px rgba(217, 119, 6, 0.45),
+                0 0 16px rgba(251, 191, 36, 0.20) !important;
+            transform: translate3d(0, 0, 0) !important;
+            backface-visibility: hidden;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+        }
+        .neu-hero-gold-obsidian::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            pointer-events: none;
+            border: 1.5px solid rgba(254, 240, 138, 0.95);
+            box-shadow: 0 0 28px rgba(251, 191, 36, 0.45), inset 0 0 14px rgba(251, 191, 36, 0.25);
+            animation: gold-glow-pulse 4s ease-in-out infinite;
+            will-change: opacity;
+            z-index: 2;
+        }
+        .neu-hero-gold-obsidian:hover {
+            transform: translateY(-3px) translateZ(0) !important;
+            border-color: #fef08a !important;
+        }
+
+        /* 2. Apple Studio Unified Canvas (پیشنهاد دوم - استیج شیشه‌ای مات و یکدست) */
+        .neu-card-bing-studio {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.65) 0%, rgba(15, 23, 42, 0.82) 100%) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.18) !important;
+            box-shadow: 
+                inset 0 1px 1px 0 rgba(255, 255, 255, 0.16),
+                0 10px 28px -4px rgba(0, 0, 0, 0.55) !important;
+            transform: scale(1) translateZ(0);
+            backface-visibility: hidden;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+        }
+        .neu-card-bing-studio:hover {
+            transform: scale(1.025) translateY(-4px) translateZ(0) !important;
+            box-shadow: 
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.25),
+                0 18px 40px -4px rgba(0, 0, 0, 0.70) !important;
+            border-color: rgba(99, 102, 241, 0.50) !important;
+        }
+
+        .neu-hero-gold-studio {
+            position: relative;
+            background: linear-gradient(145deg, rgba(69, 26, 3, 0.80) 0%, rgba(20, 8, 0, 0.94) 100%) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            border: 1.5px solid rgba(251, 191, 36, 0.70) !important;
+            box-shadow: 
+                inset 0 2px 2px 0 rgba(255, 255, 255, 0.35),
+                0 10px 28px -4px rgba(217, 119, 6, 0.40),
+                0 0 16px rgba(251, 191, 36, 0.20) !important;
+            transform: translate3d(0, 0, 0) !important;
+            backface-visibility: hidden;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+        }
+        .neu-hero-gold-studio::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            pointer-events: none;
+            border: 1.5px solid rgba(254, 240, 138, 0.95);
+            box-shadow: 0 0 28px rgba(251, 191, 36, 0.45), inset 0 0 14px rgba(251, 191, 36, 0.25);
+            animation: gold-glow-pulse 4s ease-in-out infinite;
+            will-change: opacity;
+            z-index: 2;
+        }
+        .neu-hero-gold-studio:hover {
+            transform: translateY(-3px) translateZ(0) !important;
+            border-color: rgba(251, 191, 36, 1) !important;
+        }
+
+        /* 3. Apple Ceramic Porcelain (پیشنهاد سوم - سرامیک پرسلین سفید با وقار و کنتراست شفاف) */
+        .neu-card-bing-ceramic {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.90) 0%, rgba(248, 250, 252, 0.84) 100%) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.95) !important;
+            box-shadow: 
+                inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 1),
+                inset 0 -1px 0 0 rgba(255, 255, 255, 0.4),
+                -4px -4px 14px rgba(255, 255, 255, 0.85),
+                0 14px 34px -4px rgba(15, 23, 42, 0.18),
+                0 4px 10px 0 rgba(0, 0, 0, 0.06) !important;
+            transform: scale(1) translateZ(0);
+            backface-visibility: hidden;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+        }
+        .neu-card-bing-ceramic:hover {
+            transform: scale(1.025) translateY(-4px) translateZ(0) !important;
+            box-shadow: 
+                inset 0 2px 2px 0 rgba(255, 255, 255, 1),
+                -6px -6px 18px rgba(255, 255, 255, 1),
+                0 22px 48px -6px rgba(15, 23, 42, 0.26),
+                0 6px 16px 0 rgba(0, 0, 0, 0.10) !important;
+            border-color: #ffffff !important;
+        }
+
+        .neu-hero-gold-ceramic {
+            position: relative;
+            background: linear-gradient(145deg, rgba(255, 253, 245, 0.97) 0%, rgba(254, 243, 199, 0.72) 50%, rgba(253, 230, 138, 0.50) 100%) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            border: 1.5px solid rgba(217, 119, 6, 0.65) !important;
+            box-shadow: 
+                inset 0 2px 2px 0 rgba(255, 255, 255, 1),
+                -4px -4px 14px rgba(255, 255, 255, 0.95),
+                0 8px 24px -2px rgba(245, 158, 11, 0.20),
+                0 0 16px rgba(251, 191, 36, 0.15) !important;
+            transform: translate3d(0, 0, 0) !important;
+            backface-visibility: hidden;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+        }
+        .neu-hero-gold-ceramic::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            pointer-events: none;
+            border: 1.5px solid rgba(217, 119, 6, 0.90);
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.35), inset 0 0 12px rgba(251, 191, 36, 0.20);
+            animation: gold-glow-pulse 4s ease-in-out infinite;
+            will-change: opacity;
+            z-index: 2;
+        }
+        .neu-hero-gold-ceramic:hover {
+            transform: translateY(-3px) translateZ(0) !important;
+            border-color: rgba(217, 119, 6, 1) !important;
+        }
+
+        .neu-card-dark-glass {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.48), rgba(15, 23, 42, 0.65)) !important;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.16), -4px -4px 14px rgba(255, 255, 255, 0.04), 8px 12px 28px rgba(0, 0, 0, 0.65) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+        .neu-card-dark-glass:hover {
+            transform: translateY(-2px) scale(1.008) translateZ(0);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.22), -5px -5px 18px rgba(255, 255, 255, 0.07), 10px 16px 34px rgba(0, 0, 0, 0.75) !important;
+            border-color: rgba(99, 102, 241, 0.4) !important;
+        }
+
+        .neu-card-gold-royal {
+            background: linear-gradient(145deg, rgba(69, 26, 3, 0.55), rgba(20, 8, 0, 0.8)) !important;
+            box-shadow: inset 0 1px 0 0 rgba(251, 191, 36, 0.22), -4px -4px 14px rgba(245, 158, 11, 0.08), 8px 12px 28px rgba(0, 0, 0, 0.75) !important;
+            border: 1px solid rgba(245, 158, 11, 0.22) !important;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+        .neu-card-gold-royal:hover {
+            transform: translateY(-2px) scale(1.008) translateZ(0);
+            box-shadow: inset 0 1px 0 0 rgba(251, 191, 36, 0.3), -6px -6px 20px rgba(245, 158, 11, 0.14), 10px 16px 34px rgba(0, 0, 0, 0.85) !important;
+            border-color: rgba(245, 158, 11, 0.45) !important;
+        }
+
+        .neu-card-blue-ocean {
+            background: linear-gradient(145deg, rgba(10, 25, 47, 0.55), rgba(2, 12, 27, 0.82)) !important;
+            box-shadow: inset 0 1px 0 0 rgba(34, 211, 238, 0.18), -4px -4px 14px rgba(6, 182, 212, 0.08), 8px 12px 28px rgba(0, 0, 0, 0.75) !important;
+            border: 1px solid rgba(6, 182, 212, 0.2) !important;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+        .neu-card-blue-ocean:hover {
+            transform: translateY(-2px) scale(1.008) translateZ(0);
+            box-shadow: inset 0 1px 0 0 rgba(34, 211, 238, 0.26), -6px -6px 20px rgba(6, 182, 212, 0.14), 10px 16px 34px rgba(0, 0, 0, 0.85) !important;
+            border-color: rgba(6, 182, 212, 0.45) !important;
+        }
+
+        .neu-card-purple-haze {
+            background: linear-gradient(145deg, rgba(30, 11, 54, 0.55), rgba(15, 5, 29, 0.82)) !important;
+            box-shadow: inset 0 1px 0 0 rgba(232, 121, 249, 0.18), -4px -4px 14px rgba(217, 70, 239, 0.08), 8px 12px 28px rgba(0, 0, 0, 0.75) !important;
+            border: 1px solid rgba(217, 70, 239, 0.2) !important;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+        .neu-card-purple-haze:hover {
+            transform: translateY(-2px) scale(1.008) translateZ(0);
+            box-shadow: inset 0 1px 0 0 rgba(232, 121, 249, 0.26), -6px -6px 20px rgba(217, 70, 239, 0.14), 10px 16px 34px rgba(0, 0, 0, 0.85) !important;
+            border-color: rgba(217, 70, 239, 0.45) !important;
+        }
+
+        .neu-card-emerald-night {
+            background: linear-gradient(145deg, rgba(2, 44, 34, 0.55), rgba(1, 28, 21, 0.82)) !important;
+            box-shadow: inset 0 1px 0 0 rgba(52, 211, 153, 0.18), -4px -4px 14px rgba(16, 185, 129, 0.08), 8px 12px 28px rgba(0, 0, 0, 0.75) !important;
+            border: 1px solid rgba(16, 185, 129, 0.2) !important;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+        .neu-card-emerald-night:hover {
+            transform: translateY(-2px) scale(1.008) translateZ(0);
+            box-shadow: inset 0 1px 0 0 rgba(52, 211, 153, 0.26), -6px -6px 20px rgba(16, 185, 129, 0.14), 10px 16px 34px rgba(0, 0, 0, 0.85) !important;
+            border-color: rgba(16, 185, 129, 0.45) !important;
+        }
+
+        .neu-card-rose-dark {
+            background: linear-gradient(145deg, rgba(63, 2, 18, 0.55), rgba(28, 0, 7, 0.82)) !important;
+            box-shadow: inset 0 1px 0 0 rgba(251, 113, 133, 0.18), -4px -4px 14px rgba(244, 63, 94, 0.08), 8px 12px 28px rgba(0, 0, 0, 0.75) !important;
+            border: 1px solid rgba(244, 63, 94, 0.2) !important;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+        .neu-card-rose-dark:hover {
+            transform: translateY(-2px) scale(1.008) translateZ(0);
+            box-shadow: inset 0 1px 0 0 rgba(251, 113, 133, 0.26), -6px -6px 20px rgba(244, 63, 94, 0.14), 10px 16px 34px rgba(0, 0, 0, 0.85) !important;
+            border-color: rgba(244, 63, 94, 0.45) !important;
+        }
+
+        .neu-card-pure-black {
+            background: linear-gradient(145deg, rgba(24, 24, 27, 0.75), rgba(9, 9, 11, 0.92)) !important;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.1), -3px -3px 10px rgba(255, 255, 255, 0.03), 6px 8px 24px rgba(0, 0, 0, 0.95) !important;
+            border: 1px solid rgba(255, 255, 255, 0.11) !important;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+        .neu-card-pure-black:hover {
+            transform: translateY(-2px) scale(1.008) translateZ(0);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18), -4px -4px 14px rgba(255, 255, 255, 0.06), 8px 12px 28px rgba(0, 0, 0, 1) !important;
+            border-color: rgba(255, 255, 255, 0.25) !important;
+        }
+
+        /* 18K Gold Hero Card Variants for Each Theme */
+        .neu-hero-blue-ocean {
+            position: relative;
+            background: linear-gradient(145deg, rgba(6, 40, 75, 0.85) 0%, rgba(2, 18, 38, 0.94) 100%) !important;
+            border: 1.5px solid rgba(34, 211, 238, 0.65) !important;
+            box-shadow: inset 0 2px 2px 0 rgba(255, 255, 255, 0.35), 0 10px 28px -4px rgba(6, 182, 212, 0.40), 0 0 16px rgba(34, 211, 238, 0.20) !important;
+            transform: translate3d(0, 0, 0) !important;
+            backface-visibility: hidden;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+        }
+        .neu-hero-blue-ocean::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            pointer-events: none;
+            border: 1.5px solid rgba(165, 243, 252, 0.90);
+            box-shadow: 0 0 24px rgba(6, 182, 212, 0.40), inset 0 0 12px rgba(6, 182, 212, 0.20);
+            animation: gold-glow-pulse 4s ease-in-out infinite;
+            will-change: opacity;
+            z-index: 2;
+        }
+
+        .neu-hero-purple-haze {
+            position: relative;
+            background: linear-gradient(145deg, rgba(55, 12, 85, 0.85) 0%, rgba(22, 5, 36, 0.94) 100%) !important;
+            border: 1.5px solid rgba(217, 70, 239, 0.65) !important;
+            box-shadow: inset 0 2px 2px 0 rgba(255, 255, 255, 0.35), 0 10px 28px -4px rgba(192, 38, 211, 0.40), 0 0 16px rgba(217, 70, 239, 0.20) !important;
+            transform: translate3d(0, 0, 0) !important;
+            backface-visibility: hidden;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+        }
+        .neu-hero-purple-haze::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            pointer-events: none;
+            border: 1.5px solid rgba(245, 208, 254, 0.90);
+            box-shadow: 0 0 24px rgba(217, 70, 239, 0.40), inset 0 0 12px rgba(217, 70, 239, 0.20);
+            animation: gold-glow-pulse 4s ease-in-out infinite;
+            will-change: opacity;
+            z-index: 2;
+        }
+
+        .neu-hero-emerald-night {
+            position: relative;
+            background: linear-gradient(145deg, rgba(4, 55, 40, 0.85) 0%, rgba(1, 24, 17, 0.94) 100%) !important;
+            border: 1.5px solid rgba(52, 211, 153, 0.65) !important;
+            box-shadow: inset 0 2px 2px 0 rgba(255, 255, 255, 0.35), 0 10px 28px -4px rgba(16, 185, 129, 0.40), 0 0 16px rgba(52, 211, 153, 0.20) !important;
+            transform: translate3d(0, 0, 0) !important;
+            backface-visibility: hidden;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+        }
+        .neu-hero-emerald-night::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            pointer-events: none;
+            border: 1.5px solid rgba(167, 243, 208, 0.90);
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.40), inset 0 0 12px rgba(16, 185, 129, 0.20);
+            animation: gold-glow-pulse 4s ease-in-out infinite;
+            will-change: opacity;
+            z-index: 2;
+        }
+
+        .neu-hero-rose-dark {
+            position: relative;
+            background: linear-gradient(145deg, rgba(75, 4, 25, 0.85) 0%, rgba(30, 1, 9, 0.94) 100%) !important;
+            border: 1.5px solid rgba(251, 113, 133, 0.65) !important;
+            box-shadow: inset 0 2px 2px 0 rgba(255, 255, 255, 0.35), 0 10px 28px -4px rgba(244, 63, 94, 0.40), 0 0 16px rgba(251, 113, 133, 0.20) !important;
+            transform: translate3d(0, 0, 0) !important;
+            backface-visibility: hidden;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+        }
+        .neu-hero-rose-dark::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            pointer-events: none;
+            border: 1.5px solid rgba(254, 205, 211, 0.90);
+            box-shadow: 0 0 24px rgba(244, 63, 94, 0.40), inset 0 0 12px rgba(244, 63, 94, 0.20);
+            animation: gold-glow-pulse 4s ease-in-out infinite;
+            will-change: opacity;
+            z-index: 2;
+        }
+
+        .neu-hero-pure-black {
+            position: relative;
+            background: linear-gradient(145deg, rgba(20, 20, 23, 0.95) 0%, rgba(5, 5, 6, 0.98) 100%) !important;
+            border: 1.5px solid rgba(251, 191, 36, 0.65) !important;
+            box-shadow: inset 0 2px 2px 0 rgba(255, 255, 255, 0.25), 0 10px 28px -4px rgba(0, 0, 0, 0.9), 0 0 16px rgba(251, 191, 36, 0.15) !important;
+            transform: translate3d(0, 0, 0) !important;
+            backface-visibility: hidden;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+        }
+        .neu-hero-pure-black::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            pointer-events: none;
+            border: 1.5px solid rgba(254, 240, 138, 0.85);
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.35), inset 0 0 12px rgba(251, 191, 36, 0.15);
+            animation: gold-glow-pulse 4s ease-in-out infinite;
+            will-change: opacity;
+            z-index: 2;
+        }
+
+        /* Apple Premium Slider Overlays & Glass Cards (Adaptive for Light/Dark) */
+        /* Apple Premium Slider Overlays & Glass Cards (100% Theme-Adaptive) */
+        .slider-scrim-bottom-dark {
+            position: absolute !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            height: 14rem !important;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.35) 50%, transparent 100%) !important;
+            pointer-events: none !important;
+            z-index: 10 !important;
+        }
+        .slider-scrim-bottom-light {
+            position: absolute !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            height: 14rem !important;
+            background: linear-gradient(to top, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.25) 50%, transparent 100%) !important;
+            pointer-events: none !important;
+            z-index: 10 !important;
+        }
+        .slider-glass-dock {
+            position: absolute !important;
+            bottom: 1.15rem !important;
+            left: 1.15rem !important;
+            right: 1.15rem !important;
+            z-index: 20 !important;
+        }
+        .slider-info-card-adaptive {
+            backdrop-filter: blur(20px) saturate(160%) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+            border-radius: 1.75rem !important;
+            padding: 0.9rem 1.15rem !important;
+            transition: all 0.35s ease !important;
+        }
+        .slider-chip {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 0.35rem !important;
+            border-radius: 9999px !important;
+            padding: 0.3rem 0.75rem !important;
+            font-size: 0.8rem !important;
+            font-weight: 700 !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            transition: all 0.2s ease !important;
+        }
+        .slider-chip-dark {
+            background: rgba(255, 255, 255, 0.08) !important;
+            border: 1px solid rgba(255, 255, 255, 0.16) !important;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+            color: rgba(255, 255, 255, 0.95) !important;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6) !important;
+        }
+        .slider-chip-light {
+            background: rgba(0, 0, 0, 0.04) !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+            box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.9), 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+            color: #1e293b !important;
+        }
+        .slider-price-badge-adaptive {
+            backdrop-filter: blur(16px) !important;
+            -webkit-backdrop-filter: blur(16px) !important;
+            border-radius: 1.25rem !important;
+            padding: 0.65rem 1.1rem !important;
+            text-align: right !important;
+            transition: all 0.35s ease !important;
+        }
+        .slider-top-badge {
+            background: linear-gradient(135deg, rgba(225, 29, 72, 0.92) 0%, rgba(190, 18, 60, 0.95) 60%, rgba(180, 83, 9, 0.90) 100%) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
+            box-shadow: 0 14px 32px -4px rgba(225, 29, 72, 0.45), 0 0 20px rgba(244, 63, 94, 0.30), inset 0 1.5px 2px rgba(255, 255, 255, 0.45) !important;
+            backdrop-filter: blur(16px) !important;
+            -webkit-backdrop-filter: blur(16px) !important;
+        }
+
+        /* =========================================================================
+           APPLE PREMIUM 4-CORNER SEPARATED AMBIENT ORBS ENGINE
+           (۴ گوی فوق‌العاده تفکیک‌شده و پرمیوم اپل - کاملاً خنک و سبک برای تلویزیون‌های طلافروشی)
+           ویژگی‌های کلیدی:
+           ۱. تفکیک کامل: هر گوی منحصراً در یکی از ۴ گوشه صفحه قرار دارد و فضای مرکزی آزاد است.
+           ۲. رفع مه‌آلودگی: بلور از ۵۰ به ۲۰ پیکسل کاهش یافته تا گوی‌ها شبیه کره‌های درخشان باشند نه مه تیره.
+           ۳. حذف mix-blend-mode: بار محاسباتی GPU را ۷۵٪ کاهش داده و از داغ شدن تلویزیون جلوگیری می‌کند.
+           ۴. ایزولاسیون سخت‌افزاری 3D: با translate3d و contain: strict بدون repaint در بک‌گراند حرکت می‌کنند.
+           ========================================================================= */
+        .ambient-orb-container {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+            contain: strict;
+            transform: translateZ(0);
+        }
+
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            will-change: transform;
+            backface-visibility: hidden;
+            transform: translate3d(0, 0, 0);
+            filter: none !important;
+            -webkit-filter: none !important;
+        }
+
+        /* ۱. گوی فیروزه‌ای و یاقوت کبود اپل (Electric Cyan & Sapphire) - بالا چپ */
+        .orb-1 {
+            top: 1%;
+            left: 1%;
+            width: clamp(170px, 17vw, 245px);
+            height: clamp(170px, 17vw, 245px);
+            background: radial-gradient(circle at 48% 48%, rgba(6, 182, 212, 0.85) 0%, rgba(2, 132, 199, 0.55) 32%, rgba(2, 132, 199, 0.18) 60%, transparent 80%) !important;
+            opacity: 0.90;
+            animation: orb-float-1 8s ease-in-out infinite;
+        }
+
+        /* ۲. گوی ارکیده نئونی و سرخابی غروب اپل (Neon Magenta & Orchid) - پایین چپ */
+        .orb-2 {
+            bottom: 3%;
+            left: 3%;
+            width: clamp(165px, 16vw, 235px);
+            height: clamp(165px, 16vw, 235px);
+            background: radial-gradient(circle at 50% 50%, rgba(244, 63, 94, 0.85) 0%, rgba(192, 38, 211, 0.55) 32%, rgba(192, 38, 211, 0.18) 60%, transparent 80%) !important;
+            opacity: 0.90;
+            animation: orb-float-2 10s ease-in-out infinite;
+        }
+
+        /* ۳. گوی طلای خالص ۲۴ عیار و کهربایی اپل (24K Liquid Gold & Amber) - مرکز-چپ بالا */
+        .orb-3 {
+            top: 5%;
+            left: 30%;
+            width: clamp(175px, 18vw, 250px);
+            height: clamp(175px, 18vw, 250px);
+            background: radial-gradient(circle at 48% 48%, rgba(253, 224, 71, 0.90) 0%, rgba(245, 158, 11, 0.60) 32%, rgba(217, 119, 6, 0.20) 60%, transparent 80%) !important;
+            opacity: 0.90;
+            animation: orb-float-3 9s ease-in-out infinite;
+        }
+
+        /* ۴. گوی شفق زمردین و نعنایی اپل (Aurora Emerald & Mint) - مرکز-چپ پایین */
+        .orb-4 {
+            bottom: 5%;
+            left: 28%;
+            width: clamp(170px, 17vw, 240px);
+            height: clamp(170px, 17vw, 240px);
+            background: radial-gradient(circle at 50% 50%, rgba(52, 211, 153, 0.85) 0%, rgba(5, 150, 105, 0.55) 32%, rgba(5, 150, 105, 0.18) 60%, transparent 80%) !important;
+            opacity: 0.90;
+            animation: orb-float-4 11s ease-in-out infinite;
+        }
+
+        /* ۵. گوی سرمه‌ای یاقوتی و کبالت (Sapphire Deep Blue & Cobalt) - میانه چپ */
+        .orb-5 {
+            top: 38%;
+            left: 6%;
+            width: clamp(160px, 16vw, 230px);
+            height: clamp(160px, 16vw, 230px);
+            background: radial-gradient(circle at 48% 48%, rgba(59, 130, 246, 0.85) 0%, rgba(37, 99, 235, 0.55) 32%, rgba(29, 78, 216, 0.18) 60%, transparent 80%) !important;
+            opacity: 0.88;
+            animation: orb-float-5 12s ease-in-out infinite;
+        }
+
+        /* ۶. گوی طلای شامپاینی و آفتابی (Champagne Spark & Warm Gold) - بالا مرکز */
+        .orb-6 {
+            top: 2%;
+            left: 46%;
+            width: clamp(170px, 17vw, 245px);
+            height: clamp(170px, 17vw, 245px);
+            background: radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.88) 0%, rgba(217, 119, 6, 0.55) 32%, rgba(180, 83, 9, 0.18) 60%, transparent 80%) !important;
+            opacity: 0.90;
+            animation: orb-float-6 8.5s ease-in-out infinite;
+        }
+
+        /* ۷. گوی مرجانی نئون و رزگلد (Coral Neon & Rose Gold) - پایین مرکز */
+        .orb-7 {
+            bottom: 3%;
+            left: 44%;
+            width: clamp(165px, 16vw, 235px);
+            height: clamp(165px, 16vw, 235px);
+            background: radial-gradient(circle at 48% 48%, rgba(251, 113, 133, 0.85) 0%, rgba(225, 29, 72, 0.55) 32%, rgba(190, 18, 60, 0.18) 60%, transparent 80%) !important;
+            opacity: 0.88;
+            animation: orb-float-7 9.5s ease-in-out infinite;
+        }
+
+        /* ۸. گوی بنفش کیهانی و اسطوخودوس (Cosmic Violet & Lavender) - میانه کارت‌ها */
+        .orb-8 {
+            top: 42%;
+            left: 22%;
+            width: clamp(160px, 16vw, 230px);
+            height: clamp(160px, 16vw, 230px);
+            background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.85) 0%, rgba(147, 51, 234, 0.55) 32%, rgba(126, 34, 206, 0.18) 60%, transparent 80%) !important;
+            opacity: 0.88;
+            animation: orb-float-8 13s ease-in-out infinite;
+        }
+
+        /* ۹. گوی فیروزه‌ای متالیک و آبنوس (Electric Turquoise & Azure) - میانه بالا */
+        .orb-9 {
+            top: 22%;
+            left: 14%;
+            width: clamp(165px, 16vw, 235px);
+            height: clamp(165px, 16vw, 235px);
+            background: radial-gradient(circle at 48% 48%, rgba(20, 184, 166, 0.85) 0%, rgba(13, 148, 136, 0.55) 32%, rgba(15, 118, 110, 0.18) 60%, transparent 80%) !important;
+            opacity: 0.88;
+            animation: orb-float-9 10.5s ease-in-out infinite;
+        }
+
+        /* ۱۰. گوی زردآلویی غروب و شیمر طلایی (Sunset Apricot & Golden Shimmer) - میانه پایین */
+        .orb-10 {
+            bottom: 24%;
+            left: 16%;
+            width: clamp(160px, 16vw, 230px);
+            height: clamp(160px, 16vw, 230px);
+            background: radial-gradient(circle at 50% 50%, rgba(251, 146, 60, 0.85) 0%, rgba(234, 88, 12, 0.55) 32%, rgba(194, 65, 12, 0.18) 60%, transparent 80%) !important;
+            opacity: 0.88;
+            animation: orb-float-10 11.5s ease-in-out infinite;
+        }
+
+        /* ۱۱. گوی یاقوت سرخ و تپاز صورتی (Glowing Ruby & Pink Topaz) - میانه راست استیج */
+        .orb-11 {
+            top: 20%;
+            left: 38%;
+            width: clamp(160px, 16vw, 230px);
+            height: clamp(160px, 16vw, 230px);
+            background: radial-gradient(circle at 48% 48%, rgba(236, 72, 153, 0.85) 0%, rgba(219, 39, 119, 0.55) 32%, rgba(190, 24, 93, 0.18) 60%, transparent 80%) !important;
+            opacity: 0.88;
+            animation: orb-float-11 9s ease-in-out infinite;
+        }
+
+        /* ۱۲. گوی یشمی بلورین و نعنایی (Mint Jade & Crystal Aqua) - میانه پایین راست */
+        .orb-12 {
+            bottom: 22%;
+            left: 36%;
+            width: clamp(165px, 16vw, 235px);
+            height: clamp(165px, 16vw, 235px);
+            background: radial-gradient(circle at 50% 50%, rgba(45, 212, 191, 0.85) 0%, rgba(16, 185, 129, 0.55) 32%, rgba(5, 150, 105, 0.18) 60%, transparent 80%) !important;
+            opacity: 0.88;
+            animation: orb-float-12 12.5s ease-in-out infinite;
+        }
+
+        /* پالت تم روشن شاهنشاهی و روشن مدرن (Light Mode Apple Palette) */
+        .theme-imperial-pearl .orb-1, .theme-light-modern .orb-1, .theme-bing-ceramic .orb-1 {
+            opacity: 0.55 !important;
+            background: radial-gradient(circle at 48% 48%, rgba(14, 165, 233, 0.65) 0%, rgba(56, 189, 248, 0.35) 32%, rgba(186, 230, 253, 0.12) 60%, transparent 80%) !important;
+        }
+        .theme-imperial-pearl .orb-2, .theme-light-modern .orb-2, .theme-bing-ceramic .orb-2 {
+            opacity: 0.55 !important;
+            background: radial-gradient(circle at 50% 50%, rgba(244, 63, 94, 0.55) 0%, rgba(217, 70, 239, 0.30) 32%, rgba(251, 207, 232, 0.12) 60%, transparent 80%) !important;
+        }
+        .theme-imperial-pearl .orb-3, .theme-light-modern .orb-3, .theme-bing-ceramic .orb-3 {
+            opacity: 0.60 !important;
+            background: radial-gradient(circle at 48% 48%, rgba(245, 158, 11, 0.65) 0%, rgba(251, 191, 36, 0.35) 32%, rgba(254, 243, 199, 0.12) 60%, transparent 80%) !important;
+        }
+        .theme-imperial-pearl .orb-4, .theme-light-modern .orb-4, .theme-bing-ceramic .orb-4 {
+            opacity: 0.55 !important;
+            background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.60) 0%, rgba(52, 211, 153, 0.32) 32%, rgba(167, 243, 208, 0.12) 60%, transparent 80%) !important;
+        }
+        .theme-imperial-pearl .orb-5, .theme-light-modern .orb-5, .theme-bing-ceramic .orb-5 {
+            opacity: 0.55 !important;
+            background: radial-gradient(circle at 48% 48%, rgba(59, 130, 246, 0.60) 0%, rgba(96, 165, 250, 0.32) 32%, rgba(191, 219, 254, 0.12) 60%, transparent 80%) !important;
+        }
+        .theme-imperial-pearl .orb-6, .theme-light-modern .orb-6, .theme-bing-ceramic .orb-6 {
+            opacity: 0.60 !important;
+            background: radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.62) 0%, rgba(252, 211, 77, 0.32) 32%, rgba(254, 243, 199, 0.12) 60%, transparent 80%) !important;
+        }
+        .theme-imperial-pearl .orb-7, .theme-light-modern .orb-7, .theme-bing-ceramic .orb-7 {
+            opacity: 0.55 !important;
+            background: radial-gradient(circle at 48% 48%, rgba(244, 63, 94, 0.55) 0%, rgba(251, 113, 133, 0.30) 32%, rgba(254, 205, 211, 0.12) 60%, transparent 80%) !important;
+        }
+        .theme-imperial-pearl .orb-8, .theme-light-modern .orb-8, .theme-bing-ceramic .orb-8 {
+            opacity: 0.55 !important;
+            background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.55) 0%, rgba(192, 132, 252, 0.30) 32%, rgba(243, 232, 255, 0.12) 60%, transparent 80%) !important;
+        }
+        .theme-imperial-pearl .orb-9, .theme-light-modern .orb-9, .theme-bing-ceramic .orb-9 {
+            opacity: 0.55 !important;
+            background: radial-gradient(circle at 48% 48%, rgba(20, 184, 166, 0.55) 0%, rgba(45, 212, 191, 0.30) 32%, rgba(204, 251, 241, 0.12) 60%, transparent 80%) !important;
+        }
+        .theme-imperial-pearl .orb-10, .theme-light-modern .orb-10, .theme-bing-ceramic .orb-10 {
+            opacity: 0.55 !important;
+            background: radial-gradient(circle at 50% 50%, rgba(251, 146, 60, 0.55) 0%, rgba(253, 186, 116, 0.30) 32%, rgba(255, 237, 213, 0.12) 60%, transparent 80%) !important;
+        }
+        .theme-imperial-pearl .orb-11, .theme-light-modern .orb-11, .theme-bing-ceramic .orb-11 {
+            opacity: 0.55 !important;
+            background: radial-gradient(circle at 48% 48%, rgba(236, 72, 153, 0.55) 0%, rgba(244, 114, 182, 0.30) 32%, rgba(252, 231, 243, 0.12) 60%, transparent 80%) !important;
+        }
+        .theme-imperial-pearl .orb-12, .theme-light-modern .orb-12, .theme-bing-ceramic .orb-12 {
+            opacity: 0.55 !important;
+            background: radial-gradient(circle at 50% 50%, rgba(45, 212, 191, 0.55) 0%, rgba(110, 231, 183, 0.30) 32%, rgba(209, 250, 229, 0.12) 60%, transparent 80%) !important;
+        }
+
+        /* Palette: Gold Royal */
+        .theme-gold-royal .orb-1, .theme-gold-royal .orb-2, .theme-gold-royal .orb-3,
+        .theme-gold-royal .orb-4, .theme-gold-royal .orb-5, .theme-gold-royal .orb-6,
+        .theme-gold-royal .orb-7, .theme-gold-royal .orb-8, .theme-gold-royal .orb-9,
+        .theme-gold-royal .orb-10, .theme-gold-royal .orb-11, .theme-gold-royal .orb-12 { opacity: 0.65 !important; }
+        .theme-gold-royal .orb-1, .theme-gold-royal .orb-6 { background: radial-gradient(circle, rgba(251,191,36,0.65) 0%, rgba(217,119,6,0.30) 40%, transparent 75%) !important; }
+        .theme-gold-royal .orb-2, .theme-gold-royal .orb-7 { background: radial-gradient(circle, rgba(245,158,11,0.60) 0%, rgba(180,83,9,0.25) 40%, transparent 75%) !important; }
+        .theme-gold-royal .orb-3, .theme-gold-royal .orb-8 { background: radial-gradient(circle, rgba(253,224,71,0.65) 0%, rgba(245,158,11,0.30) 40%, transparent 75%) !important; }
+        .theme-gold-royal .orb-4, .theme-gold-royal .orb-9 { background: radial-gradient(circle, rgba(217,119,6,0.55) 0%, rgba(146,64,14,0.25) 40%, transparent 75%) !important; }
+        .theme-gold-royal .orb-5, .theme-gold-royal .orb-10 { background: radial-gradient(circle, rgba(252,211,77,0.60) 0%, rgba(217,119,6,0.25) 40%, transparent 75%) !important; }
+        .theme-gold-royal .orb-11, .theme-gold-royal .orb-12 { background: radial-gradient(circle, rgba(245,158,11,0.55) 0%, rgba(180,83,9,0.25) 40%, transparent 75%) !important; }
+
+        /* Palette: Blue Ocean */
+        .theme-blue-ocean .orb-1, .theme-blue-ocean .orb-2, .theme-blue-ocean .orb-3,
+        .theme-blue-ocean .orb-4, .theme-blue-ocean .orb-5, .theme-blue-ocean .orb-6,
+        .theme-blue-ocean .orb-7, .theme-blue-ocean .orb-8, .theme-blue-ocean .orb-9,
+        .theme-blue-ocean .orb-10, .theme-blue-ocean .orb-11, .theme-blue-ocean .orb-12 { opacity: 0.65 !important; }
+        .theme-blue-ocean .orb-1, .theme-blue-ocean .orb-6 { background: radial-gradient(circle, rgba(6,182,212,0.70) 0%, rgba(2,132,199,0.35) 40%, transparent 75%) !important; }
+        .theme-blue-ocean .orb-2, .theme-blue-ocean .orb-7 { background: radial-gradient(circle, rgba(14,165,233,0.65) 0%, rgba(3,105,161,0.30) 40%, transparent 75%) !important; }
+        .theme-blue-ocean .orb-3, .theme-blue-ocean .orb-8 { background: radial-gradient(circle, rgba(34,211,238,0.70) 0%, rgba(6,182,212,0.35) 40%, transparent 75%) !important; }
+        .theme-blue-ocean .orb-4, .theme-blue-ocean .orb-9 { background: radial-gradient(circle, rgba(56,189,248,0.60) 0%, rgba(14,165,233,0.25) 40%, transparent 75%) !important; }
+        .theme-blue-ocean .orb-5, .theme-blue-ocean .orb-10 { background: radial-gradient(circle, rgba(2,132,199,0.60) 0%, rgba(30,58,138,0.30) 40%, transparent 75%) !important; }
+        .theme-blue-ocean .orb-11, .theme-blue-ocean .orb-12 { background: radial-gradient(circle, rgba(6,182,212,0.60) 0%, rgba(14,165,233,0.25) 40%, transparent 75%) !important; }
+
+        /* Palette: Purple Haze */
+        .theme-purple-haze .orb-1, .theme-purple-haze .orb-2, .theme-purple-haze .orb-3,
+        .theme-purple-haze .orb-4, .theme-purple-haze .orb-5, .theme-purple-haze .orb-6,
+        .theme-purple-haze .orb-7, .theme-purple-haze .orb-8, .theme-purple-haze .orb-9,
+        .theme-purple-haze .orb-10, .theme-purple-haze .orb-11, .theme-purple-haze .orb-12 { opacity: 0.65 !important; }
+        .theme-purple-haze .orb-1, .theme-purple-haze .orb-6 { background: radial-gradient(circle, rgba(192,38,211,0.70) 0%, rgba(147,51,234,0.35) 40%, transparent 75%) !important; }
+        .theme-purple-haze .orb-2, .theme-purple-haze .orb-7 { background: radial-gradient(circle, rgba(168,85,247,0.65) 0%, rgba(126,34,206,0.30) 40%, transparent 75%) !important; }
+        .theme-purple-haze .orb-3, .theme-purple-haze .orb-8 { background: radial-gradient(circle, rgba(217,70,239,0.70) 0%, rgba(192,38,211,0.35) 40%, transparent 75%) !important; }
+        .theme-purple-haze .orb-4, .theme-purple-haze .orb-9 { background: radial-gradient(circle, rgba(147,51,234,0.60) 0%, rgba(107,33,168,0.25) 40%, transparent 75%) !important; }
+        .theme-purple-haze .orb-5, .theme-purple-haze .orb-10 { background: radial-gradient(circle, rgba(232,121,249,0.60) 0%, rgba(168,85,247,0.25) 40%, transparent 75%) !important; }
+        .theme-purple-haze .orb-11, .theme-purple-haze .orb-12 { background: radial-gradient(circle, rgba(192,38,211,0.60) 0%, rgba(147,51,234,0.25) 40%, transparent 75%) !important; }
+
+        /* Palette: Emerald Night */
+        .theme-emerald-night .orb-1, .theme-emerald-night .orb-2, .theme-emerald-night .orb-3,
+        .theme-emerald-night .orb-4, .theme-emerald-night .orb-5, .theme-emerald-night .orb-6,
+        .theme-emerald-night .orb-7, .theme-emerald-night .orb-8, .theme-emerald-night .orb-9,
+        .theme-emerald-night .orb-10, .theme-emerald-night .orb-11, .theme-emerald-night .orb-12 { opacity: 0.65 !important; }
+        .theme-emerald-night .orb-1, .theme-emerald-night .orb-6 { background: radial-gradient(circle, rgba(16,185,129,0.70) 0%, rgba(5,150,105,0.35) 40%, transparent 75%) !important; }
+        .theme-emerald-night .orb-2, .theme-emerald-night .orb-7 { background: radial-gradient(circle, rgba(52,211,153,0.65) 0%, rgba(4,120,87,0.30) 40%, transparent 75%) !important; }
+        .theme-emerald-night .orb-3, .theme-emerald-night .orb-8 { background: radial-gradient(circle, rgba(5,150,105,0.70) 0%, rgba(6,95,70,0.35) 40%, transparent 75%) !important; }
+        .theme-emerald-night .orb-4, .theme-emerald-night .orb-9 { background: radial-gradient(circle, rgba(110,231,183,0.60) 0%, rgba(16,185,129,0.25) 40%, transparent 75%) !important; }
+        .theme-emerald-night .orb-5, .theme-emerald-night .orb-10 { background: radial-gradient(circle, rgba(4,120,87,0.60) 0%, rgba(2,44,34,0.30) 40%, transparent 75%) !important; }
+        .theme-emerald-night .orb-11, .theme-emerald-night .orb-12 { background: radial-gradient(circle, rgba(16,185,129,0.60) 0%, rgba(5,150,105,0.25) 40%, transparent 75%) !important; }
+
+        /* Palette: Rose Dark */
+        .theme-rose-dark .orb-1, .theme-rose-dark .orb-2, .theme-rose-dark .orb-3,
+        .theme-rose-dark .orb-4, .theme-rose-dark .orb-5, .theme-rose-dark .orb-6,
+        .theme-rose-dark .orb-7, .theme-rose-dark .orb-8, .theme-rose-dark .orb-9,
+        .theme-rose-dark .orb-10, .theme-rose-dark .orb-11, .theme-rose-dark .orb-12 { opacity: 0.65 !important; }
+        .theme-rose-dark .orb-1, .theme-rose-dark .orb-6 { background: radial-gradient(circle, rgba(244,63,94,0.70) 0%, rgba(225,29,72,0.35) 40%, transparent 75%) !important; }
+        .theme-rose-dark .orb-2, .theme-rose-dark .orb-7 { background: radial-gradient(circle, rgba(251,113,133,0.65) 0%, rgba(190,18,60,0.30) 40%, transparent 75%) !important; }
+        .theme-rose-dark .orb-3, .theme-rose-dark .orb-8 { background: radial-gradient(circle, rgba(225,29,72,0.70) 0%, rgba(159,18,57,0.35) 40%, transparent 75%) !important; }
+        .theme-rose-dark .orb-4, .theme-rose-dark .orb-9 { background: radial-gradient(circle, rgba(253,164,175,0.60) 0%, rgba(244,63,94,0.25) 40%, transparent 75%) !important; }
+        .theme-rose-dark .orb-5, .theme-rose-dark .orb-10 { background: radial-gradient(circle, rgba(190,18,60,0.60) 0%, rgba(136,19,55,0.30) 40%, transparent 75%) !important; }
+        .theme-rose-dark .orb-11, .theme-rose-dark .orb-12 { background: radial-gradient(circle, rgba(244,63,94,0.60) 0%, rgba(225,29,72,0.25) 40%, transparent 75%) !important; }
+
+        /* Palette: Imperial Onyx */
+        .theme-imperial-onyx .orb-1, .theme-imperial-onyx .orb-2, .theme-imperial-onyx .orb-3,
+        .theme-imperial-onyx .orb-4, .theme-imperial-onyx .orb-5, .theme-imperial-onyx .orb-6,
+        .theme-imperial-onyx .orb-7, .theme-imperial-onyx .orb-8, .theme-imperial-onyx .orb-9,
+        .theme-imperial-onyx .orb-10, .theme-imperial-onyx .orb-11, .theme-imperial-onyx .orb-12 { opacity: 0.60 !important; }
+        .theme-imperial-onyx .orb-1, .theme-imperial-onyx .orb-6 { background: radial-gradient(circle, rgba(251,191,36,0.60) 0%, rgba(217,119,6,0.25) 40%, transparent 75%) !important; }
+        .theme-imperial-onyx .orb-2, .theme-imperial-onyx .orb-7 { background: radial-gradient(circle, rgba(245,158,11,0.55) 0%, rgba(180,83,9,0.20) 40%, transparent 75%) !important; }
+        .theme-imperial-onyx .orb-3, .theme-imperial-onyx .orb-8 { background: radial-gradient(circle, rgba(254,240,138,0.65) 0%, rgba(251,191,36,0.25) 40%, transparent 75%) !important; }
+        .theme-imperial-onyx .orb-4, .theme-imperial-onyx .orb-9 { background: radial-gradient(circle, rgba(217,119,6,0.50) 0%, rgba(146,64,14,0.20) 40%, transparent 75%) !important; }
+        .theme-imperial-onyx .orb-5, .theme-imperial-onyx .orb-10 { background: radial-gradient(circle, rgba(252,211,77,0.55) 0%, rgba(217,119,6,0.20) 40%, transparent 75%) !important; }
+        .theme-imperial-onyx .orb-11, .theme-imperial-onyx .orb-12 { background: radial-gradient(circle, rgba(245,158,11,0.50) 0%, rgba(180,83,9,0.20) 40%, transparent 75%) !important; }
+
+        /* Hide orbs completely for Bing themes and pure-black */
+        .theme-bing-daily .ambient-orb,
+        .theme-bing-studio .ambient-orb,
+        .theme-pure-black .ambient-orb {
+            display: none !important;
+        }
+
+        /* =========================================================================
+           Weather Header Stage (جلوه زنده و واضح وضعیت جوی در نوار بالای تابلو)
+           طراحی اختصاصی با کنتراست بالا و کاملاً شتاب‌یافته با GPU در هدر تابلو
+           ========================================================================= */
+        .weather-header-stage {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            border-radius: 2rem;
+            contain: strict;
+            transform: translateZ(0);
+        }
+
+        /* ۱. باران و رعدوبرق در هدر (Header Rain Streaks) */
+        .hdr-raindrop {
+            position: absolute;
+            top: -30px;
+            width: 2px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(125, 211, 252, 0.88) 45%, #ffffff 100%);
+            border-radius: 9999px;
+            will-change: transform;
+            animation: hdrRainFall linear infinite;
+        }
+        @keyframes hdrRainFall {
+            0% {
+                transform: translate3d(0, -30px, 0) rotate(16deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.95;
+            }
+            85% {
+                opacity: 0.95;
+            }
+            100% {
+                transform: translate3d(-35px, 160px, 0) rotate(16deg);
+                opacity: 0;
+            }
+        }
+        .hdr-thunder-active {
+            animation: hdrThunderPulse 9s ease-in-out infinite;
+        }
+        @keyframes hdrThunderPulse {
+            0%, 93%, 100% { background: transparent; }
+            94% { background: rgba(56, 189, 248, 0.18); }
+            95% { background: transparent; }
+            96% { background: rgba(255, 255, 255, 0.28); }
+            97% { background: transparent; }
+        }
+
+        /* ۲. برف در هدر (Header Crisp Snowflakes) */
+        .hdr-snowflake {
+            position: absolute;
+            top: -15px;
+            background: radial-gradient(circle, #ffffff 30%, rgba(186, 230, 253, 0.9) 70%, transparent 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 6px rgba(224, 242, 254, 0.95);
+            will-change: transform;
+            animation: hdrSnowFall linear infinite;
+        }
+        @keyframes hdrSnowFall {
+            0% {
+                transform: translate3d(0, -15px, 0);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.95;
+            }
+            85% {
+                opacity: 0.95;
+            }
+            100% {
+                transform: translate3d(var(--sway, 15px), 150px, 0);
+                opacity: 0;
+            }
+        }
+
+        /* ۳. ابرها در هدر (Header Distinct Cloud Silhouettes) - کاملاً واضح و متحرک */
+        .hdr-cloud-wrapper {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .hdr-cloud {
+            position: absolute;
+            will-change: transform;
+        }
+        .hdr-cloud-1 {
+            top: 10px;
+            left: -220px;
+            width: 250px;
+            opacity: 0.42;
+            animation: hdrCloudDrift1 45s linear infinite;
+        }
+        .hdr-cloud-2 {
+            top: 35px;
+            left: -320px;
+            width: 320px;
+            opacity: 0.35;
+            animation: hdrCloudDrift2 65s linear infinite 12s;
+        }
+        .hdr-cloud-3 {
+            top: -5px;
+            left: -260px;
+            width: 280px;
+            opacity: 0.38;
+            animation: hdrCloudDrift3 55s linear infinite 24s;
+        }
+        @keyframes hdrCloudDrift1 {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(2250px, 0, 0); }
+        }
+        @keyframes hdrCloudDrift2 {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(2350px, 0, 0); }
+        }
+        @keyframes hdrCloudDrift3 {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(2300px, 0, 0); }
+        }
+
+        /* ۴. خورشید و پرتوهای طلایی در هدر (Header Sun Beam & Rays) */
+        .hdr-sun-glow {
+            position: absolute;
+            top: -120px;
+            right: 15%;
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, rgba(251, 191, 36, 0.38) 0%, rgba(245, 158, 11, 0.20) 45%, rgba(217, 119, 6, 0.05) 70%, transparent 85%);
+            animation: hdrSunPulse 6s ease-in-out infinite alternate;
+        }
+        .hdr-sun-beam {
+            position: absolute;
+            top: -200px;
+            right: 10%;
+            width: 550px;
+            height: 550px;
+            background: conic-gradient(from 45deg at 50% 50%, transparent 0deg, rgba(251, 191, 36, 0.15) 25deg, transparent 55deg, rgba(251, 191, 36, 0.20) 85deg, transparent 115deg, rgba(251, 191, 36, 0.12) 165deg, transparent 195deg);
+            will-change: transform;
+            animation: hdrSunRotate 50s linear infinite;
+        }
+        @keyframes hdrSunPulse {
+            0% { transform: scale(0.92); opacity: 0.75; }
+            100% { transform: scale(1.08); opacity: 1; }
+        }
+        @keyframes hdrSunRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .hdr-sun-mote {
+            position: absolute;
+            width: 3.5px;
+            height: 3.5px;
+            border-radius: 50%;
+            background: #fde047;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.95);
+            will-change: transform, opacity;
+            animation: hdrMoteDrift ease-in-out infinite alternate;
+        }
+        @keyframes hdrMoteDrift {
+            0% { transform: translate3d(0, 0, 0); opacity: 0.25; }
+            50% { opacity: 0.9; }
+            100% { transform: translate3d(-25px, -20px, 0); opacity: 0.25; }
+        }
+
+        /* ۵. آسمان شب و ستاره‌های هدر (Header Starry Sky & Moon Glow) */
+        .hdr-night-glow {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(30, 27, 75, 0.35) 0%, rgba(49, 46, 129, 0.18) 50%, rgba(30, 27, 75, 0.35) 100%);
+            border-radius: 2rem;
+        }
+        .hdr-star {
+            position: absolute;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.95);
+            will-change: transform, opacity;
+            animation: hdrStarTwinkle ease-in-out infinite alternate;
+        }
+        @keyframes hdrStarTwinkle {
+            0% { opacity: 0.2; transform: scale(0.6); }
+            100% { opacity: 1; transform: scale(1.4); }
+        }
+
+        /* =========================================================================
+           حالت هوشمند کاهش بار GPU مخصوص تلویزیون و اندرویدباکس (TV GPU-Lite Layer)
+           حفظ تمام انیمیشن‌ها، رنگ‌ها و امکانات با جایگزینی بلورهای پرهزینه با شیشه مات سبک
+           ========================================================================= */
+        .tv-gpu-lite [class*="backdrop-blur"],
+        .tv-gpu-lite [class*="neu-card"],
+        .tv-gpu-lite [class*="neu-hero"],
+        .tv-gpu-lite .price-grid-backdrop,
+        .tv-gpu-lite .slider-info-card-adaptive,
+        .tv-gpu-lite .slider-price-badge-adaptive,
+        .tv-gpu-lite .slider-top-badge,
+        .tv-gpu-lite .slider-chip,
+        .tv-gpu-lite header,
+        .tv-gpu-lite footer,
+        .tv-gpu-lite section,
+        .tv-gpu-lite [role="dialog"] {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        .tv-gpu-lite .slider-info-card-adaptive {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.86), rgba(2, 6, 23, 0.92)) !important;
+        }
+        .tv-gpu-lite.theme-light-modern .slider-info-card-adaptive,
+        .tv-gpu-lite.theme-imperial-pearl .slider-info-card-adaptive,
+        .tv-gpu-lite.theme-bing-ceramic .slider-info-card-adaptive {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(248, 250, 252, 0.88)) !important;
+        }
+        .tv-gpu-lite .slider-chip-dark {
+            background: rgba(15, 23, 42, 0.68) !important;
+            border-color: rgba(255, 255, 255, 0.22) !important;
+        }
+        .tv-gpu-lite .slider-chip-light {
+            background: rgba(255, 255, 255, 0.84) !important;
+            border-color: rgba(15, 23, 42, 0.12) !important;
+        }
+        .tv-gpu-lite .neu-card-bing-obsidian {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.84) 0%, rgba(2, 6, 23, 0.92) 100%) !important;
+        }
+        .tv-gpu-lite .neu-card-bing-studio {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.82) 0%, rgba(15, 23, 42, 0.90) 100%) !important;
+        }
+        .tv-gpu-lite .neu-card-bing-ceramic {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 250, 252, 0.90) 100%) !important;
+        }
+        .tv-gpu-lite .neu-hero-gold-obsidian,
+        .tv-gpu-lite .neu-hero-gold-studio {
+            background: linear-gradient(145deg, rgba(55, 20, 2, 0.92) 0%, rgba(20, 8, 0, 0.97) 100%) !important;
+        }
+        .tv-gpu-lite .neu-hero-gold-ceramic {
+            background: linear-gradient(145deg, rgba(255, 253, 245, 0.98) 0%, rgba(254, 243, 199, 0.92) 100%) !important;
+        }
+
+        /* =========================================================================
+           حالت سبک / روان (Eco / Lite Mode Engine)
+           توقف کامل تمام انیمیشن‌ها، فیلترهای بلور و پردازش‌های سنگین گرافیکی
+           جهت کارکرد روان و بی‌نقص روی سیستم‌ها و تلویزیون‌های ضعیف
+           ========================================================================= */
+        .eco-mode *,
+        .eco-mode *::before,
+        .eco-mode *::after {
+            animation: none !important;
+            transition: none !important;
+            will-change: auto !important;
+        }
+
+        /* غیرفعال‌سازی فیلتر بلور پس‌زمینه در تمام بخش‌ها برای رفع فشار GPU */
+        .eco-mode [class*="backdrop-blur"],
+        .eco-mode [class*="neu-card"],
+        .eco-mode header,
+        .eco-mode footer,
+        .eco-mode section {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        /* مخفی‌سازی کامل افکت‌های حرکتی و نوری تزیینی (اسلایدر فعال می‌ماند) */
+        .eco-mode .animate-gold-beam,
+        .eco-mode .ambient-orb-container,
+        .eco-mode .weather-header-stage,
+        .eco-mode .animate-laser-sweep,
+        .eco-mode [class*="neu-hero"]::after {
+            display: none !important;
+        }
+
+        /* لغو درخشش و سایه‌های چندلایه متن و کارت‌ها */
+        .eco-mode [class*="glow-"],
+        .eco-mode [class*="drop-shadow"] {
+            text-shadow: none !important;
+            filter: none !important;
+        }
+
+        /* پس‌زمینه خوانا و بهینه برای کارت‌ها بدون مصرف GPU */
+        .eco-mode .neu-card-light-modern,
+        .eco-mode .neu-card-bing-ceramic,
+        .eco-mode .neu-card-imperial-pearl {
+            background: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+            border-color: rgba(226, 232, 240, 0.9) !important;
+        }
+
+        .eco-mode .neu-card-dark-glass,
+        .eco-mode .neu-card-pure-black,
+        .eco-mode .neu-card-gold-royal,
+        .eco-mode .neu-card-blue-ocean,
+        .eco-mode .neu-card-purple-haze,
+        .eco-mode .neu-card-emerald-night,
+        .eco-mode .neu-card-rose-dark,
+        .eco-mode .neu-card-bing-obsidian,
+        .eco-mode .neu-card-bing-studio,
+        .eco-mode .neu-card-imperial-onyx {
+            background: #0b1329 !important;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5) !important;
+            border-color: rgba(255, 255, 255, 0.12) !important;
+        }
+
+        /* =========================================================================
+           UNIFIED SINGLE-PASS GLASS STAGE ENGINE
+           (معماری بلور یکپارچه استیج: تجمیع ۱۶ پاس بلور جداگانه کارت‌ها در ۱ پاس رندر سخت‌افزاری)
+           کاهش ۹۴ درصدی پردازش‌های شیدر GPU همراه با حفظ ۱۰۰٪ ظاهر شیشه‌ای و بردرهای لوکس
+           ========================================================================= */
+        .price-grid-backdrop {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .theme-bing-daily:not(.tv-gpu-lite):not(.eco-mode) .price-grid-backdrop,
+        .theme-bing-studio:not(.tv-gpu-lite):not(.eco-mode) .price-grid-backdrop,
+        .theme-bing-ceramic:not(.tv-gpu-lite):not(.eco-mode) .price-grid-backdrop {
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+        }
+
+        .theme-imperial-pearl .price-grid-backdrop,
+        .theme-light-modern .price-grid-backdrop,
+        .theme-bing-ceramic .price-grid-backdrop {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* لغو فیلترهای بلور مجزای کارت‌ها درون استیج و آزادسازی تکسچرهای بی‌حرکت در GPU */
+        .price-grid [class*="neu-card"],
+        .price-grid [class*="neu-hero"] {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        .price-grid [class*="neu-card"]:not(:hover) {
+            transform: none;
+            backface-visibility: visible;
+        }
+
+        .eco-mode .price-grid-backdrop {
+            display: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        /* =========================================================================
+           SUBSCRIPTION EXPIRY WARNING BANNER (هماهنگ با تم فعال تابلو)
+           کنتراست بالا و سازگار با تلویزیون‌های هوشمند و انواع تم‌های تابلو
+           ========================================================================= */
+        .sub-warn-container-light {
+            background-color: #fffdf5 !important;
+            background: linear-gradient(135deg, #ffffff 0%, #fef3c7 50%, #fffbeb 100%) !important;
+            border: 2px solid #f59e0b !important;
+            box-shadow: 0 14px 40px -4px rgba(217, 119, 6, 0.28), 0 4px 12px rgba(0, 0, 0, 0.06), inset 0 1px 0 #ffffff !important;
+            color: #0f172a !important;
+        }
+        .sub-warn-container-dark {
+            background-color: #1c1917 !important;
+            background: linear-gradient(135deg, #1c1917 0%, #291c10 50%, #1c1917 100%) !important;
+            border: 2px solid rgba(245, 158, 11, 0.75) !important;
+            box-shadow: 0 16px 45px -4px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(251, 191, 36, 0.25) !important;
+            color: #ffffff !important;
+        }
+        .sub-warn-icon-light {
+            background-color: #fef3c7 !important;
+            border: 1.5px solid #fbbf24 !important;
+            color: #b45309 !important;
+        }
+        .sub-warn-icon-dark {
+            background-color: rgba(245, 158, 11, 0.2) !important;
+            border: 1.5px solid rgba(245, 158, 11, 0.45) !important;
+            color: #fbbf24 !important;
+        }
+        .sub-warn-title-light {
+            color: #78350f !important;
+            font-weight: 900 !important;
+        }
+        .sub-warn-title-dark {
+            color: #fde68a !important;
+            font-weight: 900 !important;
+        }
+        .sub-warn-badge-light {
+            background-color: #fde68a !important;
+            color: #78350f !important;
+            border: 1px solid #f59e0b !important;
+            font-weight: 900 !important;
+        }
+        .sub-warn-badge-dark {
+            background-color: rgba(245, 158, 11, 0.25) !important;
+            color: #fef08a !important;
+            border: 1px solid rgba(245, 158, 11, 0.5) !important;
+            font-weight: 900 !important;
+        }
+        .sub-warn-desc-light {
+            color: #451a03 !important;
+            font-weight: 700 !important;
+        }
+        .sub-warn-desc-dark {
+            color: #e2e8f0 !important;
+            font-weight: 500 !important;
+        }
+        .sub-warn-close-light {
+            background-color: #fef3c7 !important;
+            border: 1px solid #fde68a !important;
+            color: #78350f !important;
+        }
+        .sub-warn-close-light:hover {
+            background-color: #ef4444 !important;
+            color: #ffffff !important;
+            border-color: #ef4444 !important;
+        }
+        .sub-warn-close-dark {
+            background-color: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            color: #e2e8f0 !important;
+        }
+        .sub-warn-close-dark:hover {
+            background-color: rgba(239, 68, 68, 0.6) !important;
+            color: #ffffff !important;
+            border-color: rgba(239, 68, 68, 0.8) !important;
+        }
