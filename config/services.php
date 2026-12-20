@@ -59,6 +59,10 @@ return [
         'merchant_id' => env('ZIBAL_MERCHANT_ID', 'zibal'),
     ],
 
+    'cron' => [
+        'token' => env('CRON_TOKEN'),
+    ],
+
     'bale' => [
         'enabled'   => filter_var(env('BALE_BOT_ENABLED', true), FILTER_VALIDATE_BOOL),
         'bot_token' => env('BALE_BOT_TOKEN'),

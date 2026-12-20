@@ -37,16 +37,16 @@ Route::match(['get', 'post'], '/payment/callback/{gateway}', [SubscriptionContro
 // احراز هویت و پنل مدیریت (با هدر امنیتی noindex)
 Route::prefix('admin')->name('admin.')->middleware('noindex')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::post('/login/send-otp', [AuthController::class, 'sendLoginOtp'])->name('login.send-otp')->middleware('throttle:5,1');
-    Route::post('/login/otp', [AuthController::class, 'loginWithOtp'])->name('login.otp');
+    Route::post('/login/otp', [AuthController::class, 'loginWithOtp'])->name('login.otp')->middleware('throttle:5,1');
     Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 
     // ثبت نام طلافروشی جدید
     Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
     Route::post('/register/send-otp', [AuthController::class, 'sendRegisterOtp'])->name('register.send-otp')->middleware('throttle:5,1');
     Route::post('/register/verify-otp', [AuthController::class, 'verifyRegisterOtp'])->name('register.verify-otp')->middleware('throttle:10,1');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 });
 Route::redirect('/login', '/admin/login');
 
@@ -66,14 +66,14 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
             $output = \Illuminate\Support\Facades\Artisan::output();
             return response("<div style='font-family: Tahoma, sans-serif; direction: rtl; padding: 30px; background: #0f172a; color: #38bdf8; border-radius: 20px; margin: 40px auto; max-width: 700px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);'>
                 <h3 style='color: #34d399; margin-top: 0;'>✅ عملیات پایگاه داده با موفقیت انجام شد:</h3>
-                <pre style='background: #1e293b; color: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #334155; overflow-x: auto; font-family: monospace; font-size: 14px; text-align: left;' dir='ltr'>" . ($output ?: "Nothing to migrate. (دیتابیس بروز است)") . "</pre>
+                <pre style='background: #1e293b; color: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #334155; overflow-x: auto; font-family: monospace; font-size: 14px; text-align: left;' dir='ltr'>" . e($output ?: "Nothing to migrate. (دیتابیس بروز است)") . "</pre>
                 <br>
                 <a href='" . route('admin.dashboard') . "' style='color: #fbbf24; text-decoration: none; font-weight: bold; font-size: 15px;'>← بازگشت به داشبورد مدیریت</a>
             </div>");
         } catch (\Exception $e) {
             return response("<div style='font-family: Tahoma, sans-serif; direction: rtl; padding: 30px; background: #0f172a; color: #f87171; border-radius: 20px; margin: 40px auto; max-width: 700px;'>
                 <h3 style='color: #f87171; margin-top: 0;'>❌ خطا در اجرای مایگریشن دیتابیس:</h3>
-                <pre style='background: #1e293b; color: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #334155; overflow-x: auto; font-family: monospace; font-size: 14px; text-align: left;' dir='ltr'>" . $e->getMessage() . "</pre>
+                <pre style='background: #1e293b; color: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #334155; overflow-x: auto; font-family: monospace; font-size: 14px; text-align: left;' dir='ltr'>" . e($e->getMessage()) . "</pre>
             </div>", 500);
         }
     })->name('run-migrations');
@@ -105,7 +105,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
         } catch (\Exception $e) {
             return response("<div style='font-family: Tahoma, sans-serif; direction: rtl; padding: 30px; background: #0f172a; color: #f87171; border-radius: 20px; margin: 40px auto; max-width: 700px;'>
                 <h3 style='color: #f87171; margin-top: 0;'>❌ خطا در پاکسازی کش:</h3>
-                <pre style='background: #1e293b; color: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #334155; overflow-x: auto; font-family: monospace; font-size: 14px; text-align: left;' dir='ltr'>" . $e->getMessage() . "</pre>
+                <pre style='background: #1e293b; color: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #334155; overflow-x: auto; font-family: monospace; font-size: 14px; text-align: left;' dir='ltr'>" . e($e->getMessage()) . "</pre>
             </div>", 500);
         }
     })->name('clear-cache');
@@ -119,7 +119,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
         $testResult = null;
         if (request()->has('test')) {
             $testMobile = request('test') ?: '09001114025';
-            $testResult = $smsService->sendOtp($testMobile, (string) rand(11111, 99999));
+            $testResult = $smsService->sendOtp($testMobile, (string) random_int(10000, 99999));
         }
         return view('admin.sms-status', compact('diag', 'testResult'));
     })->name('sms-status');

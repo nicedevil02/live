@@ -12,6 +12,9 @@ use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
+    protected const OTP_MAX_ATTEMPTS = 5;
+    protected const OTP_LOCK_SECONDS = 300;
+
     public static function normalizeOtpDigits(?string $value): string
     {
         if (!$value) {
@@ -21,6 +24,41 @@ class AuthController extends Controller
         $en = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
         $converted = str_replace($fa, $en, trim($value));
         return preg_replace('/[^\d]/', '', $converted);
+    }
+
+    protected function otpAttemptCacheKey(string $phone): string
+    {
+        return 'otp_attempts_' . md5($phone);
+    }
+
+    protected function isOtpLocked(string $phone): bool
+    {
+        return (int) \Illuminate\Support\Facades\Cache::get($this->otpAttemptCacheKey($phone), 0) >= self::OTP_MAX_ATTEMPTS;
+    }
+
+    protected function hitOtpAttemptFailure(string $phone): bool
+    {
+        $key = $this->otpAttemptCacheKey($phone);
+        \Illuminate\Support\Facades\Cache::add($key, 0, now()->addSeconds(self::OTP_LOCK_SECONDS));
+        $attempts = \Illuminate\Support\Facades\Cache::increment($key);
+        if ($attempts === false) {
+            $attempts = (int) \Illuminate\Support\Facades\Cache::get($key, 0) + 1;
+            \Illuminate\Support\Facades\Cache::put($key, $attempts, now()->addSeconds(self::OTP_LOCK_SECONDS));
+        }
+
+        if ((int) $attempts >= self::OTP_MAX_ATTEMPTS) {
+            if (\Illuminate\Support\Facades\Schema::hasTable('otp_verifications')) {
+                DB::table('otp_verifications')->where('phone', $phone)->delete();
+            }
+            return true;
+        }
+
+        return false;
+    }
+
+    protected function clearOtpAttempts(string $phone): void
+    {
+        \Illuminate\Support\Facades\Cache::forget($this->otpAttemptCacheKey($phone));
     }
 
     public function showLoginForm()
@@ -149,6 +187,10 @@ class AuthController extends Controller
             });
         }
 
+        if ($this->isOtpLocked($phone)) {
+            return response()->json(['success' => false, 'message' => 'به دلیل تلاش‌های ناموفق متعدد، دریافت کد جدید به مدت ۵ دقیقه مسدود شده است.'], 429);
+        }
+
         // محدودیت ۶۰ ثانیه‌ای
         $recentOtp = DB::table('otp_verifications')
             ->where('phone', $phone)
@@ -160,7 +202,7 @@ class AuthController extends Controller
             return response()->json(['success' => false, 'message' => "لطفاً {$secondsLeft} ثانیه دیگر مجدداً تلاش نمایید."], 429);
         }
 
-        $code = (string) rand(11111, 99999);
+        $code = (string) random_int(10000, 99999);
 
         DB::table('otp_verifications')->insert([
             'phone'      => $phone,
@@ -230,6 +272,14 @@ class AuthController extends Controller
             return back()->withErrors(['phone' => 'اعتبار زمانی حساب شما به پایان رسیده است. تماس با پشتیبانی فنی طلالایو: ۰۹۰۰۱۱۱۴۰۲۵']);
         }
 
+        if ($this->isOtpLocked($phone)) {
+            $lockMsg = 'تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً ۵ دقیقه دیگر مجدداً کد جدید دریافت نمایید.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $lockMsg], 429);
+            }
+            return back()->withInput()->withErrors(['otp' => $lockMsg]);
+        }
+
         // بررسی کد پیامکی
         $validOtp = DB::table('otp_verifications')
             ->where('phone', $phone)
@@ -239,8 +289,17 @@ class AuthController extends Controller
             ->first();
 
         if (!$validOtp) {
+            if ($this->hitOtpAttemptFailure($phone)) {
+                $lockMsg = 'تعداد تلاش‌های ناموفق بیش از حد مجاز است و کد تأیید باطل شد. لطفاً ۵ دقیقه دیگر مجدداً تلاش نمایید.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $lockMsg], 429);
+                }
+                return back()->withInput()->withErrors(['otp' => $lockMsg]);
+            }
             return back()->withInput()->withErrors(['otp' => 'کد تأیید پیامک‌شده اشتباه است یا زمان آن منقضی شده است.']);
         }
+
+        $this->clearOtpAttempts($phone);
 
         // تغییر رمز عبور کاربر به رمز عبور جدید
         $user->password = Hash::make($newPassword);
@@ -248,7 +307,7 @@ class AuthController extends Controller
 
         // ثبت لاگ امنیتی
         \App\Models\AuditLog::create([
-            'id'          => 'log-' . now()->timestamp . rand(100, 999),
+            'id'          => 'log-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
             'actor'       => $user->name ?? $user->phone ?? 'کاربر',
             'action'      => 'reset_password_via_otp',
             'entity_type' => 'user',
@@ -319,7 +378,7 @@ class AuthController extends Controller
 
         // لاگ
         \App\Models\AuditLog::create([
-            'id'          => 'log-' . now()->timestamp . rand(100, 999),
+            'id'          => 'log-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
             'actor'       => $user->name ?? 'admin',
             'action'      => 'update',
             'entity_type' => 'security_settings',
@@ -382,6 +441,10 @@ class AuthController extends Controller
             });
         }
 
+        if ($this->isOtpLocked($phone)) {
+            return response()->json(['success' => false, 'message' => 'به دلیل تلاش‌های ناموفق متعدد، دریافت کد جدید به مدت ۵ دقیقه مسدود شده است.'], 429);
+        }
+
         // محدودیت ارسال مجدد: ۶۰ ثانیه
         $recentOtp = DB::table('otp_verifications')
             ->where('phone', $phone)
@@ -393,7 +456,7 @@ class AuthController extends Controller
             return response()->json(['success' => false, 'message' => "لطفاً {$secondsLeft} ثانیه دیگر مجدداً تلاش نمایید."], 429);
         }
 
-        $code = (string) rand(11111, 99999);
+        $code = (string) random_int(10000, 99999);
 
         DB::table('otp_verifications')->insert([
             'phone'      => $phone,
@@ -463,6 +526,13 @@ class AuthController extends Controller
             ], 422);
         }
 
+        if ($this->isOtpLocked($phone)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً ۵ دقیقه دیگر مجدداً کد جدید دریافت نمایید.',
+            ], 429);
+        }
+
         $validOtp = DB::table('otp_verifications')
             ->where('phone', $phone)
             ->where('code', $code)
@@ -471,11 +541,19 @@ class AuthController extends Controller
             ->first();
 
         if (!$validOtp) {
+            if ($this->hitOtpAttemptFailure($phone)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'تعداد تلاش‌های ناموفق بیش از حد مجاز است و کد تأیید باطل شد. لطفاً ۵ دقیقه دیگر مجدداً تلاش نمایید.',
+                ], 429);
+            }
             return response()->json([
                 'success' => false,
                 'message' => 'کد تأیید واردشده اشتباه است یا زمان آن منقضی شده است.',
             ], 422);
         }
+
+        $this->clearOtpAttempts($phone);
 
         // تمدید فرصت تکمیل گام دوم (نام گالری، شهر و رمز عبور) به مدت ۱۵ دقیقه
         DB::table('otp_verifications')
@@ -522,7 +600,7 @@ class AuthController extends Controller
 
         if (strlen($slug) < 3) {
             $lastDigits = substr(preg_replace('/[^\d]/', '', $phone), -4);
-            $slug = 'gold-' . ($lastDigits ?: rand(1000, 9999));
+            $slug = 'gold-' . ($lastDigits ?: random_int(1000, 9999));
         }
 
         if (strlen($slug) > 25) {
@@ -605,6 +683,14 @@ class AuthController extends Controller
             'password.min'  => 'رمز عبور باید حداقل ۴ کاراکتر باشد.',
         ]);
 
+        if ($this->isOtpLocked($validated['phone'])) {
+            $lockMsg = 'تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً ۵ دقیقه دیگر مجدداً کد جدید دریافت نمایید.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $lockMsg], 429);
+            }
+            return back()->withInput()->withErrors(['otp' => $lockMsg]);
+        }
+
         // اعتبارسنجی کد پیامکی
         $validOtp = DB::table('otp_verifications')
             ->where('phone', $validated['phone'])
@@ -614,8 +700,17 @@ class AuthController extends Controller
             ->first();
 
         if (!$validOtp) {
+            if ($this->hitOtpAttemptFailure($validated['phone'])) {
+                $lockMsg = 'تعداد تلاش‌های ناموفق بیش از حد مجاز است و کد تأیید باطل شد. لطفاً ۵ دقیقه دیگر مجدداً تلاش نمایید.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $lockMsg], 429);
+                }
+                return back()->withInput()->withErrors(['otp' => $lockMsg]);
+            }
             return back()->withInput()->withErrors(['otp' => 'کد تأیید پیامک‌شده اشتباه است یا زمان آن منقضی شده است.']);
         }
+
+        $this->clearOtpAttempts($validated['phone']);
 
         // حذف کدهای مصرف‌شده
         DB::table('otp_verifications')->where('phone', $validated['phone'])->delete();
@@ -713,7 +808,7 @@ class AuthController extends Controller
 
         // لاگ ثبت‌نام
         \App\Models\AuditLog::create([
-            'id'          => 'log-' . now()->timestamp . rand(100, 999),
+            'id'          => 'log-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
             'actor'       => $user->name,
             'action'      => 'register_instant_trial',
             'entity_type' => 'user',

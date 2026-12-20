@@ -926,7 +926,13 @@
 
                             setStatus('ready', 'متصل شد');
                             if (shopLabelEl) {
-                                shopLabelEl.innerHTML = 'گالری <strong dir="ltr">@' + String(data.username).replace(/</g, '&lt;') + '</strong> متصل گردید. در حال باز کردن تابلوی زنده...';
+                                shopLabelEl.textContent = '';
+                                shopLabelEl.appendChild(document.createTextNode('گالری '));
+                                var strongEl = document.createElement('strong');
+                                strongEl.setAttribute('dir', 'ltr');
+                                strongEl.textContent = '@' + String(data.username || '');
+                                shopLabelEl.appendChild(strongEl);
+                                shopLabelEl.appendChild(document.createTextNode(' متصل گردید. در حال باز کردن تابلوی زنده...'));
                             }
                             if (overlayEl) {
                                 overlayEl.className = 'tv-paired-overlay is-visible';

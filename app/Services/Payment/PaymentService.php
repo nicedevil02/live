@@ -37,12 +37,23 @@ class PaymentService
 
     protected function requestZarinpal(Payment $payment, string $callbackUrl): array
     {
-        $merchantId = config('services.zarinpal.merchant_id', 'sandbox');
-        $isSandbox  = config('services.zarinpal.sandbox', true) || $merchantId === 'sandbox';
+        $merchantId = (string) config('services.zarinpal.merchant_id', 'sandbox');
+        $isSandbox  = filter_var(config('services.zarinpal.sandbox', true), FILTER_VALIDATE_BOOL) || $merchantId === 'sandbox';
 
-        // در حالت سندباکس محلی اگر اینترنت مسدود باشد یا مرچنت تست باشد
+        if (app()->environment('production') && ($merchantId === 'sandbox' || empty($merchantId) || $isSandbox)) {
+            Log::critical('Zarinpal payment blocked in production: gateway is unconfigured or in sandbox mode.', [
+                'payment_id' => $payment->id,
+                'invoice_no' => $payment->invoice_no,
+            ]);
+            return [
+                'success' => false,
+                'message' => 'درگاه پرداخت زرین‌پال در محیط عملیاتی پیکربندی نشده است. لطفاً با پشتیبانی تماس بگیرید.',
+            ];
+        }
+
+        // شبیه‌ساز محلی فقط خارج از محیط عملیاتی (production)
         if ($merchantId === 'sandbox' || empty($merchantId)) {
-            $mockAuthority = 'A00000000000000000000000000' . rand(10000, 99999);
+            $mockAuthority = 'A00000000000000000000000000' . strtoupper(bin2hex(random_bytes(5)));
             $payment->update([
                 'transaction_id' => $mockAuthority,
                 'gateway'        => 'zarinpal',
@@ -112,20 +123,36 @@ class PaymentService
     protected function verifyZarinpal(Payment $payment, Request $request): array
     {
         $status    = $request->input('Status');
-        $authority = $request->input('Authority');
+        $authority = (string) $request->input('Authority', '');
 
-        if ($status !== 'OK') {
+        if ($status !== 'OK' || $authority === '') {
             return ['success' => false, 'message' => 'پرداخت توسط کاربر لغو شد یا با خطا مواجه گردید.'];
         }
 
-        $merchantId = config('services.zarinpal.merchant_id', 'sandbox');
-        $isSandbox  = config('services.zarinpal.sandbox', true) || $merchantId === 'sandbox';
+        if (!empty($payment->transaction_id) && !hash_equals((string) $payment->transaction_id, $authority)) {
+            Log::warning('Zarinpal authority mismatch during verify.', [
+                'payment_id' => $payment->id,
+                'invoice_no' => $payment->invoice_no,
+            ]);
+            return ['success' => false, 'message' => 'شناسه تراکنش با فاکتور ثبت‌شده مطابقت ندارد.'];
+        }
 
-        // بررسی حالت تست / شبیه‌ساز
-        if ($merchantId === 'sandbox' || empty($merchantId) || str_starts_with((string)$authority, 'A00000000000000000000000000')) {
+        $merchantId = (string) config('services.zarinpal.merchant_id', 'sandbox');
+        $isSandbox  = filter_var(config('services.zarinpal.sandbox', true), FILTER_VALIDATE_BOOL) || $merchantId === 'sandbox';
+
+        if (app()->environment('production') && ($merchantId === 'sandbox' || empty($merchantId) || $isSandbox)) {
+            Log::critical('Zarinpal verify blocked in production: gateway is unconfigured or in sandbox mode.', [
+                'payment_id' => $payment->id,
+                'invoice_no' => $payment->invoice_no,
+            ]);
+            return ['success' => false, 'message' => 'تأیید تراکنش تستی یا سندباکس در محیط عملیاتی مجاز نیست.'];
+        }
+
+        // بررسی حالت تست / شبیه‌ساز فقط خارج از محیط عملیاتی
+        if (!app()->environment('production') && ($merchantId === 'sandbox' || empty($merchantId))) {
             return [
                 'success'      => true,
-                'reference_id' => 'ZP-MOCK-' . rand(100000, 999999),
+                'reference_id' => 'ZP-MOCK-' . strtoupper(bin2hex(random_bytes(4))),
                 'card_pan'     => '603799******1234',
                 'message'      => 'تراکنش تستی با موفقیت تأیید گردید.',
             ];
@@ -145,9 +172,15 @@ class PaymentService
             $result = $response->json();
 
             if ($response->successful() && isset($result['data']['code']) && in_array($result['data']['code'], [100, 101])) {
+                $refId = $result['data']['ref_id'] ?? null;
+                if (empty($refId)) {
+                    Log::error('Zarinpal verify response missing ref_id.', ['payment_id' => $payment->id, 'result' => $result]);
+                    return ['success' => false, 'message' => 'کد رهگیری معتبر از زرین‌پال دریافت نشد.'];
+                }
+
                 return [
                     'success'      => true,
-                    'reference_id' => (string) ($result['data']['ref_id'] ?? rand(100000, 999999)),
+                    'reference_id' => (string) $refId,
                     'card_pan'     => $result['data']['card_pan'] ?? null,
                     'message'      => 'پرداخت با موفقیت انجام شد.',
                     'raw'          => $result,
@@ -168,7 +201,18 @@ class PaymentService
 
     protected function requestZibal(Payment $payment, string $callbackUrl): array
     {
-        $merchant = config('services.zibal.merchant_id', 'zibal');
+        $merchant = (string) config('services.zibal.merchant_id', 'zibal');
+
+        if (app()->environment('production') && ($merchant === 'zibal' || empty($merchant))) {
+            Log::critical('Zibal payment blocked in production: gateway is unconfigured or in sandbox mode.', [
+                'payment_id' => $payment->id,
+                'invoice_no' => $payment->invoice_no,
+            ]);
+            return [
+                'success' => false,
+                'message' => 'درگاه پرداخت زیبال در محیط عملیاتی پیکربندی نشده است. لطفاً با پشتیبانی تماس بگیرید.',
+            ];
+        }
 
         // زیبال به شکل پیش‌فرض با مرچنت zibal محیط سندباکس را مهیا می‌کند
         try {
@@ -204,44 +248,64 @@ class PaymentService
         } catch (\Exception $e) {
             Log::error('Zibal Exception: ' . $e->getMessage());
 
-            // حالت فال‌بک تست اگر شبکه مسدود باشد
-            $mockTrack = 'ZB-' . rand(1000000, 9999999);
-            $payment->update([
-                'transaction_id' => $mockTrack,
-                'gateway'        => 'zibal',
-            ]);
+            if (!app()->environment('production') && $merchant === 'zibal') {
+                // حالت فال‌بک تست فقط خارج از محیط عملیاتی
+                $mockTrack = 'ZB-' . strtoupper(bin2hex(random_bytes(5)));
+                $payment->update([
+                    'transaction_id' => $mockTrack,
+                    'gateway'        => 'zibal',
+                ]);
 
-            $testUrl = route('admin.subscription.callback', [
-                'gateway' => 'zibal',
-                'trackId' => $mockTrack,
-                'success' => 1,
-            ]);
+                $testUrl = route('admin.subscription.callback', [
+                    'gateway' => 'zibal',
+                    'trackId' => $mockTrack,
+                    'success' => 1,
+                ]);
 
-            return [
-                'success'      => true,
-                'redirect_url' => $testUrl,
-                'track_id'     => $mockTrack,
-                'is_mock'      => true,
-            ];
+                return [
+                    'success'      => true,
+                    'redirect_url' => $testUrl,
+                    'track_id'     => $mockTrack,
+                    'is_mock'      => true,
+                ];
+            }
+
+            return ['success' => false, 'message' => 'عدم دسترسی به درگاه زیبال. لطفاً مجدداً تلاش فرمایید.'];
         }
     }
 
     protected function verifyZibal(Payment $payment, Request $request): array
     {
-        $success = $request->input('success');
-        $trackId = $request->input('trackId');
+        $success = (string) $request->input('success', '');
+        $trackId = (string) $request->input('trackId', '');
 
-        if ($success != 1) {
+        if ($success !== '1' || $trackId === '') {
             return ['success' => false, 'message' => 'تراکنش زیبال توسط کاربر لغو شد یا با خطا مواجه شد.'];
         }
 
-        $merchant = config('services.zibal.merchant_id', 'zibal');
+        if (!empty($payment->transaction_id) && !hash_equals((string) $payment->transaction_id, $trackId)) {
+            Log::warning('Zibal trackId mismatch during verify.', [
+                'payment_id' => $payment->id,
+                'invoice_no' => $payment->invoice_no,
+            ]);
+            return ['success' => false, 'message' => 'شناسه تراکنش زیبال با فاکتور ثبت‌شده مطابقت ندارد.'];
+        }
 
-        // فال‌بک تست
-        if ($merchant === 'zibal' && str_starts_with((string)$trackId, 'ZB-')) {
+        $merchant = (string) config('services.zibal.merchant_id', 'zibal');
+
+        if (app()->environment('production') && ($merchant === 'zibal' || empty($merchant))) {
+            Log::critical('Zibal verify blocked in production: gateway is unconfigured or in sandbox mode.', [
+                'payment_id' => $payment->id,
+                'invoice_no' => $payment->invoice_no,
+            ]);
+            return ['success' => false, 'message' => 'تأیید تراکنش تستی یا سندباکس در محیط عملیاتی مجاز نیست.'];
+        }
+
+        // فال‌بک تست فقط خارج از محیط عملیاتی
+        if (!app()->environment('production') && $merchant === 'zibal' && str_starts_with($trackId, 'ZB-')) {
             return [
                 'success'      => true,
-                'reference_id' => 'ZIBAL-REF-' . rand(100000, 999999),
+                'reference_id' => 'ZIBAL-REF-' . strtoupper(bin2hex(random_bytes(4))),
                 'card_pan'     => '502229******4321',
                 'message'      => 'تراکنش تستی زیبال با موفقیت تایید شد.',
             ];
@@ -256,9 +320,15 @@ class PaymentService
             $result = $response->json();
 
             if ($response->successful() && isset($result['result']) && in_array($result['result'], [100, 201])) {
+                $refNumber = $result['refNumber'] ?? null;
+                if (empty($refNumber)) {
+                    Log::error('Zibal verify response missing refNumber.', ['payment_id' => $payment->id, 'result' => $result]);
+                    return ['success' => false, 'message' => 'کد رهگیری معتبر از زیبال دریافت نشد.'];
+                }
+
                 return [
                     'success'      => true,
-                    'reference_id' => (string) ($result['refNumber'] ?? rand(100000, 999999)),
+                    'reference_id' => (string) $refNumber,
                     'card_pan'     => $result['cardNumber'] ?? null,
                     'message'      => 'تراکنش زیبال با موفقیت تایید شد.',
                     'raw'          => $result,

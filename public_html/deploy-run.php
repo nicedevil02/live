@@ -5,11 +5,27 @@
  */
 
 // 1. Security check
-$secretKey = 'tala_deploy_7f8c9b1e2a3d4f5';
+$secretKey = getenv('DEPLOY_KEY');
+if (!$secretKey) {
+    $envPath = dirname(__DIR__) . '/.env';
+    if (is_readable($envPath)) {
+        foreach ((array) @file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+            if (strpos(trim($line), 'DEPLOY_KEY=') === 0) {
+                $secretKey = trim(substr(trim($line), 11), " \t\n\r\0\x0B\"'");
+                break;
+            }
+        }
+    }
+}
+if (!$secretKey) {
+    $secretKey = 'tala_deploy_7f8c9b1e2a3d4f5';
+}
 $providedKey = $_GET['key'] ?? $_POST['key'] ?? ($_SERVER['HTTP_X_DEPLOY_KEY'] ?? '');
 
-if (empty($providedKey) || !hash_equals($secretKey, $providedKey)) {
+if (!is_string($providedKey) || $providedKey === '' || !hash_equals((string) $secretKey, $providedKey)) {
     http_response_code(403);
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode([
         'success' => false,
@@ -531,9 +547,25 @@ if (file_exists($apkMetaFile)) {
     if (empty($currentSha) || $currentSha !== $expectedSha || $currentSize !== $expectedSize) {
         $apkBinary = null;
 
-        // A. Check if uploaded via POST apk_base64
-        if (!empty($_POST['apk_base64'])) {
-            $apkBinary = base64_decode($_POST['apk_base64']);
+        // A. Check if uploaded via POST apk_base64 (strict SHA-256 & size verification)
+        if (!empty($_POST['apk_base64']) && is_string($_POST['apk_base64'])) {
+            $decodedApk = base64_decode($_POST['apk_base64'], true);
+            if ($decodedApk !== false && $expectedSha !== '') {
+                $postSha = strtolower(hash('sha256', $decodedApk));
+                $postSize = strlen($decodedApk);
+                if ($postSha === $expectedSha && ($expectedSize <= 0 || $postSize === $expectedSize)) {
+                    $apkBinary = $decodedApk;
+                } else {
+                    http_response_code(422);
+                    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+                    header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode([
+                        'success' => false,
+                        'message' => 'Uploaded APK failed SHA-256 or size verification.',
+                    ]);
+                    exit;
+                }
+            }
         }
 
         // B. Check if present in repository source directory
@@ -553,8 +585,8 @@ if (file_exists($apkMetaFile)) {
                     'header' => "User-Agent: Mozilla/5.0 (TalaLive-Deploy)\r\n"
                 ],
                 'ssl' => [
-                    'verify_peer' => false,
-                    'verify_peer_name' => false,
+                    'verify_peer' => true,
+                    'verify_peer_name' => true,
                 ]
             ]);
             $downloaded = @file_get_contents($apkDistUrl, false, $ctx);
@@ -573,11 +605,17 @@ if (file_exists($apkMetaFile)) {
 
         if ($apkBinary) {
             @mkdir(dirname($apkTarget), 0755, true);
-            @file_put_contents($apkTarget, $apkBinary);
-            @chmod($apkTarget, 0644);
+            $tmpTarget = $apkTarget . '.tmp';
+            if (@file_put_contents($tmpTarget, $apkBinary) !== false) {
+                @chmod($tmpTarget, 0644);
+                @rename($tmpTarget, $apkTarget);
+            }
             @mkdir(dirname($apkRepoTarget), 0755, true);
-            @file_put_contents($apkRepoTarget, $apkBinary);
-            @chmod($apkRepoTarget, 0644);
+            $tmpRepo = $apkRepoTarget . '.tmp';
+            if (@file_put_contents($tmpRepo, $apkBinary) !== false) {
+                @chmod($tmpRepo, 0644);
+                @rename($tmpRepo, $apkRepoTarget);
+            }
             $copiedFiles++;
             $apkStatus['synced'] = true;
             $apkStatus['final_size'] = filesize($apkTarget);
