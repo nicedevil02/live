@@ -360,9 +360,18 @@ class PublicPageController extends Controller
      */
     public function citiesIndex()
     {
-        $cityData = config('cities', []);
+        $allCities = config('cities', []);
+        $featuredCities = array_filter($allCities, function (array $info): bool {
+            return !empty($info['union_text']) && !empty($info['bazaar_text']);
+        });
+
+        uasort($featuredCities, function (array $a, array $b): int {
+            return (int) !empty($b['is_capital']) <=> (int) !empty($a['is_capital']);
+        });
+
         return view('pages.cities.index', [
-            'cities' => $cityData,
+            'cities' => $featuredCities,
+            'totalCityCount' => count($allCities),
             'rates' => $this->getRatesData()['rates'],
         ]);
     }
