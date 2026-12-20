@@ -107,6 +107,14 @@ class PublicPageController extends Controller
     }
 
     /**
+     * لندینگ تجاری سیستم و دستگاه اعلام نرخ طلا و ارز (جایگزین ابری)
+     */
+    public function goldRateDisplaySystem()
+    {
+        return view('pages.gold-rate-display-system');
+    }
+
+    /**
      * لندینگ تجاری تابلو صرافی و نرخ ارز برای تلویزیون هوشمند
      */
     public function currencyExchangeBoard()

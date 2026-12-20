@@ -223,6 +223,7 @@ Route::get('/led-vs-smart-board', [PublicPageController::class, 'ledVsSmartBoard
 Route::get('/pricing', [PublicPageController::class, 'pricing'])->name('public.pricing');
 Route::get('/tv-setup-guide', [PublicPageController::class, 'tvSetupGuide'])->name('public.tv-setup-guide');
 Route::get('/digital-rate-board', [PublicPageController::class, 'digitalRateBoard'])->name('public.digital-rate-board');
+Route::get('/gold-rate-display-system', [PublicPageController::class, 'goldRateDisplaySystem'])->name('public.gold-rate-display-system');
 Route::get('/gold-board-without-device', [PublicPageController::class, 'goldBoardWithoutDevice'])->name('public.gold-board-without-device');
 
 // صفحات مقایسه رقبا و راهکارهای بازار (Competitor & Solution Comparison)

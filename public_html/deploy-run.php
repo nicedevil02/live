@@ -188,6 +188,7 @@ $criticalSyncFiles = [
     'resources/views/errors/404.blade.php',
     'resources/views/errors/500.blade.php',
     'resources/views/pages/app.blade.php',
+    'resources/views/pages/gold-rate-display-system.blade.php',
     'resources/views/display/live.blade.php',
     'resources/views/admin/auth.blade.php',
     'resources/views/admin/login.blade.php',
