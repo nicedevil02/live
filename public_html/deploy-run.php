@@ -219,6 +219,7 @@ $criticalSyncFiles = [
     'database/migrations/2026_11_26_163000_create_market_history_tables.php',
     'database/migrations/2026_11_26_193000_create_market_hourly_points_table.php',
     'database/migrations/2026_12_18_233000_add_highlight_columns_to_display_tables.php',
+    'database/migrations/2026_12_20_184000_widen_webview_version_on_tv_devices_table.php',
     'app/Models/DisplayItem.php',
     'public_html/vendor/sortable.min.js',
     'public_html/vendor/qrcode-generator.min.js',

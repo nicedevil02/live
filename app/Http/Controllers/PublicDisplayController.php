@@ -73,7 +73,7 @@ class PublicDisplayController extends Controller
                             'label'           => 'مرورگر تلویزیون هوشمند',
                             'render_mode'     => 'web',
                             'app_version'     => 'direct-url',
-                            'webview_version' => mb_substr($ua, 0, 120),
+                            'webview_version' => mb_substr($ua, 0, 255, 'UTF-8'),
                             'last_seen_at'    => now(),
                         ]);
                     }
@@ -1053,8 +1053,9 @@ class PublicDisplayController extends Controller
      */
     public function heartbeat(Request $request)
     {
-        $token = (string) $request->input('device_token');
-        if (empty($token)) {
+        $rawToken = $request->input('device_token');
+        $token = is_string($rawToken) ? $rawToken : '';
+        if ($token === '') {
             return response()->json(['revoked' => true, 'message' => 'device_token is required'], 400);
         }
 
@@ -1063,14 +1064,22 @@ class PublicDisplayController extends Controller
             return response()->json(['revoked' => true]);
         }
 
-        // بروزرسانی مشخصات فنی و آخرین زمان ضربان دستگاه
+        $clip = static function ($value, int $max): ?string {
+            if ($value === null || !is_scalar($value)) {
+                return null;
+            }
+            $str = trim((string) $value);
+            return $str === '' ? null : mb_substr($str, 0, $max, 'UTF-8');
+        };
+
+        // بروزرسانی مشخصات فنی و آخرین زمان ضربان دستگاه با کنترل طول برای جلوگیری از خطای 22001
         $device->update([
             'last_seen_at'    => now(),
-            'app_version'     => $request->input('app_version') ?? $request->input('app_version_code'),
-            'android_release' => $request->input('android_release'),
-            'webview_version' => $request->input('webview_version'),
-            'render_mode'     => $request->input('render_mode'),
-            'fallback_reason' => $request->input('fallback_reason'),
+            'app_version'     => $clip($request->input('app_version') ?? $request->input('app_version_code'), 20),
+            'android_release' => $clip($request->input('android_release'), 20),
+            'webview_version' => $clip($request->input('webview_version'), 255),
+            'render_mode'     => $clip($request->input('render_mode'), 32),
+            'fallback_reason' => $clip($request->input('fallback_reason'), 64),
         ]);
 
         $user = \App\Models\User::find($device->user_id);
