@@ -158,7 +158,7 @@
     <div class="relative z-10 space-y-6">
         <div class="text-center space-y-2">
             <h2 class="text-2xl sm:text-3xl font-black text-stone-900 dark:text-stone-50">
-                دسترسی به ۷ ابزار آنلاین محاسبات طلا و مسکوکات
+                دسترسی به ۸ ابزار آنلاین طلا و سکه
             </h2>
             <p class="text-stone-600 dark:text-stone-400 text-xs sm:text-sm">
                 ابزار مورد نظر خود را انتخاب کنید و محاسبات را به صورت تعاملی و متصل به نرخ‌های روز انجام دهید
@@ -312,6 +312,28 @@
                 </div>
                 <a href="/tools/karat-converter" class="min-h-11 w-full py-3 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 font-bold text-xs inline-flex items-center justify-center">
                     تبدیل عیارهای طلا و نقره
+                </a>
+            </div>
+
+            {{-- ابزار ۸: عکس‌ساز استوری نرخ روز طلا --}}
+            <div class="tl-neu-card-gold rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-5 md:col-span-2 lg:col-span-2">
+                <div class="space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <span class="w-11 h-11 rounded-2xl tl-neu-icon-orb flex items-center justify-center text-amber-700 dark:text-amber-400">
+                            @include('partials.ui-icon', ['name' => 'gem', 'class' => 'w-5 h-5'])
+                        </span>
+                        <span class="px-3 py-1 rounded-full text-[10px] font-bold tl-glass-badge text-amber-800 dark:text-amber-300">جدید · رایگان</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-stone-900 dark:text-stone-50">
+                        عکس‌ساز استوری نرخ روز طلا با نام و لوگوی گالری
+                    </h3>
+                    <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                        ساخت فوری پوستر استوری (۱۰۸۰×۱۹۲۰) و پست مربع نرخ روز طلا، سکه و انس جهانی با نام مغازه، لوگو و شماره تماس. پردازش کامل داخل مرورگر بدون آپلود و بدون نیاز به ثبت‌نام.
+                    </p>
+                </div>
+                <a href="{{ route('public.tools.story-maker') }}" class="min-h-11 w-full py-3 rounded-xl tl-btn-bullion font-bold text-xs inline-flex items-center justify-center gap-1.5">
+                    <span>ساخت استوری نرخ روز طلا</span>
+                    @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
                 </a>
             </div>
 

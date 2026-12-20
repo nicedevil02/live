@@ -253,6 +253,7 @@ Route::prefix('tools')->name('public.tools.')->group(function () {
     Route::get('/karat-converter', [PublicPageController::class, 'toolKaratConverter'])->name('karat-converter');
     Route::get('/wage-calculator', [PublicPageController::class, 'toolWageCalculator'])->name('wage-calculator');
     Route::get('/second-hand-gold', [PublicPageController::class, 'toolSecondHandGold'])->name('second-hand-gold');
+    Route::get('/gold-rate-story-maker', [PublicPageController::class, 'toolStoryMaker'])->name('story-maker');
 });
 
 // مقالات و پایگاه دانش صنف طلا و جواهر

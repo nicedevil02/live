@@ -243,6 +243,18 @@ class PublicPageController extends Controller
     }
 
     /**
+     * ابزار تخصصی ۸: عکس‌ساز رایگان استوری و پست نرخ روز طلا با نام و لوگوی گالری
+     */
+    public function toolStoryMaker()
+    {
+        $data = $this->getRatesData();
+        $tehranNow = now('Asia/Tehran');
+        $data['jalaliToday'] = \App\Models\User::toJalali($tehranNow, false);
+        $data['tehranTime'] = $tehranNow->format('H:i');
+        return view('pages.tools.story-maker', $data);
+    }
+
+    /**
      * هاب مقالات، پایگاه دانش و راهنماهای صنف طلا و جواهر
      */
     public function guidesIndex()

@@ -444,6 +444,7 @@
                     <li><a href="{{ route('public.tools.mesghal') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors">تبدیل مظنه مثقال به گرم ۱۸</a></li>
                     <li><a href="{{ route('public.tools.melted-gold') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors">محاسبه و تبدیل طلای آبشده</a></li>
                     <li><a href="{{ route('public.tools.karat-converter') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors">جدول و تبدیل عیار طلا</a></li>
+                    <li><a href="{{ route('public.tools.story-maker') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors font-semibold text-amber-800 dark:text-amber-300">عکس‌ساز استوری نرخ روز طلا</a></li>
                 </ul>
             </div>
 

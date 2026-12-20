@@ -211,6 +211,7 @@ class SitemapController extends Controller
             ['url' => 'https://talalive.ir/tools/karat-converter', 'lastmod' => $this->getViewLastMod('pages.tools.karat-converter')],
             ['url' => 'https://talalive.ir/tools/wage-calculator', 'lastmod' => $this->getViewLastMod('pages.tools.wage-calculator')],
             ['url' => 'https://talalive.ir/tools/second-hand-gold', 'lastmod' => $this->getViewLastMod('pages.tools.second-hand-gold')],
+            ['url' => 'https://talalive.ir/tools/gold-rate-story-maker', 'lastmod' => $this->getViewLastMod('pages.tools.story-maker')],
         ];
     }
 
