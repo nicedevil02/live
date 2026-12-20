@@ -4,6 +4,12 @@
  * Syncs repositories/live -> /home/talaliv1/
  */
 
+if (function_exists('header_remove')) {
+    @header_remove('X-Powered-By');
+}
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+
 // 1. Security check
 $secretKey = getenv('DEPLOY_KEY');
 if (!$secretKey) {
@@ -698,6 +704,13 @@ if (file_exists("$targetDir/vendor/autoload.php") && file_exists("$targetDir/boo
         $log[] = 'Artisan view:clear: ' . trim(\Illuminate\Support\Facades\Artisan::output());
         \Illuminate\Support\Facades\Artisan::call('cache:clear');
         $log[] = 'Artisan cache:clear: ' . trim(\Illuminate\Support\Facades\Artisan::output());
+
+        try {
+            \Illuminate\Support\Facades\Artisan::call('view:cache');
+            $log[] = 'Artisan view:cache: ' . trim(\Illuminate\Support\Facades\Artisan::output());
+        } catch (\Throwable $vEx) {
+            $log[] = 'Artisan view:cache notice: ' . $vEx->getMessage();
+        }
 
         try {
             \Illuminate\Support\Facades\Artisan::call('bing:wallpaper', ['--force' => true]);

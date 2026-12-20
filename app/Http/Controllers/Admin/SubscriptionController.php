@@ -14,6 +14,7 @@ use App\Services\SmsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -25,11 +26,18 @@ class SubscriptionController extends Controller
      */
     protected function ensureTablesExist(): void
     {
+        if (Cache::get('schema_checked_subscription_v1')) {
+            return;
+        }
+
+        $ok = true;
+
         if (!Schema::hasTable('subscription_plans') || !Schema::hasTable('payments')) {
             try {
                 Artisan::call('migrate', ['--force' => true]);
                 Log::info('Auto-migrated subscription tables successfully.');
             } catch (\Throwable $e) {
+                $ok = false;
                 Log::error('Auto-migration failed: ' . $e->getMessage());
             }
         }
@@ -117,20 +125,9 @@ class SubscriptionController extends Controller
                 ]);
                 Log::info('Auto-seeded subscription plans successfully.');
             } catch (\Throwable $e) {
+                $ok = false;
                 Log::error('Auto-seed subscription_plans failed: ' . $e->getMessage());
             }
-        }
-
-        // بروزرسانی قیمت پلن سالانه به ۴,۷۰۰,۰۰۰ تومان
-        if (Schema::hasTable('subscription_plans')) {
-            try {
-                DB::table('subscription_plans')
-                    ->where('slug', '12-months')
-                    ->update([
-                        'price'          => 4700000,
-                        'original_price' => 8280000,
-                    ]);
-            } catch (\Throwable $e) {}
         }
 
         if (Schema::hasTable('coupons')) {
@@ -151,36 +148,26 @@ class SubscriptionController extends Controller
                     ]);
                 }
 
-                // ثبت یا بروزرسانی کوپن تخفیف ۷۲ ساعت اول (تبدیل ۴,۷۰۰,۰۰۰ به ۳,۹۶۰,۰۰۰)
-                DB::table('coupons')->updateOrInsert(
-                    ['code' => 'WELCOME72'],
-                    [
-                        'title'        => 'تخفیف ویژه ۷۲ ساعت اول ثبت‌نام گالری',
-                        'type'         => 'fixed',
-                        'value'        => 740000,
-                        'min_amount'   => 4000000,
-                        'max_discount' => 740000,
-                        'usage_limit'  => null,
-                        'is_active'    => true,
-                        'created_at'   => now(),
-                        'updated_at'   => now(),
-                    ]
-                );
-                DB::table('coupons')->updateOrInsert(
-                    ['code' => 'WELCOME48'],
-                    [
-                        'title'        => 'تخفیف ویژه ۷۲ ساعت اول ثبت‌نام گالری',
-                        'type'         => 'fixed',
-                        'value'        => 740000,
-                        'min_amount'   => 4000000,
-                        'max_discount' => 740000,
-                        'usage_limit'  => null,
-                        'is_active'    => true,
-                        'created_at'   => now(),
-                        'updated_at'   => now(),
-                    ]
-                );
+                // درج اولیه کوپن‌های خوش‌آمد فقط در صورت نبودن (بدون بازنویسی تغییرات ادمین)
+                foreach (['WELCOME72', 'WELCOME48'] as $welcomeCode) {
+                    if (!DB::table('coupons')->where('code', $welcomeCode)->exists()) {
+                        DB::table('coupons')->insert([
+                            'code'         => $welcomeCode,
+                            'title'        => 'تخفیف ویژه ۷۲ ساعت اول ثبت‌نام گالری',
+                            'type'         => 'fixed',
+                            'value'        => 740000,
+                            'min_amount'   => 4000000,
+                            'max_discount' => 740000,
+                            'usage_limit'  => null,
+                            'used_count'   => 0,
+                            'is_active'    => true,
+                            'created_at'   => now(),
+                            'updated_at'   => now(),
+                        ]);
+                    }
+                }
             } catch (\Throwable $e) {
+                $ok = false;
                 Log::error('Auto-seed coupons failed: ' . $e->getMessage());
             }
         }
@@ -190,8 +177,13 @@ class SubscriptionController extends Controller
                     $table->string('receipt_path', 255)->nullable()->after('card_pan');
                 });
             } catch (\Throwable $e) {
+                $ok = false;
                 Log::error('Auto-migration receipt_path failed in SubscriptionController: ' . $e->getMessage());
             }
+        }
+
+        if ($ok) {
+            Cache::put('schema_checked_subscription_v1', true, 86400);
         }
     }
 
@@ -422,26 +414,60 @@ class SubscriptionController extends Controller
                 ->with('error', 'اطلاعات تراکنش یافت نشد یا درخواست معتبر نمی‌باشد.');
         }
 
-        // بررسی Idempotency و قفل رکورد با تراکنش دیتابیس
-        return DB::transaction(function () use ($payment, $request, $gateway, $paymentService, $smsService) {
-            $lockedPayment = Payment::where('id', $payment->id)->lockForUpdate()->first();
-
-            // اگر قبلاً تأیید و پرداخت شده است، مستقیماً به رسید منتقل شود
-            if ($lockedPayment->status === 'paid') {
-                return redirect()->route('admin.subscription.invoice', $lockedPayment->id)
+        // بررسی اولیه قبل از فراخوانی شبکه (بدون نگهداری قفل دیتابیس هنگام درخواست HTTP)
+        if ($payment->status === 'paid') {
+            if (Auth::check() && (int) Auth::id() === (int) $payment->user_id) {
+                return redirect()->route('admin.subscription.invoice', $payment->id)
                     ->with('success', 'این تراکنش قبلاً با موفقیت پرداخت و تأیید گردیده است.');
             }
+            return redirect()->route('admin.login')
+                ->with('success', 'این تراکنش قبلاً با موفقیت پرداخت و تأیید گردیده است. جهت مشاهده فاکتور وارد حساب کاربری خود شوید.');
+        }
 
-            $verifyResult = $paymentService->verifyPayment($lockedPayment, $request);
+        // استعلام درگاه خارج از DB::transaction تا قفل رکوردها روی شبکه معطل نماند
+        $verifyResult = $paymentService->verifyPayment($payment, $request);
 
-            if (!$verifyResult['success']) {
+        if (!$verifyResult['success']) {
+            $alreadyPaid = DB::transaction(function () use ($payment, $verifyResult) {
+                $lockedPayment = Payment::where('id', $payment->id)->lockForUpdate()->first();
+                if (!$lockedPayment) {
+                    return false;
+                }
+                if ($lockedPayment->status === 'paid') {
+                    return true;
+                }
                 $lockedPayment->update([
                     'status'      => 'failed',
                     'description' => $verifyResult['message'] ?? 'تراکنش ناموفق بود.',
                 ]);
+                return false;
+            });
 
-                return redirect()->route('admin.subscription.index')
-                    ->with('error', $verifyResult['message'] ?? 'پرداخت انجام نشد یا توسط شما لغو گردید.');
+            if ($alreadyPaid) {
+                if (Auth::check() && (int) Auth::id() === (int) $payment->user_id) {
+                    return redirect()->route('admin.subscription.invoice', $payment->id)
+                        ->with('success', 'این تراکنش قبلاً با موفقیت پرداخت و تأیید گردیده است.');
+                }
+                return redirect()->route('admin.login')
+                    ->with('success', 'این تراکنش قبلاً با موفقیت پرداخت و تأیید گردیده است. جهت مشاهده فاکتور وارد حساب کاربری خود شوید.');
+            }
+
+            $failTarget = Auth::check() ? 'admin.subscription.index' : 'admin.login';
+            return redirect()->route($failTarget)
+                ->with('error', $verifyResult['message'] ?? 'پرداخت انجام نشد یا توسط شما لغو گردید.');
+        }
+
+        // تراکنش کوتاه و اتمیک با بررسی مجدد Idempotency
+        $outcome = DB::transaction(function () use ($payment, $gateway, $verifyResult) {
+            $lockedPayment = Payment::where('id', $payment->id)->lockForUpdate()->first();
+
+            if ($lockedPayment->status === 'paid') {
+                return [
+                    'already_paid' => true,
+                    'payment_id'   => $lockedPayment->id,
+                    'user_id'      => $lockedPayment->user_id,
+                    'notify'       => null,
+                ];
             }
 
             // ۱. به‌روزرسانی تراکنش به وضعیت موفق
@@ -474,7 +500,7 @@ class SubscriptionController extends Controller
 
             // ۴. ثبت لاگ امنیتی
             AuditLog::create([
-                'id'          => 'pay-' . now()->timestamp . rand(100, 999),
+                'id'          => 'pay-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
                 'actor'       => $user->name ?? $user->phone ?? 'کاربر',
                 'action'      => 'subscription_purchased_online',
                 'entity_type' => 'payment',
@@ -489,32 +515,52 @@ class SubscriptionController extends Controller
                 'created_at'  => now(),
             ]);
 
-            // ۵. ارسال پیامک‌های سیستمی
-            $shamsiExpiry = User::toJalali($user->expires_at, false);
-            $smsService->sendPaymentSuccess(
-                $user->phone ?? '',
-                $lockedPayment->plan?->name ?? 'اشتراک طلالایو',
-                $lockedPayment->amount,
-                $lockedPayment->reference_id ?? '---',
-                $shamsiExpiry
-            );
-
-            $smsService->notifyAdminPayment(
-                $user->name ?? 'طلافروشی',
-                $user->phone ?? '',
-                $lockedPayment->plan?->name ?? 'اشتراک',
-                $lockedPayment->amount,
-                $lockedPayment->reference_id ?? '---'
-            );
-
-            // ۵. لاگین خودکار کاربر در صورت منقضی شدن سشن هنگام بازگشت از درگاه شاپرک
-            if (!Auth::check() && $user) {
-                Auth::login($user);
-            }
-
-            return redirect()->route('admin.subscription.invoice', $lockedPayment->id)
-                ->with('success', 'پرداخت با موفقیت انجام شد و اعتبار تابلوی شما تمدید گردید.');
+            return [
+                'already_paid' => false,
+                'payment_id'   => $lockedPayment->id,
+                'user_id'      => $lockedPayment->user_id,
+                'notify'       => [
+                    'user_phone'   => $user->phone ?? '',
+                    'user_name'    => $user->name ?? 'طلافروشی',
+                    'plan_name'    => $lockedPayment->plan?->name ?? 'اشتراک طلالایو',
+                    'amount'       => $lockedPayment->amount,
+                    'reference_id' => $lockedPayment->reference_id ?? '---',
+                    'shamsi_expiry'=> User::toJalali($user->expires_at, false),
+                ],
+            ];
         });
+
+        // ۵. ارسال پیامک‌های سیستمی پس از commit تراکنش (بدون نگه داشتن قفل دیتابیس)
+        if (!$outcome['already_paid'] && !empty($outcome['notify'])) {
+            $n = $outcome['notify'];
+            try {
+                $smsService->sendPaymentSuccess(
+                    $n['user_phone'],
+                    $n['plan_name'],
+                    $n['amount'],
+                    $n['reference_id'],
+                    $n['shamsi_expiry']
+                );
+                $smsService->notifyAdminPayment(
+                    $n['user_name'],
+                    $n['user_phone'],
+                    $n['plan_name'],
+                    $n['amount'],
+                    $n['reference_id']
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Payment success SMS dispatch failed: ' . $e->getMessage());
+            }
+        }
+
+        // عدم لاگین خودکار در callback عمومی پرداخت برای جلوگیری از سوءاستفاده سشن
+        if (Auth::check() && (int) Auth::id() === (int) $outcome['user_id']) {
+            return redirect()->route('admin.subscription.invoice', $outcome['payment_id'])
+                ->with('success', 'پرداخت با موفقیت انجام شد و اعتبار تابلوی شما تمدید گردید.');
+        }
+
+        return redirect()->route('admin.login')
+            ->with('success', 'پرداخت با موفقیت انجام شد و اعتبار تابلوی شما تمدید گردید. برای مشاهده فاکتور وارد حساب خود شوید.');
     }
 
     /**

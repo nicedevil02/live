@@ -370,11 +370,24 @@ class PublicPageController extends Controller
      */
     protected function getRatesData(): array
     {
+        $cached = Cache::get('public_rates_data_v1');
+        if (is_array($cached) && isset($cached['rates'])) {
+            $lastFetch = $cached['lastFetch'] ?? null;
+            return [
+                'hasRealRates' => $cached['hasRealRates'],
+                'rates'        => $cached['rates'],
+                'lastUpdated'  => $lastFetch ? Carbon::parse($lastFetch)->diffForHumans() : 'لحظه‌ای',
+                'apiTime'      => $cached['apiTime'] ?? '---',
+            ];
+        }
+
+        $fetchFailed = false;
         try {
             $rawRates = MarketCache::all()->keyBy('symbol');
             $lastFetch = MarketCache::max('fetched_at');
             $apiTime = Cache::get('market_api_last_time', '---');
         } catch (\Throwable $e) {
+            $fetchFailed = true;
             $rawRates = collect();
             $lastFetch = null;
             $apiTime = '---';
@@ -404,27 +417,39 @@ class PublicPageController extends Controller
             $gold18 = round($mesghal / MarketService::MESGHAL_TO_GRAM_18K);
         }
 
+        $rates = [
+            'gold18'         => $gold18,
+            'gold24'         => $gold24 > 0 ? $gold24 : round($gold18 * (24 / 18)),
+            'mesghal'        => $mesghal > 0 ? $mesghal : round($gold18 * MarketService::MESGHAL_TO_GRAM_18K),
+            'ons'            => $ons,
+            'usdt'           => $usdt,
+            'oil_brent'      => $oilBrent > 0 ? $oilBrent : 98.32,
+            'silver_ounce'   => $silverOunce > 0 ? $silverOunce : 31.45,
+            'global_mesghal' => $globalMesghal,
+            'coin_emami'     => $coinEmami,
+            'coin_bahar'     => $coinBahar,
+            'coin_nim'       => $coinNim,
+            'coin_half'      => $coinNim,
+            'coin_rob'       => $coinRob,
+            'coin_quarter'   => $coinRob,
+            'coin_gerami'    => $coinGerami,
+        ];
+
+        $hasRealRates = ($gold18 > 0);
+        if (!$fetchFailed && $hasRealRates) {
+            Cache::put('public_rates_data_v1', [
+                'hasRealRates' => $hasRealRates,
+                'rates'        => $rates,
+                'lastFetch'    => $lastFetch ? Carbon::parse($lastFetch)->toIso8601String() : null,
+                'apiTime'      => $apiTime,
+            ], 5);
+        }
+
         return [
-            'hasRealRates' => ($gold18 > 0),
-            'rates' => [
-                'gold18'         => $gold18,
-                'gold24'         => $gold24 > 0 ? $gold24 : round($gold18 * (24 / 18)),
-                'mesghal'        => $mesghal > 0 ? $mesghal : round($gold18 * MarketService::MESGHAL_TO_GRAM_18K),
-                'ons'            => $ons,
-                'usdt'           => $usdt,
-                'oil_brent'      => $oilBrent > 0 ? $oilBrent : 98.32,
-                'silver_ounce'   => $silverOunce > 0 ? $silverOunce : 31.45,
-                'global_mesghal' => $globalMesghal,
-                'coin_emami'     => $coinEmami,
-                'coin_bahar'     => $coinBahar,
-                'coin_nim'       => $coinNim,
-                'coin_half'      => $coinNim,
-                'coin_rob'       => $coinRob,
-                'coin_quarter'   => $coinRob,
-                'coin_gerami'    => $coinGerami,
-            ],
-            'lastUpdated' => $lastFetch ? Carbon::parse($lastFetch)->diffForHumans() : 'لحظه‌ای',
-            'apiTime'     => $apiTime,
+            'hasRealRates' => $hasRealRates,
+            'rates'        => $rates,
+            'lastUpdated'  => $lastFetch ? Carbon::parse($lastFetch)->diffForHumans() : 'لحظه‌ای',
+            'apiTime'      => $apiTime,
         ];
     }
 

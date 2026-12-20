@@ -14,7 +14,8 @@ use Illuminate\Support\Str;
 class MarketService
 {
     public const MESGHAL_TO_GRAM_18K = 4.3318;
-    protected int $timeout = 15;
+    protected int $timeout = 8;
+    protected int $connectTimeout = 4;
 
     public function refreshIfStale(?int $maxAgeSeconds = null): bool
     {
@@ -23,7 +24,7 @@ class MarketService
             $maxAgeSeconds = ($hour >= 9 && $hour < 22) ? 10 : 60;
         }
 
-        return Cache::lock('market_fetch_lock', 30)->get(function () use ($maxAgeSeconds) {
+        return Cache::lock('market_fetch_lock', 45)->get(function () use ($maxAgeSeconds) {
             $lastFetch = $this->getLastFetchTime();
             if ($lastFetch) {
                 $ageSeconds = max(0, now()->timestamp - $lastFetch->timestamp);
@@ -121,7 +122,11 @@ class MarketService
 
         try {
             $start = microtime(true);
-            $response = Http::retry(3, 2000)->withOptions(['verify' => config('services.market.verify_ssl', true)])->timeout($this->timeout)->get($url);
+            $response = Http::retry(2, 500)
+                ->withOptions(['verify' => config('services.market.verify_ssl', true)])
+                ->connectTimeout($this->connectTimeout)
+                ->timeout($this->timeout)
+                ->get($url);
             $latency = (int) round((microtime(true) - $start) * 1000);
 
             if (!$response->successful()) {
@@ -380,7 +385,11 @@ class MarketService
             $url = $baleConfig ? $baleConfig->base_url : 'https://ble.ir/s/talanerkh';
 
             $start = microtime(true);
-            $response = Http::retry(3, 2000)->withOptions(['verify' => false])->timeout($this->timeout)->get($url);
+            $response = Http::retry(2, 500)
+                ->withOptions(['verify' => config('services.market.verify_ssl', true)])
+                ->connectTimeout($this->connectTimeout)
+                ->timeout($this->timeout)
+                ->get($url);
             $latency = (int) round((microtime(true) - $start) * 1000);
 
             if (!$response->successful()) {
@@ -529,7 +538,7 @@ class MarketService
 
         try {
             $start = microtime(true);
-            $response = Http::retry(2, 1000)->withOptions(['verify' => false])->timeout(4)->get($url);
+            $response = Http::retry(2, 500)->withOptions(['verify' => config('services.market.verify_ssl', true)])->connectTimeout(3)->timeout(4)->get($url);
             $latency = (int) round((microtime(true) - $start) * 1000);
 
             if ($response->successful() && !empty($payload = $response->json())) {
@@ -555,7 +564,7 @@ class MarketService
 
             // فال‌بک نوبیتکس در صورت بروز خطا در منبع اصلی
             try {
-                $nobiRes = Http::withOptions(['verify' => false])->timeout(4)->get('https://api.nobitex.ir/v2/orderbook/USDTIRT');
+                $nobiRes = Http::withOptions(['verify' => config('services.market.verify_ssl', true)])->connectTimeout(3)->timeout(4)->get('https://api.nobitex.ir/v2/orderbook/USDTIRT');
                 if ($nobiRes->successful() && !empty($nobiData = $nobiRes->json())) {
                     $nobiPrice = (float)($nobiData['lastTradePrice'] ?? 0);
                     if ($nobiPrice > 0) {
@@ -589,7 +598,7 @@ class MarketService
         } catch (\Exception $e) {
             // در صورت بروز Exception نیز فال‌بک نوبیتکس را فراخوانی می‌کنیم
             try {
-                $nobiRes = Http::withOptions(['verify' => false])->timeout(4)->get('https://api.nobitex.ir/v2/orderbook/USDTIRT');
+                $nobiRes = Http::withOptions(['verify' => config('services.market.verify_ssl', true)])->connectTimeout(3)->timeout(4)->get('https://api.nobitex.ir/v2/orderbook/USDTIRT');
                 if ($nobiRes->successful() && !empty($nobiData = $nobiRes->json())) {
                     $nobiPrice = (float)($nobiData['lastTradePrice'] ?? 0);
                     if ($nobiPrice > 0) {
@@ -645,6 +654,10 @@ class MarketService
      */
     public static function ensureColumnsExist(): void
     {
+        if (Cache::get('schema_checked_market_cache_v1')) {
+            return;
+        }
+
         try {
             if (\Illuminate\Support\Facades\Schema::hasTable('market_cache')) {
                 if (!\Illuminate\Support\Facades\Schema::hasColumn('market_cache', 'yesterday_price')) {
@@ -662,6 +675,7 @@ class MarketService
                         $table->date('price_date')->nullable();
                     });
                 }
+                Cache::put('schema_checked_market_cache_v1', true, 86400);
             }
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('MarketService ensureColumnsExist error: ' . $e->getMessage());

@@ -180,6 +180,11 @@ class DisplaySettingController extends Controller
      */
     private function ensureCityColumnsExist(): void
     {
+        if (\Illuminate\Support\Facades\Cache::get('schema_checked_city_v1')) {
+            return;
+        }
+
+        $ok = true;
         try {
             if (!\Illuminate\Support\Facades\Schema::hasColumn('users', 'city_slug')) {
                 \Illuminate\Support\Facades\Schema::table('users', function ($table) {
@@ -188,6 +193,7 @@ class DisplaySettingController extends Controller
                 });
             }
         } catch (\Throwable $e) {
+            $ok = false;
             \Illuminate\Support\Facades\Log::warning('ensureCityColumnsExist users error: ' . $e->getMessage());
         }
 
@@ -198,7 +204,12 @@ class DisplaySettingController extends Controller
                 });
             }
         } catch (\Throwable $e) {
+            $ok = false;
             \Illuminate\Support\Facades\Log::warning('ensureCityColumnsExist display_settings error: ' . $e->getMessage());
+        }
+
+        if ($ok) {
+            \Illuminate\Support\Facades\Cache::put('schema_checked_city_v1', true, 86400);
         }
     }
 
@@ -350,6 +361,10 @@ class DisplaySettingController extends Controller
      */
     public static function ensureEmptyShowcaseColumnsExist(): void
     {
+        if (\Illuminate\Support\Facades\Cache::get('schema_checked_empty_showcase_v1')) {
+            return;
+        }
+
         try {
             if (!\Illuminate\Support\Facades\Schema::hasColumn('display_settings', 'empty_showcase_mode')) {
                 \Illuminate\Support\Facades\Schema::table('display_settings', function ($table) {
@@ -359,6 +374,7 @@ class DisplaySettingController extends Controller
                     $table->string('empty_showcase_theme', 30)->default('gold');
                 });
             }
+            \Illuminate\Support\Facades\Cache::put('schema_checked_empty_showcase_v1', true, 86400);
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('ensureEmptyShowcaseColumnsExist error: ' . $e->getMessage());
         }
@@ -369,6 +385,10 @@ class DisplaySettingController extends Controller
      */
     public static function ensureWeatherColumnsExist(): void
     {
+        if (\Illuminate\Support\Facades\Cache::get('schema_checked_weather_v1')) {
+            return;
+        }
+
         try {
             if (!\Illuminate\Support\Facades\Schema::hasColumn('display_settings', 'show_weather')) {
                 \Illuminate\Support\Facades\Schema::table('display_settings', function ($table) {
@@ -380,6 +400,7 @@ class DisplaySettingController extends Controller
                     $table->boolean('show_weather_bg')->default(true);
                 });
             }
+            \Illuminate\Support\Facades\Cache::put('schema_checked_weather_v1', true, 86400);
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('ensureWeatherColumnsExist error: ' . $e->getMessage());
         }
@@ -387,6 +408,10 @@ class DisplaySettingController extends Controller
 
     public static function ensureBoardEnhancementColumnsExist(): void
     {
+        if (\Illuminate\Support\Facades\Cache::get('schema_checked_board_enhancements_v1')) {
+            return;
+        }
+
         try {
             $existing = array_flip(\Illuminate\Support\Facades\Schema::getColumnListing('display_settings'));
             $specs = [
@@ -399,21 +424,20 @@ class DisplaySettingController extends Controller
                 'footer_ticker_text' => ['string', [300], null, true],
             ];
             $missing = array_diff_key($specs, $existing);
-            if (empty($missing)) {
-                return;
+            if (!empty($missing)) {
+                \Illuminate\Support\Facades\Schema::table('display_settings', function ($table) use ($missing) {
+                    foreach ($missing as $name => [$type, $args, $default, $nullable]) {
+                        $column = $table->{$type}($name, ...$args);
+                        if ($nullable) {
+                            $column->nullable();
+                        }
+                        if ($default !== null) {
+                            $column->default($default);
+                        }
+                    }
+                });
             }
-
-            \Illuminate\Support\Facades\Schema::table('display_settings', function ($table) use ($missing) {
-                foreach ($missing as $name => [$type, $args, $default, $nullable]) {
-                    $column = $table->{$type}($name, ...$args);
-                    if ($nullable) {
-                        $column->nullable();
-                    }
-                    if ($default !== null) {
-                        $column->default($default);
-                    }
-                }
-            });
+            \Illuminate\Support\Facades\Cache::put('schema_checked_board_enhancements_v1', true, 86400);
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('ensureBoardEnhancementColumnsExist error: ' . $e->getMessage());
         }
@@ -421,6 +445,10 @@ class DisplaySettingController extends Controller
 
     public static function ensureHighlightColumnsExist(): void
     {
+        if (\Illuminate\Support\Facades\Cache::get('schema_checked_highlight_v1')) {
+            return;
+        }
+
         try {
             if (\Illuminate\Support\Facades\Schema::hasTable('display_settings')
                 && !\Illuminate\Support\Facades\Schema::hasColumn('display_settings', 'highlight_style')) {
@@ -437,6 +465,7 @@ class DisplaySettingController extends Controller
                     ->where('key', 'gold18')
                     ->update(['is_highlighted' => true]);
             }
+            \Illuminate\Support\Facades\Cache::put('schema_checked_highlight_v1', true, 86400);
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('ensureHighlightColumnsExist error: ' . $e->getMessage());
         }
