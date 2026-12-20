@@ -391,117 +391,55 @@
                             </span>
                         </h1>
                         <p class="text-stone-700 dark:text-stone-300 text-sm sm:text-base lg:text-lg leading-relaxed max-w-2xl">
-                            جایگزین مدرن تابلوهای LED؛ نرخ لحظه‌ای طلا، سکه و ویترین دیجیتال گالری بدون مینی‌کیس و کابل‌کشی.
+                            جایگزین مدرن و اقتصادی تابلوهای سنتی روان LED. با سامانه طلالایو بدون نیاز به مینی‌کیس، کامپیوتر یا کابل‌کشی؛ تابلوی اختصاصی نرخ لحظه‌ای طلا، سکه و ویترین دیجیتال جواهرات خود را تنها در چند ثانیه با ریموت تلویزیون مغازه روشن کنید.
                         </p>
                     </div>
 
-                    {{-- دک شیشه‌ای تبدیل و ثبت‌نام سریع بدون کلیک اضافی (Apple Liquid Glass Deck + Direct Inline OTP) --}}
-                    <div class="tl-glass-deck rounded-3xl p-5 sm:p-7 space-y-4" x-data="heroQuickRegister()">
+                    {{-- دک شیشه‌ای تبدیل و ثبت‌نام سریع (Apple Liquid Glass Deck + Neumorphic Inset Well) --}}
+                    <div class="tl-glass-deck rounded-3xl p-5 sm:p-7 space-y-4">
                         <div class="flex items-center justify-between flex-wrap gap-2">
                             <div class="flex items-center gap-2.5">
                                 <span class="tl-neu-icon-orb w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
                                     @include('partials.ui-icon', ['name' => 'gift', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400'])
                                 </span>
                                 <span class="text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100">
-                                    تست رایگان ۱۴ روزه طلالایو (ویژه طلافروشان)
+                                    شروع تست رایگان ۱۴ روزه طلالایو (ویژه طلافروشان)
                                 </span>
                             </div>
                             <span class="text-xs font-semibold px-3 py-1 rounded-xl tl-neu-inset text-stone-700 dark:text-stone-300">
-                                بدون نیاز به کارت بانکی
+                                بدون نیاز به کارت بانکی یا پیش‌پرداخت
                             </span>
                         </div>
 
-                        {{-- پیام خطا یا موفقیت درون‌خطی --}}
-                        <div x-show="statusMsg" x-cloak
-                             :class="statusType === 'error'
-                                 ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200'
-                                 : 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'"
-                             class="rounded-xl border px-3.5 py-2.5 text-xs font-semibold flex flex-wrap items-center justify-between gap-2"
-                             role="status" aria-live="polite">
-                            <span x-text="statusMsg"></span>
-                            <a x-show="alreadyRegistered" x-cloak href="{{ route('admin.login') }}"
-                               class="underline font-bold whitespace-nowrap">
-                                ورود به پنل
-                            </a>
-                        </div>
-
-                        {{-- گام ۱: ورود شماره موبایل و ارسال مستقیم کد OTP --}}
-                        <form x-show="step === 'phone'" action="{{ route('admin.register') }}" method="GET" @submit.prevent="sendOtp()" class="flex flex-col sm:flex-row items-center gap-3 w-full">
+                        {{-- فرم ورود شماره همراه با شیار حکاکی‌شده نئومورفیک --}}
+                        <form action="{{ route('admin.register') }}" method="GET" class="flex flex-col sm:flex-row items-center gap-3 w-full">
                             <div class="relative flex-1 w-full" dir="ltr">
                                 <label for="heroPhoneInput" class="sr-only">شماره موبایل طلافروش</label>
-                                <input id="heroPhoneInput" x-ref="heroPhoneInput" x-model="phone" @input="phone = cleanDigits(phone).slice(0, 11)" type="tel" name="phone" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="شماره موبایل: 09xxxxxxxxx" required
+                                <input id="heroPhoneInput" type="tel" name="phone" maxlength="11" placeholder="شماره موبایل: 09xxxxxxxxx" required
                                        class="w-full min-h-12 tl-neu-inset rounded-xl px-4 py-2.5 text-base text-center font-mono font-bold tracking-wider text-stone-900 dark:text-stone-50 placeholder:font-sans placeholder:text-xs placeholder:text-stone-500 dark:placeholder:text-stone-400 focus:outline-none">
                             </div>
-                            <button type="submit"
-                                    :disabled="isSending"
-                                    class="w-full sm:w-auto min-h-12 px-7 py-2.5 rounded-xl tl-btn-bullion font-bold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 shrink-0">
-                                <span x-text="isSending ? 'در حال ارسال کد...' : 'دریافت کد و شروع رایگان'">دریافت کد و شروع رایگان</span>
-                                <span x-show="!isSending">
-                                    @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-4 h-4'])
-                                </span>
+                            <button type="submit" 
+                                    class="w-full sm:w-auto min-h-12 px-7 py-2.5 rounded-xl tl-btn-bullion font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shrink-0">
+                                <span>دریافت کد و شروع رایگان</span>
+                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-4 h-4'])
                             </button>
                         </form>
 
-                        {{-- گام ۲ (درجا بدون ریلود): تأیید کد ۵ رقمی پیامک‌شده --}}
-                        <form x-show="step === 'otp'" x-cloak @submit.prevent="verifyOtp()" class="space-y-3 w-full">
-                            <div class="flex items-center justify-between text-xs tl-neu-inset rounded-xl px-3.5 py-2">
-                                <span class="text-stone-700 dark:text-stone-300">
-                                    کد به <strong dir="ltr" class="font-mono tabular-nums text-stone-900 dark:text-white" x-text="phone"></strong> ارسال شد
-                                </span>
-                                <div class="flex items-center gap-3 shrink-0">
-                                    <button type="button" @click="sendOtp()" :disabled="countdown > 0 || isSending"
-                                            :class="countdown > 0 ? 'text-stone-400 cursor-not-allowed' : 'text-amber-700 dark:text-amber-400 hover:underline cursor-pointer font-bold'"
-                                            class="text-xs">
-                                        <span x-text="countdown > 0 ? ('مجدد ' + countdown + ' ث') : 'ارسال مجدد'"></span>
-                                    </button>
-                                    <button type="button" @click="editPhone()" class="text-stone-600 dark:text-stone-400 hover:text-amber-700 dark:hover:text-amber-400 font-semibold cursor-pointer">
-                                        ویرایش
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="flex flex-col sm:flex-row items-center gap-3 w-full">
-                                <div class="relative flex-1 w-full" dir="ltr">
-                                    <label for="heroOtpInput" class="sr-only">کد تأیید ۵ رقمی</label>
-                                    <input id="heroOtpInput" x-ref="heroOtpInput" x-model="otp" @input="onOtpInput()" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="5" placeholder="کد ۵ رقمی" required
-                                           class="w-full min-h-12 tl-neu-inset rounded-xl px-4 py-2.5 text-xl text-center font-mono font-bold tracking-[0.3em] text-amber-800 dark:text-amber-300 placeholder:font-sans placeholder:text-xs placeholder:tracking-normal placeholder:text-stone-500 dark:placeholder:text-stone-400 focus:outline-none">
-                                </div>
-                                <button type="submit"
-                                        :disabled="isVerifying || otp.length !== 5"
-                                        class="w-full sm:w-auto min-h-12 px-7 py-2.5 rounded-xl tl-btn-bullion font-bold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 shrink-0">
-                                    <span x-text="isVerifying ? 'در حال بررسی...' : 'تأیید و ساخت تابلو'"></span>
-                                    <span x-show="!isVerifying">
-                                        @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-4 h-4'])
-                                    </span>
-                                </button>
-                            </div>
-                        </form>
-
-                        {{-- شفافیت قیمت شروع در همان نگاه اول بالای صفحه --}}
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-700 dark:text-stone-300">
-                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <span>پس از دوره رایگان، شروع از <strong class="text-stone-900 dark:text-stone-50 font-mono tabular-nums">۶۹۰,۰۰۰ تومان/ماه</strong></span>
-                                <span class="text-stone-400">&middot;</span>
-                                <span class="text-emerald-800 dark:text-emerald-400 font-semibold">سالانه: ماهانه ۳۳۰,۰۰۰ تومان (تخفیف ۷۲ ساعت اول)</span>
-                            </div>
-                            <a href="#pricing" class="text-amber-800 dark:text-amber-400 font-bold hover:underline whitespace-nowrap shrink-0">
-                                مشاهده پلن‌ها
-                            </a>
-                        </div>
-
-                        {{-- نوار هدایت فرعی تلویزیون و دموی زنده تابلو --}}
-                        <div class="pt-3 border-t border-stone-300/60 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-                            <div class="flex items-center gap-2 text-stone-600 dark:text-stone-400 font-medium">
+                        {{-- نوار هدایت مستقیم تلویزیون و دموی زنده تابلو --}}
+                        <div class="pt-3.5 border-t border-stone-300/60 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                            <div class="flex items-center gap-2 text-stone-700 dark:text-stone-300 font-semibold">
                                 @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
-                                <span>پای تلویزیون مغازه هستید یا می‌خواهید قبل از ثبت‌نام ببینید؟</span>
+                                <span>پای تلویزیون مغازه هستید؟</span>
                             </div>
                             <div class="flex items-center gap-2 flex-wrap">
                                 <a href="{{ route('display.tv') }}"
-                                   class="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 shrink-0">
-                                    <span>اتصال تلویزیون (/tv)</span>
+                                   class="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 text-amber-400 dark:text-stone-950 hover:bg-stone-800 dark:hover:bg-white font-bold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 shrink-0">
+                                    @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4'])
+                                    <span>راه‌اندازی روی این تلویزیون (/tv)</span>
                                 </a>
                                 <a href="{{ url('/demo') }}"
-                                   class="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl tl-neu-btn text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 shrink-0">
-                                    <span>دموی زنده (/demo)</span>
+                                   class="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 shrink-0">
+                                    <span>مشاهده دموی زنده (/demo)</span>
                                 </a>
                             </div>
                         </div>
@@ -1773,168 +1711,5 @@
                 window.addEventListener('resize', maybeStartWidget);
             }
         })();
-
-        function heroQuickRegister() {
-            return {
-                step: 'phone',
-                phone: '',
-                otp: '',
-                countdown: 0,
-                timer: null,
-                isSending: false,
-                isVerifying: false,
-                statusType: 'error',
-                statusMsg: '',
-                alreadyRegistered: false,
-
-                cleanDigits(val) {
-                    if (!val) return '';
-                    var fa = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹','٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
-                    var en = ['0','1','2','3','4','5','6','7','8','9','0','1','2','3','4','5','6','7','8','9'];
-                    var out = String(val);
-                    for (var i = 0; i < fa.length; i++) {
-                        out = out.split(fa[i]).join(en[i]);
-                    }
-                    return out.replace(/[^\d]/g, '');
-                },
-
-                clearStatus() {
-                    this.statusMsg = '';
-                    this.alreadyRegistered = false;
-                },
-
-                setStatus(type, msg) {
-                    this.statusType = type;
-                    this.statusMsg = msg;
-                },
-
-                startTimer(sec) {
-                    this.countdown = sec;
-                    if (this.timer) clearInterval(this.timer);
-                    this.timer = setInterval(() => {
-                        if (this.countdown > 0) {
-                            this.countdown--;
-                        } else {
-                            clearInterval(this.timer);
-                        }
-                    }, 1000);
-                },
-
-                editPhone() {
-                    this.clearStatus();
-                    if (this.timer) {
-                        clearInterval(this.timer);
-                        this.timer = null;
-                    }
-                    this.countdown = 0;
-                    this.step = 'phone';
-                    this.otp = '';
-                    this.$nextTick(() => {
-                        if (this.$refs.heroPhoneInput) this.$refs.heroPhoneInput.focus();
-                    });
-                },
-
-                async sendOtp() {
-                    this.clearStatus();
-                    var phone = this.cleanDigits(this.phone);
-                    this.phone = phone;
-
-                    if (!/^09\d{9}$/.test(phone)) {
-                        this.setStatus('error', 'شماره موبایل ۱۱ رقمی معتبر وارد کنید (مثال: 09123456789).');
-                        if (this.$refs.heroPhoneInput) this.$refs.heroPhoneInput.focus();
-                        return;
-                    }
-
-                    if (this.isSending || this.countdown > 0) return;
-                    this.isSending = true;
-
-                    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-                    var timeoutId = controller ? setTimeout(() => controller.abort(), 10000) : null;
-
-                    try {
-                        var res = await fetch('{{ route('admin.register.send-otp') }}', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                            },
-                            body: JSON.stringify({ phone: phone }),
-                            signal: controller ? controller.signal : undefined
-                        });
-                        if (timeoutId) clearTimeout(timeoutId);
-                        var data = await res.json().catch(() => ({}));
-
-                        if (res.ok && data.success) {
-                            this.step = 'otp';
-                            this.otp = '';
-                            this.setStatus('success', data.message || 'کد تأیید ۵ رقمی به موبایل شما پیامک شد.');
-                            this.startTimer(60);
-                            this.$nextTick(() => {
-                                if (this.$refs.heroOtpInput) this.$refs.heroOtpInput.focus();
-                            });
-                        } else {
-                            if (data.already_registered) {
-                                this.alreadyRegistered = true;
-                            }
-                            this.setStatus('error', data.message || 'خطا در ارسال کد پیامکی.');
-                        }
-                    } catch (err) {
-                        if (timeoutId) clearTimeout(timeoutId);
-                        this.setStatus('error', err && err.name === 'AbortError'
-                            ? 'پاسخ درگاه پیامک طولانی شد. دوباره تلاش کنید.'
-                            : 'خطا در ارتباط با سرور. اتصال اینترنت را بررسی کنید.');
-                    } finally {
-                        this.isSending = false;
-                    }
-                },
-
-                onOtpInput() {
-                    this.otp = this.cleanDigits(this.otp).slice(0, 5);
-                    if (this.otp.length === 5 && !this.isVerifying) {
-                        this.verifyOtp();
-                    }
-                },
-
-                async verifyOtp() {
-                    this.clearStatus();
-                    var phone = this.cleanDigits(this.phone);
-                    var otp = this.cleanDigits(this.otp);
-                    if (otp.length !== 5) {
-                        this.setStatus('error', 'کد ۵ رقمی پیامک‌شده را کامل وارد کنید.');
-                        return;
-                    }
-                    if (this.isVerifying) return;
-                    this.isVerifying = true;
-
-                    try {
-                        var res = await fetch('{{ route('admin.register.verify-otp') }}', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                            },
-                            body: JSON.stringify({ phone: phone, otp: otp })
-                        });
-                        var data = await res.json().catch(() => ({}));
-
-                        if (res.ok && data.success) {
-                            this.setStatus('success', 'شماره تأیید شد. در حال انتقال به تکمیل مشخصات گالری...');
-                            window.location.href = '{{ route('admin.register') }}';
-                        } else {
-                            if (data.already_registered) {
-                                this.alreadyRegistered = true;
-                            }
-                            this.setStatus('error', data.message || 'کد تأیید اشتباه است.');
-                        }
-                    } catch (e) {
-                        this.setStatus('error', 'خطا در ارتباط با سرور. دوباره تلاش کنید.');
-                    } finally {
-                        this.isVerifying = false;
-                    }
-                }
-            };
-        }
     </script>
 @endsection
