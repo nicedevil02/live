@@ -146,6 +146,26 @@
             -webkit-user-select: none !important;
             user-select: none !important;
         }
+        html.mobile-customer-view {
+            width: 100% !important;
+            height: auto !important;
+            min-height: 100% !important;
+            overflow-x: hidden !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch;
+            -webkit-user-select: auto !important;
+            user-select: auto !important;
+        }
+        body.mobile-customer-view {
+            width: 100% !important;
+            height: auto !important;
+            min-height: 100vh !important;
+            min-height: 100dvh !important;
+            overflow-x: hidden !important;
+            overflow-y: visible !important;
+            -webkit-user-select: auto !important;
+            user-select: auto !important;
+        }
         @if($isTv ?? false)
         html.tv-mouse-active, html.tv-mouse-active body, html.tv-mouse-active * {
             cursor: default !important;
@@ -187,8 +207,8 @@
     </style>
     <link rel="stylesheet" href="{{ asset('css/live-board.css') }}?v={{ file_exists(public_path('css/live-board.css')) ? filemtime(public_path('css/live-board.css')) : (file_exists(base_path('public_html/css/live-board.css')) ? filemtime(base_path('public_html/css/live-board.css')) : '1') }}">
 </head>
-<body :class="[isLightTheme ? 'bg-slate-50 text-slate-900' : 'bg-black text-white', ecoMode ? 'eco-mode' : '', isTvGpuLite ? 'tv-gpu-lite' : '']" x-data="displayApp(@js($snapshot))" @dblclick="if (!isMobileCustomerView) toggleFullscreen()" @keydown.window="handleKeydown($event)">
-    <main x-show="!isLoading" :class="[theme.bg, 'theme-' + themeKey, ecoMode ? 'eco-mode' : '', isTvGpuLite ? 'tv-gpu-lite' : '', isMobileCustomerView ? 'relative min-h-screen w-full overflow-x-hidden overflow-y-auto select-auto' : 'fixed inset-0 w-screen h-screen overflow-hidden select-none']" class="transition-colors duration-1000">
+<body :class="[isLightTheme ? 'bg-slate-50 text-slate-900' : 'bg-black text-white', ecoMode ? 'eco-mode' : '', isTvGpuLite ? 'tv-gpu-lite' : '', isMobileCustomerView ? 'mobile-customer-view' : '']" x-data="displayApp(@js($snapshot))" @dblclick="if (!isMobileCustomerView) toggleFullscreen()" @keydown.window="handleKeydown($event)">
+    <main x-show="!isLoading" :class="[theme.bg, 'theme-' + themeKey, ecoMode ? 'eco-mode' : '', isTvGpuLite ? 'tv-gpu-lite' : '', isMobileCustomerView ? 'relative min-h-screen w-full overflow-x-hidden select-auto' : 'fixed inset-0 w-screen h-screen overflow-hidden select-none']" class="transition-colors duration-1000">
 
         {{-- نوار وضعیت اتصال آفلاین هوشمند (Self-Healing Offline Notice) --}}
         <div x-show="connectionState !== 'online'"
@@ -2462,14 +2482,26 @@
                 get showTvStage() {
                     return !this.isMobileCustomerView;
                 },
+                syncDocumentScrollMode() {
+                    const isMobile = this.isMobileCustomerView;
+                    document.documentElement.classList.toggle('mobile-customer-view', isMobile);
+                    if (document.body) {
+                        document.body.classList.toggle('mobile-customer-view', isMobile);
+                    }
+                    if (!isMobile) {
+                        try { window.scrollTo(0, 0); } catch (e) {}
+                    }
+                },
                 forceTvLayout() {
                     this.forceTvView = true;
                     try { sessionStorage.setItem('display_force_tv', '1'); } catch (e) {}
+                    this.syncDocumentScrollMode();
                     this.$nextTick(() => this.applyStageScale());
                 },
                 setMobileView() {
                     this.forceTvView = false;
                     try { sessionStorage.removeItem('display_force_tv'); } catch (e) {}
+                    this.syncDocumentScrollMode();
                 },
                 collapseOwnerDock() {
                     this.ownerDockExpanded = false;
@@ -3465,13 +3497,15 @@
                         });
                     });
                     
-                    // فعال‌سازی موتور مقیاس‌پذیری خودکار بوم برای انواع تلویزیون
+                    // فعال‌سازی موتور مقیاس‌پذیری خودکار بوم برای انواع تلویزیون و همگام‌سازی اسکرول موبایل
+                    this.syncDocumentScrollMode();
                     this.applyStageScale();
                     window.addEventListener('resize', () => multiPassScale(), { passive: true });
                     window.addEventListener('orientationchange', () => {
                         setTimeout(() => multiPassScale(), 200);
                     });
                     this.$watch('isMobileCustomerView', val => {
+                        this.syncDocumentScrollMode();
                         if (!val) {
                             this.$nextTick(() => multiPassScale());
                         }
@@ -3479,9 +3513,13 @@
                     this.$watch('zoomLevel', () => this.applyStageScale());
                     this.$watch('overscanMargin', () => this.applyStageScale());
 
-                    // Sync theme class
-                    this.$watch('themeKey', () => document.documentElement.className = (this.isLightTheme ? 'light' : 'dark'));
-                    document.documentElement.className = (this.isLightTheme ? 'light' : 'dark');
+                    // Sync theme class without wiping mobile-customer-view or tv-mouse-active
+                    const syncThemeRootClass = () => {
+                        document.documentElement.classList.remove('light', 'dark');
+                        document.documentElement.classList.add(this.isLightTheme ? 'light' : 'dark');
+                    };
+                    this.$watch('themeKey', syncThemeRootClass);
+                    syncThemeRootClass();
 
                     // شروع هوشمند اسلایدر با قابلیت تنظیم داینامیک
                     this.slots[0].url = this.activeProductImageUrl;
