@@ -485,8 +485,28 @@
 
         </div>
 
+        {{-- نشان اعتماد الکترونیکی (اینماد) در بخش میانی فوتر --}}
+        <div id="enamad-seal" style="scroll-margin-top: 140px;" class="max-w-7xl mx-auto mt-10">
+            <div class="tl-neu-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-right">
+                <div class="space-y-1 max-w-lg">
+                    <div class="flex items-center justify-center sm:justify-between gap-2 text-sm font-bold text-stone-900 dark:text-stone-50">
+                        <span class="inline-flex items-center gap-2">
+                            @include('partials.ui-icon', ['name' => 'shield', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
+                            <span>نماد اعتماد الکترونیکی (اینماد)</span>
+                        </span>
+                    </div>
+                    <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
+                        دامنه <span class="font-semibold text-stone-800 dark:text-stone-200" dir="ltr">talalive.ir</span> دارای نماد اعتماد الکترونیکی است. برای مشاهده و استعلام گواهی رسمی روی نشان روبه‌رو کلیک کنید.
+                    </p>
+                </div>
+                <div class="shrink-0 flex flex-col items-center gap-1.5">
+                    <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=9427688&Code=3Rrn2k176TMrxAZes8MqHtBavoYrc5Qe' aria-label="نماد اعتماد الکترونیکی طلالایو" class="inline-flex items-center justify-center p-2.5 rounded-2xl bg-white border border-stone-300/60 dark:border-white/10 shadow-sm hover:border-amber-500/50 transition-colors"><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=9427688&Code=3Rrn2k176TMrxAZes8MqHtBavoYrc5Qe' alt='' width='96' height='96' style='cursor:pointer; width:96px; height:96px; object-fit:contain;' code='3Rrn2k176TMrxAZes8MqHtBavoYrc5Qe'></a>
+                </div>
+            </div>
+        </div>
+
         {{-- ردیف پیوندهای سریع قطب‌های بازار طلا در استان‌ها با هدف لمسی استاندارد --}}
-        <div class="max-w-7xl mx-auto border-t border-stone-300/60 dark:border-white/10 mt-10 pt-6">
+        <div class="max-w-7xl mx-auto border-t border-stone-300/60 dark:border-white/10 mt-6 pt-6">
             <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
                 <div class="flex items-center gap-2 text-stone-800 dark:text-stone-200 font-semibold">
                     @include('partials.ui-icon', ['name' => 'map-pin', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400'])
@@ -500,18 +520,13 @@
             </div>
         </div>
 
-        {{-- حق کپی‌رایت، پشتیبانی و نماد اعتماد الکترونیکی --}}
-        <div class="max-w-7xl mx-auto border-t border-stone-300/60 dark:border-white/10 mt-6 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-right text-xs text-stone-600 dark:text-stone-400">
-            <div class="space-y-1.5">
-                <div>
-                    تمامی حقوق مادی و معنوی برای سامانه ابری تابلوی طلافروشی طلالایو (TalaLive.ir) محفوظ است &copy; {{ \App\Models\User::jalaliYear() }}.
-                </div>
-                <div class="text-stone-600 dark:text-stone-400">
-                    پشتیبانی فنی: <a href="tel:09001114025" class="hover:text-amber-700 dark:hover:text-amber-400 tabular-nums font-semibold" dir="ltr"><bdi dir="ltr">0900 111 4025</bdi></a>
-                </div>
+        {{-- حق کپی‌رایت و مالکیت معنوی --}}
+        <div class="max-w-7xl mx-auto border-t border-stone-300/60 dark:border-white/10 mt-6 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-right text-xs text-stone-600 dark:text-stone-400">
+            <div>
+                تمامی حقوق مادی و معنوی برای سامانه ابری تابلوی طلافروشی طلالایو (TalaLive.ir) محفوظ است &copy; {{ \App\Models\User::jalaliYear() }}.
             </div>
-            <div class="shrink-0">
-                <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=9427688&Code=3Rrn2k176TMrxAZes8MqHtBavoYrc5Qe' aria-label="نماد اعتماد الکترونیکی طلالایو" class="inline-flex items-center justify-center p-2 rounded-2xl bg-white border border-stone-300/60 dark:border-white/10 shadow-sm hover:border-amber-500/50 transition-colors"><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=9427688&Code=3Rrn2k176TMrxAZes8MqHtBavoYrc5Qe' alt='' width='84' height='84' style='cursor:pointer; width:84px; height:84px; object-fit:contain;' code='3Rrn2k176TMrxAZes8MqHtBavoYrc5Qe'></a>
+            <div class="flex items-center gap-4 text-stone-600 dark:text-stone-400">
+                <span>پشتیبانی فنی: <a href="tel:09001114025" class="hover:text-amber-700 dark:hover:text-amber-400 tabular-nums font-semibold" dir="ltr"><bdi dir="ltr">0900 111 4025</bdi></a></span>
             </div>
         </div>
     </footer>

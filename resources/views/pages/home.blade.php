@@ -461,6 +461,14 @@
                             <span class="truncate">فرمول سود و اجرت دلخواه</span>
                         </div>
                     </div>
+
+                    <div class="flex items-center justify-start pt-0.5">
+                        <a href="#enamad-seal" class="min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-400 transition-colors">
+                            @include('partials.ui-icon', ['name' => 'shield', 'class' => 'w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0'])
+                            <span>دارای نماد اعتماد الکترونیکی (اینماد)</span>
+                            @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3 h-3 opacity-70'])
+                        </a>
+                    </div>
                 </div>
 
                 {{-- ستون سمت چپ: شاسی تیتانیومی تلویزیون هوشمند با نور مخفی استودیویی ۱۸ عیار (۵ ستون) --}}
