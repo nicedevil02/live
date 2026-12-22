@@ -646,13 +646,20 @@ if (file_exists($apkMetaFile)) {
     }
 }
 
-// 6b. Remove any stale static sitemap.xml shadowing Laravel's SitemapController index
-foreach (["$targetDir/public_html/sitemap.xml", "$targetDir/public/sitemap.xml", "$sourceDir/public_html/sitemap.xml"] as $staleSitemap) {
-    if (is_file($staleSitemap)) {
-        if (@unlink($staleSitemap)) {
-            $log[] = "Removed stale static sitemap file: $staleSitemap";
+// 6b. Remove stale static sitemap.xml and temporary enamad verification file
+foreach ([
+    "$targetDir/public_html/sitemap.xml",
+    "$targetDir/public/sitemap.xml",
+    "$sourceDir/public_html/sitemap.xml",
+    "$targetDir/public_html/22071882.txt",
+    "$targetDir/public/22071882.txt",
+    "$sourceDir/public_html/22071882.txt",
+] as $staleFile) {
+    if (is_file($staleFile)) {
+        if (@unlink($staleFile)) {
+            $log[] = "Removed stale file: $staleFile";
         } else {
-            $log[] = "Warning: Failed to remove stale static sitemap file: $staleSitemap";
+            $log[] = "Warning: Failed to remove stale file: $staleFile";
         }
     }
 }

@@ -4,10 +4,6 @@
 @section('meta_description', 'سامانه هوشمند و ابری طلا لایو (طلالایو): نمایش آنلاین نرخ لحظه‌ای طلا، سکه و ارز روی تلویزیون مغازه بدون مینی‌کیس در کمتر از ۳ دقیقه با تست رایگان ۱۴ روزه.')
 @section('canonical', 'https://talalive.ir/')
 
-@push('head')
-    <meta name="enamad" content="22071882" />
-@endpush
-
 @section('schema')
     <script type="application/ld+json">
     {!! json_encode([
