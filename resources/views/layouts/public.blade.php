@@ -500,13 +500,18 @@
             </div>
         </div>
 
-        {{-- حق کپی‌رایت و مالکیت معنوی --}}
-        <div class="max-w-7xl mx-auto border-t border-stone-300/60 dark:border-white/10 mt-6 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-right text-xs text-stone-600 dark:text-stone-400">
-            <div>
-                تمامی حقوق مادی و معنوی برای سامانه ابری تابلوی طلافروشی طلالایو (TalaLive.ir) محفوظ است &copy; {{ \App\Models\User::jalaliYear() }}.
+        {{-- حق کپی‌رایت، پشتیبانی و نماد اعتماد الکترونیکی --}}
+        <div class="max-w-7xl mx-auto border-t border-stone-300/60 dark:border-white/10 mt-6 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-right text-xs text-stone-600 dark:text-stone-400">
+            <div class="space-y-1.5">
+                <div>
+                    تمامی حقوق مادی و معنوی برای سامانه ابری تابلوی طلافروشی طلالایو (TalaLive.ir) محفوظ است &copy; {{ \App\Models\User::jalaliYear() }}.
+                </div>
+                <div class="text-stone-600 dark:text-stone-400">
+                    پشتیبانی فنی: <a href="tel:09001114025" class="hover:text-amber-700 dark:hover:text-amber-400 tabular-nums font-semibold" dir="ltr"><bdi dir="ltr">0900 111 4025</bdi></a>
+                </div>
             </div>
-            <div class="flex items-center gap-4 text-stone-600 dark:text-stone-400">
-                <span>پشتیبانی فنی: <a href="tel:09001114025" class="hover:text-amber-700 dark:hover:text-amber-400 tabular-nums font-semibold" dir="ltr"><bdi dir="ltr">0900 111 4025</bdi></a></span>
+            <div class="shrink-0">
+                <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=9427688&Code=3Rrn2k176TMrxAZes8MqHtBavoYrc5Qe' aria-label="نماد اعتماد الکترونیکی طلالایو" class="inline-flex items-center justify-center p-2 rounded-2xl bg-white border border-stone-300/60 dark:border-white/10 shadow-sm hover:border-amber-500/50 transition-colors"><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=9427688&Code=3Rrn2k176TMrxAZes8MqHtBavoYrc5Qe' alt='' width='84' height='84' style='cursor:pointer; width:84px; height:84px; object-fit:contain;' code='3Rrn2k176TMrxAZes8MqHtBavoYrc5Qe'></a>
             </div>
         </div>
     </footer>
