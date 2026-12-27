@@ -15,18 +15,18 @@ class SendExpiryReminders extends Command
         {--dry-run : فقط شمارش کاربران مشمول بدون ارسال واقعی پیامک}
         {--limit=100 : حداکثر تعداد بررسی در هر اجرا}';
 
-    protected $description = 'ارسال پیامک یادآوری پایان اعتبار اشتراک طلالایو (۳ روز و ۱ روز مانده) از طریق IPPanel Edge';
+    protected $description = 'ارسال پیامک یادآوری پایان اعتبار اشتراک طلالایو (۳ روز و ۱ روز مانده) از طریق SMS.ir';
 
     public function handle(SmsService $smsService): int
     {
         $dryRun = (bool) $this->option('dry-run');
         $limit = max(1, min(500, (int) $this->option('limit')));
-        $patternExpiry = trim((string) config('services.ippanel.pattern_expiry', ''));
+        $templateExpiry = (int) config('services.smsir.template_expiry', 0);
 
-        if (!$dryRun && (!$smsService->isIppanelConfigured() || $patternExpiry === '')) {
+        if (!$dryRun && (!$smsService->isSmsirConfigured() || ($templateExpiry <= 0 && !$smsService->canSendSmsirText()))) {
             $this->line(json_encode([
                 'success' => true,
-                'skipped' => 'ippanel_not_configured',
+                'skipped' => 'smsir_not_configured',
             ], JSON_UNESCAPED_UNICODE));
             return self::SUCCESS;
         }
@@ -109,7 +109,8 @@ class SendExpiryReminders extends Command
                             'bucket'      => $bucket,
                             'expiry_date' => $expiryKey,
                             'days_left'   => $daysLeft,
-                            'outbox_ids'  => $res['outbox_ids'] ?? [],
+                            'message_id'  => $res['message_id'] ?? ($res['pack_id'] ?? null),
+                            'mode'        => $res['mode'] ?? null,
                         ],
                         'created_at'  => now(),
                     ]);

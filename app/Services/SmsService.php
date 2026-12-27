@@ -14,13 +14,14 @@ class SmsService
     protected int $template;
     protected string $adminPhone;
 
-    protected string $ippanelBaseUrl;
-    protected string $ippanelApiKey;
-    protected string $ippanelFromNumber;
-    protected string $ippanelPatternOtp;
-    protected string $ippanelPatternPayment;
-    protected string $ippanelPatternWelcome;
-    protected string $ippanelPatternExpiry;
+    protected string $smsirBaseUrl;
+    protected string $smsirApiKey;
+    protected string $smsirLineNumber;
+    protected int $smsirTemplateOtp;
+    protected int $smsirTemplatePayment;
+    protected int $smsirTemplateWelcome;
+    protected int $smsirTemplateExpiry;
+    protected bool $smsirBulkFallback;
 
     public function __construct()
     {
@@ -29,154 +30,243 @@ class SmsService
         $this->template   = (int) config('services.s_api.template', 1);
         $this->adminPhone = (string) config('services.s_api.admin_phone', '09001114025');
 
-        $this->ippanelBaseUrl        = rtrim(trim((string) config('services.ippanel.base_url', 'https://edge.ippanel.com/v1')), '/');
-        $this->ippanelApiKey         = trim((string) config('services.ippanel.api_key', ''));
-        $this->ippanelFromNumber     = trim((string) config('services.ippanel.from_number', '+983000505'));
-        $this->ippanelPatternOtp     = trim((string) config('services.ippanel.pattern_otp', ''));
-        $this->ippanelPatternPayment = trim((string) config('services.ippanel.pattern_payment', ''));
-        $this->ippanelPatternWelcome = trim((string) config('services.ippanel.pattern_welcome', ''));
-        $this->ippanelPatternExpiry  = trim((string) config('services.ippanel.pattern_expiry', ''));
+        $this->smsirBaseUrl         = rtrim(trim((string) config('services.smsir.base_url', 'https://api.sms.ir/v1')), '/');
+        $this->smsirApiKey          = trim((string) config('services.smsir.api_key', ''));
+        $this->smsirLineNumber      = preg_replace('/\D+/', '', (string) config('services.smsir.line_number', '30002108022346')) ?? '';
+        $this->smsirTemplateOtp     = (int) (config('services.smsir.template_otp') ?: config('services.smsir.template_id') ?: 0);
+        $this->smsirTemplatePayment = (int) config('services.smsir.template_payment', 0);
+        $this->smsirTemplateWelcome = (int) config('services.smsir.template_welcome', 0);
+        $this->smsirTemplateExpiry  = (int) config('services.smsir.template_expiry', 0);
+        $this->smsirBulkFallback    = (bool) config('services.smsir.bulk_fallback', true);
     }
 
-    public function isIppanelConfigured(): bool
+    public function isSmsirConfigured(): bool
     {
-        return $this->ippanelApiKey !== '' && $this->ippanelFromNumber !== '';
+        return $this->smsirApiKey !== '';
     }
 
-    public static function toE164(string $input): ?string
+    public function canSendSmsirText(): bool
     {
-        $mobile = self::normalizeMobile($input);
-        if (!preg_match('/^09\d{9}$/', $mobile)) {
-            return null;
-        }
-        return '+98' . substr($mobile, 1);
+        return $this->isSmsirConfigured() && $this->smsirLineNumber !== '' && $this->smsirBulkFallback;
     }
 
     /**
-     * ارسال پیامک پترن از طریق وب‌سرویس رسمی IPPanel Edge (v1)
+     * ارسال پیامک قالبی (Verify / خدماتی) از طریق SMS.ir v1
      */
-    public function sendIppanelPattern(string $mobile, string $patternCode, array $params, string $logAction = 'ippanel_pattern_sms'): array
+    public function sendSmsirVerify(string $mobile, int $templateId, array $parameters, string $logAction = 'smsir_verify_sms'): array
     {
-        $e164 = self::toE164($mobile);
         $normalized = self::normalizeMobile($mobile);
-        $patternCode = trim($patternCode);
 
-        if (!$this->isIppanelConfigured() || $patternCode === '') {
+        if (!$this->isSmsirConfigured() || $templateId <= 0) {
             return [
                 'success'  => false,
                 'skipped'  => true,
-                'provider' => 'ippanel',
-                'message'  => 'کلید API یا کد پترن IPPanel تنظیم نشده است.',
+                'provider' => 'smsir',
+                'message'  => 'کلید API یا شناسه قالب SMS.ir تنظیم نشده است.',
             ];
         }
 
-        if ($e164 === null) {
+        if (!preg_match('/^09\d{9}$/', $normalized)) {
             return [
                 'success'  => false,
-                'provider' => 'ippanel',
+                'provider' => 'smsir',
                 'message'  => 'شماره موبایل گیرنده معتبر نیست.',
             ];
         }
 
-        // کوتاه‌سازی امن متغیرهای متنی به سقف ۴۰ کاراکتر IPPanel
-        $cleanParams = [];
-        foreach ($params as $k => $v) {
-            if (is_int($v)) {
-                $cleanParams[$k] = $v;
-            } else {
-                $cleanParams[$k] = mb_substr(trim((string) $v), 0, 40, 'UTF-8');
-            }
+        $formattedParams = [];
+        foreach ($parameters as $name => $value) {
+            $formattedParams[] = [
+                'name'  => (string) $name,
+                'value' => mb_substr(trim((string) $value), 0, 25, 'UTF-8'),
+            ];
         }
 
         try {
             $response = Http::withHeaders([
-                'Authorization' => $this->ippanelApiKey,
-                'Content-Type'  => 'application/json',
-                'Accept'        => 'application/json',
-            ])->timeout(12)->post($this->ippanelBaseUrl . '/api/send', [
-                'sending_type' => 'pattern',
-                'from_number'  => $this->ippanelFromNumber,
-                'code'         => $patternCode,
-                'recipients'   => [$e164],
-                'params'       => $cleanParams,
+                'x-api-key'    => $this->smsirApiKey,
+                'Content-Type' => 'application/json',
+                'Accept'       => 'application/json',
+            ])->timeout(12)->post($this->smsirBaseUrl . '/send/verify', [
+                'mobile'     => $normalized,
+                'templateId' => $templateId,
+                'parameters' => $formattedParams,
             ]);
 
             $result = $response->json();
-            $isSuccess = $response->successful() && is_array($result) && !empty(data_get($result, 'meta.status'));
-            $outboxIds = is_array($result) ? (data_get($result, 'data.message_outbox_ids') ?? []) : [];
+            $isSuccess = $response->successful() && is_array($result) && (int) ($result['status'] ?? 0) === 1;
+            $messageId = is_array($result) ? data_get($result, 'data.messageId') : null;
 
             $this->logSms($logAction, $normalized, [
-                'provider'     => 'ippanel',
-                'status'       => $isSuccess ? 'success' : 'failed',
-                'pattern_code' => $patternCode,
-                'outbox_ids'   => $outboxIds,
-                'http_status'  => $response->status(),
-                'message'      => is_array($result) ? (data_get($result, 'meta.message') ?? null) : null,
+                'provider'    => 'smsir',
+                'mode'        => 'verify',
+                'status'      => $isSuccess ? 'success' : 'failed',
+                'template_id' => $templateId,
+                'message_id'  => $messageId,
+                'http_status' => $response->status(),
+                'message'     => is_array($result) ? ($result['message'] ?? null) : null,
             ]);
 
             if ($isSuccess) {
                 return [
                     'success'    => true,
-                    'provider'   => 'ippanel',
-                    'outbox_ids' => $outboxIds,
+                    'provider'   => 'smsir',
+                    'mode'       => 'verify',
+                    'message_id' => $messageId,
                     'message'    => 'پیامک با موفقیت ارسال شد.',
                     'raw'        => $result,
                 ];
             }
 
-            $errMsg = is_array($result) ? (string) (data_get($result, 'meta.message') ?? 'خطای نامشخص IPPanel') : ('HTTP ' . $response->status());
-            Log::warning("IPPanel SMS failed ({$logAction}) for {$normalized}: {$errMsg}", [
-                'pattern_code' => $patternCode,
-                'http_status'  => $response->status(),
-                'errors'       => is_array($result) ? data_get($result, 'meta.errors') : null,
+            $errMsg = is_array($result) ? (string) ($result['message'] ?? 'خطای نامشخص SMS.ir') : ('HTTP ' . $response->status());
+            Log::warning("SMS.ir verify failed ({$logAction}) for {$normalized}: {$errMsg}", [
+                'template_id' => $templateId,
+                'http_status' => $response->status(),
             ]);
 
             return [
                 'success'  => false,
-                'provider' => 'ippanel',
-                'message'  => 'خطای IPPanel: ' . $errMsg,
+                'provider' => 'smsir',
+                'mode'     => 'verify',
+                'message'  => 'خطای SMS.ir: ' . $errMsg,
                 'raw'      => $result,
             ];
         } catch (\Throwable $e) {
-            Log::error("IPPanel SMS Exception ({$logAction}): " . $e->getMessage());
+            Log::error("SMS.ir verify exception ({$logAction}): " . $e->getMessage());
             $this->logSms($logAction, $normalized, [
-                'provider'     => 'ippanel',
-                'status'       => 'exception',
-                'pattern_code' => $patternCode,
-                'error'        => $e->getMessage(),
+                'provider'    => 'smsir',
+                'mode'        => 'verify',
+                'status'      => 'exception',
+                'template_id' => $templateId,
+                'error'       => $e->getMessage(),
             ]);
 
             return [
                 'success'  => false,
-                'provider' => 'ippanel',
-                'message'  => 'خطا در ارتباط با سرور پیامک IPPanel.',
+                'provider' => 'smsir',
+                'mode'     => 'verify',
+                'message'  => 'خطا در ارتباط با سرور پیامک SMS.ir.',
             ];
         }
     }
 
     /**
-     * دریافت موجودی اعتبار حساب IPPanel (کش ۶۰ ثانیه‌ای برای صفحه تشخیصی ادمین)
+     * ارسال پیامک متنی از خط اختصاصی SMS.ir v1 (فقط وقتی قالب خدماتی هنوز ثبت نشده باشد)
      */
-    public function getIppanelCredit(): ?float
+    public function sendSmsirBulk(string $mobile, string $messageText, string $logAction = 'smsir_bulk_sms'): array
     {
-        if (!$this->isIppanelConfigured()) {
+        $normalized = self::normalizeMobile($mobile);
+
+        if (!$this->canSendSmsirText()) {
+            return [
+                'success'  => false,
+                'skipped'  => true,
+                'provider' => 'smsir',
+                'message'  => 'خط ارسال SMS.ir یا ارسال متنی فعال نیست.',
+            ];
+        }
+
+        if (!preg_match('/^09\d{9}$/', $normalized)) {
+            return [
+                'success'  => false,
+                'provider' => 'smsir',
+                'message'  => 'شماره موبایل گیرنده معتبر نیست.',
+            ];
+        }
+
+        try {
+            $lineNumberPayload = PHP_INT_SIZE >= 8 ? (int) $this->smsirLineNumber : $this->smsirLineNumber;
+            $response = Http::withHeaders([
+                'x-api-key'    => $this->smsirApiKey,
+                'Content-Type' => 'application/json',
+                'Accept'       => 'application/json',
+            ])->timeout(12)->post($this->smsirBaseUrl . '/send/bulk', [
+                'lineNumber'  => $lineNumberPayload,
+                'messageText' => $messageText,
+                'mobiles'     => [$normalized],
+            ]);
+
+            $result = $response->json();
+            $isSuccess = $response->successful() && is_array($result) && (int) ($result['status'] ?? 0) === 1;
+            $packId = is_array($result) ? data_get($result, 'data.packId') : null;
+            $messageIds = is_array($result) ? (data_get($result, 'data.messageIds') ?? []) : [];
+
+            $this->logSms($logAction, $normalized, [
+                'provider'    => 'smsir',
+                'mode'        => 'bulk',
+                'status'      => $isSuccess ? 'success' : 'failed',
+                'line_number' => $this->smsirLineNumber,
+                'pack_id'     => $packId,
+                'message_ids' => $messageIds,
+                'http_status' => $response->status(),
+                'message'     => is_array($result) ? ($result['message'] ?? null) : null,
+            ]);
+
+            if ($isSuccess) {
+                return [
+                    'success'     => true,
+                    'provider'    => 'smsir',
+                    'mode'        => 'bulk',
+                    'pack_id'     => $packId,
+                    'message_ids' => $messageIds,
+                    'message'     => 'پیامک با موفقیت ارسال شد.',
+                    'raw'         => $result,
+                ];
+            }
+
+            $errMsg = is_array($result) ? (string) ($result['message'] ?? 'خطای نامشخص SMS.ir') : ('HTTP ' . $response->status());
+            Log::warning("SMS.ir bulk failed ({$logAction}) for {$normalized}: {$errMsg}", [
+                'http_status' => $response->status(),
+            ]);
+
+            return [
+                'success'  => false,
+                'provider' => 'smsir',
+                'mode'     => 'bulk',
+                'message'  => 'خطای SMS.ir: ' . $errMsg,
+                'raw'      => $result,
+            ];
+        } catch (\Throwable $e) {
+            Log::error("SMS.ir bulk exception ({$logAction}): " . $e->getMessage());
+            $this->logSms($logAction, $normalized, [
+                'provider' => 'smsir',
+                'mode'     => 'bulk',
+                'status'   => 'exception',
+                'error'    => $e->getMessage(),
+            ]);
+
+            return [
+                'success'  => false,
+                'provider' => 'smsir',
+                'mode'     => 'bulk',
+                'message'  => 'خطا در ارتباط با سرور پیامک SMS.ir.',
+            ];
+        }
+    }
+
+    /**
+     * دریافت موجودی اعتبار حساب SMS.ir (کش ۶۰ ثانیه‌ای برای صفحه تشخیصی ادمین)
+     */
+    public function getSmsirCredit(): ?float
+    {
+        if (!$this->isSmsirConfigured()) {
             return null;
         }
 
-        return Cache::remember('ippanel_credit_mine', 60, function () {
+        return Cache::remember('smsir_credit_mine', 60, function () {
             try {
                 $response = Http::withHeaders([
-                    'Authorization' => $this->ippanelApiKey,
-                    'Accept'        => 'application/json',
-                ])->timeout(8)->get($this->ippanelBaseUrl . '/api/payment/credit/mine');
+                    'x-api-key' => $this->smsirApiKey,
+                    'Accept'    => 'application/json',
+                ])->timeout(8)->get($this->smsirBaseUrl . '/credit');
 
                 $result = $response->json();
-                if ($response->successful() && is_array($result) && !empty(data_get($result, 'meta.status'))) {
-                    $credit = data_get($result, 'data.credit');
+                if ($response->successful() && is_array($result) && (int) ($result['status'] ?? 0) === 1) {
+                    $credit = $result['data'] ?? null;
                     return is_numeric($credit) ? (float) $credit : null;
                 }
             } catch (\Throwable $e) {
-                Log::warning('IPPanel credit check failed: ' . $e->getMessage());
+                Log::warning('SMS.ir credit check failed: ' . $e->getMessage());
             }
 
             return null;
@@ -208,29 +298,29 @@ class SmsService
     }
 
     /**
-     * ارسال کد یکبار مصرف (OTP): اولویت با پترن IPPanel Edge و فال‌بک خودکار به s.api.ir
+     * ارسال کد یکبار مصرف (OTP): اولویت با قالب Verify در SMS.ir و فال‌بک خودکار به s.api.ir
      */
     public function sendOtp(string $mobile, string $code): array
     {
         $mobile = self::normalizeMobile($mobile);
 
-        if ($this->isIppanelConfigured() && $this->ippanelPatternOtp !== '') {
-            $ipRes = $this->sendIppanelPattern(
+        if ($this->isSmsirConfigured() && $this->smsirTemplateOtp > 0) {
+            $smsirRes = $this->sendSmsirVerify(
                 $mobile,
-                $this->ippanelPatternOtp,
-                ['code' => (string) $code],
-                'otp_ippanel'
+                $this->smsirTemplateOtp,
+                ['CODE' => (string) $code],
+                'otp_smsir'
             );
-            if (!empty($ipRes['success'])) {
+            if (!empty($smsirRes['success'])) {
                 return [
                     'success'    => true,
-                    'provider'   => 'ippanel',
-                    'outbox_ids' => $ipRes['outbox_ids'] ?? [],
+                    'provider'   => 'smsir',
+                    'message_id' => $smsirRes['message_id'] ?? null,
                     'message'    => 'کد تایید با موفقیت پیامک شد.',
                 ];
             }
 
-            Log::warning("OTP via IPPanel failed for {$mobile}; falling back to s.api.ir: " . ($ipRes['message'] ?? 'unknown'));
+            Log::warning("OTP via SMS.ir failed for {$mobile}; falling back to s.api.ir: " . ($smsirRes['message'] ?? 'unknown'));
         }
 
         if (empty($this->token)) {
@@ -313,7 +403,7 @@ class SmsService
     }
 
     /**
-     * ارسال پیامک خوش‌آمد و لینک اختصاصی تابلو به طلافروش (پترن IPPanel در صورت فعال بودن)
+     * ارسال پیامک خوش‌آمد و لینک اختصاصی تابلو به طلافروش از طریق SMS.ir
      */
     public function sendWelcomeSms(string $mobile, string $shopName, string $slug): bool
     {
@@ -322,20 +412,31 @@ class SmsService
             return false;
         }
 
-        if ($this->isIppanelConfigured() && $this->ippanelPatternWelcome !== '') {
+        if ($this->isSmsirConfigured() && $this->smsirTemplateWelcome > 0) {
             try {
-                $res = $this->sendIppanelPattern(
+                $res = $this->sendSmsirVerify(
                     $mobile,
-                    $this->ippanelPatternWelcome,
+                    $this->smsirTemplateWelcome,
                     [
-                        'shop' => $shopName,
-                        'slug' => $slug,
+                        'SHOP' => $shopName,
+                        'SLUG' => $slug,
                     ],
-                    'customer_welcome_ippanel'
+                    'customer_welcome_smsir'
                 );
                 return !empty($res['success']);
             } catch (\Throwable $e) {
-                Log::warning('Welcome SMS via IPPanel failed: ' . $e->getMessage());
+                Log::warning('Welcome SMS via SMS.ir verify failed: ' . $e->getMessage());
+                return false;
+            }
+        }
+
+        if ($this->canSendSmsirText()) {
+            try {
+                $text = "به طلالایو خوش آمدید! تست ۱۴ روزه {$shopName} فعال شد.\nتابلوی شما: https://talalive.ir/{$slug}";
+                $res = $this->sendSmsirBulk($mobile, $text, 'customer_welcome_smsir');
+                return !empty($res['success']);
+            } catch (\Throwable $e) {
+                Log::warning('Welcome SMS via SMS.ir bulk failed: ' . $e->getMessage());
                 return false;
             }
         }
@@ -344,39 +445,40 @@ class SmsService
             'shop' => $shopName,
             'slug' => $slug,
             'url'  => 'https://talalive.ir/' . $slug,
-            'note' => 'لینک تابلوی اختصاصی برای طلافروش ثبت شد (IPPanel پیکربندی نشده است).',
+            'note' => 'لینک تابلوی اختصاصی ثبت شد (SMS.ir پیکربندی نشده است).',
         ]);
 
         return true;
     }
 
     /**
-     * دریافت وضعیت جامع اتصال به IPPanel Edge و فال‌بک s.api.ir
+     * دریافت وضعیت جامع اتصال به SMS.ir و پشتیبان s.api.ir
      */
     public function getDiagnostics(): array
     {
-        $ipKeyPreview = $this->ippanelApiKey !== ''
-            ? substr($this->ippanelApiKey, 0, 8) . '...' . substr($this->ippanelApiKey, -6)
+        $smsirPreview = $this->smsirApiKey !== ''
+            ? substr($this->smsirApiKey, 0, 6) . '...' . substr($this->smsirApiKey, -6)
             : 'تنظیم نشده';
 
         return [
-            'provider'      => $this->isIppanelConfigured() ? 'IPPanel Edge (اصلی) + s.api.ir (پشتیبان OTP)' : 's.api.ir (SmsOTP)',
+            'provider'      => $this->isSmsirConfigured() ? 'SMS.ir v1 (اصلی) + s.api.ir (پشتیبان OTP)' : 's.api.ir (SmsOTP)',
             'endpoint'      => $this->endpoint,
             'token_active'  => !empty($this->token),
             'template'      => $this->template,
             'admin_phone'   => $this->adminPhone,
             'token_preview' => $this->token !== '' ? (substr($this->token, 0, 15) . '...' . substr($this->token, -8)) : 'تنظیم نشده',
-            'ippanel'       => [
-                'configured'      => $this->isIppanelConfigured(),
-                'base_url'        => $this->ippanelBaseUrl,
-                'from_number'     => $this->ippanelFromNumber,
-                'api_key_preview' => $ipKeyPreview,
-                'credit'          => $this->getIppanelCredit(),
-                'patterns'        => [
-                    'otp'     => $this->ippanelPatternOtp,
-                    'payment' => $this->ippanelPatternPayment,
-                    'welcome' => $this->ippanelPatternWelcome,
-                    'expiry'  => $this->ippanelPatternExpiry,
+            'smsir'         => [
+                'configured'      => $this->isSmsirConfigured(),
+                'base_url'        => $this->smsirBaseUrl,
+                'line_number'     => $this->smsirLineNumber,
+                'api_key_preview' => $smsirPreview,
+                'bulk_fallback'   => $this->smsirBulkFallback,
+                'credit'          => $this->getSmsirCredit(),
+                'templates'       => [
+                    'otp'     => $this->smsirTemplateOtp ?: null,
+                    'payment' => $this->smsirTemplatePayment ?: null,
+                    'welcome' => $this->smsirTemplateWelcome ?: null,
+                    'expiry'  => $this->smsirTemplateExpiry ?: null,
                 ],
             ],
         ];
@@ -403,7 +505,7 @@ class SmsService
     }
 
     /**
-     * ارسال پیامک تأیید پرداخت و تمدید اشتراک به طلافروش (پترن IPPanel در صورت فعال بودن)
+     * ارسال پیامک تأیید پرداخت و تمدید اشتراک به طلافروش از طریق SMS.ir
      */
     public function sendPaymentSuccess(string $mobile, string $planName, int $amount, string $refId, string $expiryDate): bool
     {
@@ -414,22 +516,33 @@ class SmsService
 
         $amountFormatted = number_format($amount);
 
-        if ($this->isIppanelConfigured() && $this->ippanelPatternPayment !== '') {
+        if ($this->isSmsirConfigured() && $this->smsirTemplatePayment > 0) {
             try {
-                $res = $this->sendIppanelPattern(
+                $res = $this->sendSmsirVerify(
                     $mobile,
-                    $this->ippanelPatternPayment,
+                    $this->smsirTemplatePayment,
                     [
-                        'amount' => $amountFormatted,
-                        'plan'   => $planName,
-                        'ref'    => $refId,
-                        'expiry' => $expiryDate,
+                        'AMOUNT' => $amountFormatted,
+                        'PLAN'   => $planName,
+                        'REF'    => $refId,
+                        'EXPIRY' => $expiryDate,
                     ],
                     'payment_success_sms'
                 );
                 return !empty($res['success']);
             } catch (\Throwable $e) {
-                Log::warning('Payment success SMS via IPPanel failed: ' . $e->getMessage());
+                Log::warning('Payment success SMS via SMS.ir verify failed: ' . $e->getMessage());
+                return false;
+            }
+        }
+
+        if ($this->canSendSmsirText()) {
+            try {
+                $text = "طلافروش گرامی، پرداخت {$amountFormatted} تومان بابت {$planName} با پیگیری {$refId} انجام شد. اعتبار تابلوی شما تا {$expiryDate} فعال است. طلالایو";
+                $res = $this->sendSmsirBulk($mobile, $text, 'payment_success_sms');
+                return !empty($res['success']);
+            } catch (\Throwable $e) {
+                Log::warning('Payment success SMS via SMS.ir bulk failed: ' . $e->getMessage());
                 return false;
             }
         }
@@ -439,26 +552,33 @@ class SmsService
             'amount'      => $amountFormatted,
             'ref_id'      => $refId,
             'expiry_date' => $expiryDate,
-            'note'        => 'IPPanel پیکربندی نشده است؛ فقط لاگ ثبت شد.',
+            'note'        => 'SMS.ir پیکربندی نشده است؛ فقط لاگ ثبت شد.',
         ]);
 
         return true;
     }
 
     /**
-     * ارسال پیامک یادآوری نزدیک شدن پایان اعتبار اشتراک به طلافروش
+     * ارسال پیامک یادآوری نزدیک شدن پایان اعتبار اشتراک به طلافروش از طریق SMS.ir
      */
     public function sendExpiryReminder(string $mobile, string $shopName, int $daysRemaining): array
     {
-        return $this->sendIppanelPattern(
-            $mobile,
-            $this->ippanelPatternExpiry,
-            [
-                'shop' => $shopName,
-                'days' => max(1, $daysRemaining),
-            ],
-            'expiry_reminder_sms'
-        );
+        $days = max(1, $daysRemaining);
+
+        if ($this->isSmsirConfigured() && $this->smsirTemplateExpiry > 0) {
+            return $this->sendSmsirVerify(
+                $mobile,
+                $this->smsirTemplateExpiry,
+                [
+                    'SHOP' => $shopName,
+                    'DAYS' => (string) $days,
+                ],
+                'expiry_reminder_sms'
+            );
+        }
+
+        $text = "اعتبار تابلوی {$shopName} در طلالایو تا {$days} روز دیگر به پایان می‌رسد. تمدید: https://talalive.ir/admin/subscription";
+        return $this->sendSmsirBulk($mobile, $text, 'expiry_reminder_sms');
     }
 
     /**

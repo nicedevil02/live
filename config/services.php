@@ -36,10 +36,16 @@ return [
     ],
 
     'smsir' => [
-        'api_key'     => env('SMSIR_API_KEY', 'MtHdSU31WeTLNQuzwSeN5bmk8OBRvvzhW6hiUL64o1EdJr4x'),
-        'line_number' => env('SMSIR_LINE_NUMBER', null),
-        'template_id' => env('SMSIR_TEMPLATE_ID', null),
-        'admin_phone' => env('ADMIN_PHONE', '09001114025'),
+        'base_url'         => env('SMSIR_BASE_URL', 'https://api.sms.ir/v1'),
+        'api_key'          => env('SMSIR_API_KEY', 'MtHdSU31WeTLNQuzwSeN5bmk8OBRvvzhW6hiUL64o1EdJr4x'),
+        'line_number'      => env('SMSIR_LINE_NUMBER', '30002108022346'),
+        'template_id'      => env('SMSIR_TEMPLATE_ID', '101521'),
+        'template_otp'     => env('SMSIR_TEMPLATE_OTP', '101521'),
+        'template_payment' => env('SMSIR_TEMPLATE_PAYMENT_SUCCESS', ''),
+        'template_welcome' => env('SMSIR_TEMPLATE_WELCOME', ''),
+        'template_expiry'  => env('SMSIR_TEMPLATE_EXPIRY_REMINDER', ''),
+        'bulk_fallback'    => filter_var(env('SMSIR_BULK_FALLBACK', true), FILTER_VALIDATE_BOOL),
+        'admin_phone'      => env('ADMIN_PHONE', '09001114025'),
     ],
 
     's_api' => [
@@ -47,16 +53,6 @@ return [
         'endpoint'    => env('S_API_ENDPOINT', 'https://s.api.ir/api/sw1/SmsOTP'),
         'template'    => (int) env('S_API_TEMPLATE', 1),
         'admin_phone' => env('ADMIN_PHONE', '09001114025'),
-    ],
-
-    'ippanel' => [
-        'base_url'        => env('IPPANEL_BASE_URL', 'https://edge.ippanel.com/v1'),
-        'api_key'         => env('IPPANEL_API_KEY', ''),
-        'from_number'     => env('IPPANEL_FROM_NUMBER', '+983000505'),
-        'pattern_otp'     => env('IPPANEL_PATTERN_OTP', 'e0kyajy5cg5c727'),
-        'pattern_payment' => env('IPPANEL_PATTERN_PAYMENT_SUCCESS', 'g2gxg07pys4p4ea'),
-        'pattern_welcome' => env('IPPANEL_PATTERN_WELCOME', 'zux003vlnr4bdms'),
-        'pattern_expiry'  => env('IPPANEL_PATTERN_EXPIRY_REMINDER', 'ah4q9dc7ik8lrl1'),
     ],
 
     'zarinpal' => [

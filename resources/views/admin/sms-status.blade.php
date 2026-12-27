@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'وضعیت درگاه‌های پیامک (IPPanel Edge و s.api.ir)')
+@section('title', 'وضعیت درگاه‌های پیامک (SMS.ir و s.api.ir)')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
@@ -9,10 +9,10 @@
         <div>
             <h1 class="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
                 <span>📱</span>
-                <span>بررسی وضعیت درگاه‌های پیامک (IPPanel Edge و s.api.ir)</span>
+                <span>بررسی وضعیت درگاه‌های پیامک (SMS.ir و s.api.ir)</span>
             </h1>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                ارسال اصلی OTP، تایید پرداخت، خوش‌آمدگویی و یادآوری انقضا با پترن IPPanel Edge (و پشتیبان خودکار OTP روی s.api.ir)
+                ارسال اصلی OTP، تایید پرداخت، خوش‌آمدگویی و یادآوری انقضا از طریق SMS.ir v1 (و پشتیبان خودکار OTP روی s.api.ir)
             </p>
         </div>
         <div class="flex items-center gap-2">
@@ -80,55 +80,55 @@
         </div>
     </div>
 
-    <!-- وضعیت درگاه اصلی IPPanel Edge -->
+    <!-- وضعیت درگاه اصلی SMS.ir v1 -->
     @php
-        $ipp = $diag['ippanel'] ?? [];
-        $ippPatterns = $ipp['patterns'] ?? [];
+        $si = $diag['smsir'] ?? [];
+        $siTemplates = $si['templates'] ?? [];
     @endphp
     <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-                <h2 class="text-sm font-black text-slate-900 dark:text-white">درگاه اصلی: IPPanel Edge (v1)</h2>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5" dir="ltr">{{ $ipp['base_url'] ?? 'https://edge.ippanel.com/v1' }} | {{ $ipp['from_number'] ?? '+983000505' }}</p>
+                <h2 class="text-sm font-black text-slate-900 dark:text-white">درگاه اصلی: SMS.ir (v1)</h2>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5" dir="ltr">{{ $si['base_url'] ?? 'https://api.sms.ir/v1' }} | Line: {{ $si['line_number'] ?: '---' }}</p>
             </div>
-            <span class="px-3 py-1 rounded-full text-xs font-black {{ !empty($ipp['configured']) ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30' }}">
-                {{ !empty($ipp['configured']) ? 'کلید API تنظیم شده' : 'منتظر تنظیم IPPANEL_API_KEY در .env' }}
+            <span class="px-3 py-1 rounded-full text-xs font-black {{ !empty($si['configured']) ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30' }}">
+                {{ !empty($si['configured']) ? 'کلید API تنظیم شده' : 'منتظر تنظیم SMSIR_API_KEY در .env' }}
             </span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                 <span class="text-slate-500 dark:text-slate-400 block mb-1">کلید API</span>
-                <span class="font-mono font-bold text-slate-900 dark:text-white" dir="ltr">{{ $ipp['api_key_preview'] ?? 'تنظیم نشده' }}</span>
+                <span class="font-mono font-bold text-slate-900 dark:text-white" dir="ltr">{{ $si['api_key_preview'] ?? 'تنظیم نشده' }}</span>
             </div>
             <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                <span class="text-slate-500 dark:text-slate-400 block mb-1">موجودی اعتبار</span>
+                <span class="text-slate-500 dark:text-slate-400 block mb-1">موجودی اعتبار (تعداد پیامک)</span>
                 <span class="font-mono font-black text-amber-600 dark:text-amber-400" dir="ltr">
-                    {{ isset($ipp['credit']) && $ipp['credit'] !== null ? number_format((float) $ipp['credit'], 2) : 'نامشخص' }}
+                    {{ isset($si['credit']) && $si['credit'] !== null ? number_format((float) $si['credit'], 2) : 'نامشخص' }}
                 </span>
             </div>
             <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                <span class="text-slate-500 dark:text-slate-400 block mb-1">خط خدماتی</span>
-                <span class="font-mono font-bold text-slate-900 dark:text-white" dir="ltr">{{ $ipp['from_number'] ?? '+983000505' }}</span>
+                <span class="text-slate-500 dark:text-slate-400 block mb-1">خط اختصاصی</span>
+                <span class="font-mono font-bold text-slate-900 dark:text-white" dir="ltr">{{ $si['line_number'] ?: 'تنظیم نشده' }}</span>
             </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px]">
             <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
-                <span class="text-slate-500 dark:text-slate-400 block">پترن OTP</span>
-                <span class="font-mono font-bold text-slate-800 dark:text-slate-100" dir="ltr">{{ $ippPatterns['otp'] ?: '---' }}</span>
+                <span class="text-slate-500 dark:text-slate-400 block">قالب OTP</span>
+                <span class="font-mono font-bold text-slate-800 dark:text-slate-100" dir="ltr">{{ $siTemplates['otp'] ?: '---' }}</span>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
-                <span class="text-slate-500 dark:text-slate-400 block">تایید پرداخت</span>
-                <span class="font-mono font-bold text-slate-800 dark:text-slate-100" dir="ltr">{{ $ippPatterns['payment'] ?: '---' }}</span>
+                <span class="text-slate-500 dark:text-slate-400 block">قالب تایید پرداخت</span>
+                <span class="font-mono font-bold text-slate-800 dark:text-slate-100" dir="ltr">{{ $siTemplates['payment'] ?: (!empty($si['bulk_fallback']) ? 'ارسال متنی خط' : '---') }}</span>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
-                <span class="text-slate-500 dark:text-slate-400 block">خوش‌آمدگویی</span>
-                <span class="font-mono font-bold text-slate-800 dark:text-slate-100" dir="ltr">{{ $ippPatterns['welcome'] ?: '---' }}</span>
+                <span class="text-slate-500 dark:text-slate-400 block">قالب خوش‌آمدگویی</span>
+                <span class="font-mono font-bold text-slate-800 dark:text-slate-100" dir="ltr">{{ $siTemplates['welcome'] ?: (!empty($si['bulk_fallback']) ? 'ارسال متنی خط' : '---') }}</span>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
-                <span class="text-slate-500 dark:text-slate-400 block">یادآوری انقضا</span>
-                <span class="font-mono font-bold text-slate-800 dark:text-slate-100" dir="ltr">{{ $ippPatterns['expiry'] ?: '---' }}</span>
+                <span class="text-slate-500 dark:text-slate-400 block">قالب یادآوری انقضا</span>
+                <span class="font-mono font-bold text-slate-800 dark:text-slate-100" dir="ltr">{{ $siTemplates['expiry'] ?: (!empty($si['bulk_fallback']) ? 'ارسال متنی خط' : '---') }}</span>
             </div>
         </div>
     </div>
@@ -137,7 +137,7 @@
     <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <h2 class="text-sm font-black text-slate-800 dark:text-white flex items-center gap-2">
             <span>🧪</span>
-            <span>تست زنده ارسال کد تأیید (اولویت IPPanel + پشتیبان s.api.ir)</span>
+            <span>تست زنده ارسال کد تأیید (اولویت SMS.ir + پشتیبان s.api.ir)</span>
         </h2>
         <p class="text-xs text-slate-500 dark:text-slate-400">
             شماره موبایل مورد نظر را وارد کرده و بر روی «ارسال پیامک تستی» کلیک کنید تا ارسال کد تأیید زنده به همراه جزئیات بررسی شود.
