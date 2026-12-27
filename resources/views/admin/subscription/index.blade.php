@@ -202,12 +202,9 @@
     {{-- گزینه الف: پرداخت اینترنتی زیبال --}}
     <div x-show="paymentMethod === 'online'" x-cloak class="space-y-4">
         @if($onlineGatewaysEnabled)
-            <form x-ref="zibalForm" action="{{ route('admin.subscription.checkout') }}" method="POST" @submit.prevent="openConfirmModal()" class="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
-                @csrf
+            <form action="{{ route('admin.subscription.review') }}" method="GET" class="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
                 <input type="hidden" name="plan_id" :value="selectedPlanId">
-                <input type="hidden" name="gateway" value="zibal">
                 <input type="hidden" name="coupon_code" :value="appliedCouponCode">
-                <input type="hidden" name="accept_terms" :value="acceptedTerms ? '1' : ''">
 
                 <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800 flex-wrap">
                     <div class="flex items-center gap-2">
@@ -219,46 +216,9 @@
                             <p class="text-[10px] text-slate-400">اتصال مستقیم به کلیه کارت‌های عضو شبکه شتاب</p>
                         </div>
                     </div>
-
-                    {{-- لینک بازشونده کد تخفیف --}}
-                    <button type="button" 
-                            @click="showCoupon = !showCoupon"
-                            class="text-xs text-amber-500 hover:text-amber-400 font-bold flex items-center gap-1 cursor-pointer">
-                        <i data-lucide="ticket-percent" class="w-3.5 h-3.5"></i>
-                        <span x-text="showCoupon ? 'بستن کد تخفیف' : 'کد تخفیف دارید؟'"></span>
-                    </button>
                 </div>
 
-                {{-- بخش جمع‌وجور کد تخفیف --}}
-                <div x-show="showCoupon" x-transition class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 border border-slate-200 dark:border-slate-700/60 space-y-2">
-                    <div class="flex gap-2">
-                        <input type="text"
-                               x-model="inputCouponCode"
-                               :disabled="couponApplied"
-                               placeholder="کد تخفیف (مثلاً TALALIVE10 یا WELCOME72)"
-                               dir="ltr"
-                               class="flex-1 uppercase font-mono text-xs px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-amber-500">
-
-                        <button type="button"
-                                @click="applyCoupon()"
-                                :disabled="couponLoading || couponApplied || !inputCouponCode.trim()"
-                                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs disabled:opacity-50 cursor-pointer shrink-0">
-                            <span x-show="!couponLoading && !couponApplied">اعمال</span>
-                            <span x-show="couponLoading">بررسی...</span>
-                            <span x-show="couponApplied">اعمال شد ✓</span>
-                        </button>
-
-                        <button type="button"
-                                x-show="couponApplied"
-                                @click="removeCoupon()"
-                                class="px-2.5 py-2 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-xs font-bold cursor-pointer shrink-0">
-                            حذف
-                        </button>
-                    </div>
-                    <div x-show="couponMessage" class="text-[11px] font-bold" :class="couponSuccess ? 'text-emerald-500' : 'text-rose-500'" x-text="couponMessage"></div>
-                </div>
-
-                {{-- پیش‌فاکتور شفاف قبل از انتقال به درگاه --}}
+                {{-- پیش‌فاکتور شفاف قبل از انتقال به صفحه تایید نهایی --}}
                 <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 p-3.5 sm:p-4 space-y-2.5 text-xs">
                     <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-700/60 pb-2">
                         <span class="font-black text-slate-800 dark:text-slate-100">پیش‌فاکتور سفارش</span>
@@ -288,12 +248,9 @@
                         <div class="font-bold text-slate-800 dark:text-slate-100 flex items-center justify-center sm:justify-between gap-1.5">
                             <span class="inline-flex items-center gap-1.5">
                                 <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
-                                <span>پرداخت امن با تایید رسمی اینماد و زیبال</span>
+                                <span>پرداخت امن با زیبال</span>
                             </span>
                         </div>
-                        <p class="leading-relaxed">
-                            اطلاعات کارت بانکی در طلالایو ذخیره نمی‌شود و هنگام پرداخت می‌توانید آدرس <span class="font-mono font-bold" dir="ltr">shaparak.ir</span> را بررسی کنید.
-                        </p>
                         <div class="text-slate-500 dark:text-slate-400">
                             پشتیبانی تلفنی در صورت نیاز: <a href="tel:09001114025" dir="ltr" class="font-mono font-bold text-amber-600 dark:text-amber-400 hover:underline">0900 111 4025</a>
                         </div>
@@ -305,6 +262,40 @@
                             <script src="https://zibal.ir/trust/scripts/zibal-trust-v5.js?id=aYG8a2zkIg3hFw_RtD7K4Q" integrity="sha384-jXlaiy/Bsd7yaQjn3w/hIjhgGbG6mfLE0aGbMpoIhJHqO/wcm70+ZPHftRioLPF9" crossorigin="anonymous" type="text/javascript"></script>
                         </div>
                     </div>
+                </div>
+
+                {{-- کادر کد تخفیف (همیشه باز و بالای مبلغ نهایی خرید) --}}
+                <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 border border-slate-200 dark:border-slate-700/60 space-y-2">
+                    <label for="zibalCouponInput" class="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
+                        <i data-lucide="ticket-percent" class="w-3.5 h-3.5 text-amber-500"></i>
+                        <span>کد تخفیف</span>
+                    </label>
+                    <div class="flex gap-2">
+                        <input id="zibalCouponInput"
+                               type="text"
+                               x-model="inputCouponCode"
+                               :disabled="couponApplied"
+                               placeholder="کد تخفیف (مثلاً TALALIVE10 یا WELCOME72)"
+                               dir="ltr"
+                               class="flex-1 uppercase font-mono text-xs px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-amber-500">
+
+                        <button type="button"
+                                @click="applyCoupon()"
+                                :disabled="couponLoading || couponApplied || !inputCouponCode.trim()"
+                                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs disabled:opacity-50 cursor-pointer shrink-0">
+                            <span x-show="!couponLoading && !couponApplied">اعمال</span>
+                            <span x-show="couponLoading">بررسی...</span>
+                            <span x-show="couponApplied">اعمال شد ✓</span>
+                        </button>
+
+                        <button type="button"
+                                x-show="couponApplied"
+                                @click="removeCoupon()"
+                                class="px-2.5 py-2 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-xs font-bold cursor-pointer shrink-0">
+                            حذف
+                        </button>
+                    </div>
+                    <div x-show="couponMessage" class="text-[11px] font-bold" :class="couponSuccess ? 'text-emerald-500' : 'text-rose-500'" x-text="couponMessage"></div>
                 </div>
 
                 <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -319,12 +310,11 @@
                         </div>
                     </div>
 
-                    <button type="button"
-                            @click="openConfirmModal()"
-                            :disabled="couponLoading || isRedirectingToGateway"
+                    <button type="submit"
+                            :disabled="couponLoading"
                             class="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-400 text-slate-950 font-black text-xs transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                         <i data-lucide="file-check" class="w-4 h-4 text-slate-950"></i>
-                        <span>بررسی نهایی و ادامه به درگاه زیبال &larr;</span>
+                        <span>مشاهده پیش‌فاکتور و ادامه &larr;</span>
                     </button>
                 </div>
             </form>
@@ -395,18 +385,16 @@
                     <span class="w-5 h-5 rounded-lg bg-amber-500/20 text-amber-500 flex items-center justify-center text-[11px] font-black">۳</span>
                     <span>بارگذاری تصویر فیش واریزی:</span>
                 </h2>
-
-                <button type="button" 
-                        @click="showCoupon = !showCoupon"
-                        class="text-xs text-amber-500 hover:text-amber-400 font-bold flex items-center gap-1 cursor-pointer">
-                    <i data-lucide="ticket-percent" class="w-3.5 h-3.5"></i>
-                    <span x-text="showCoupon ? 'بستن کد تخفیف' : 'کد تخفیف دارید؟'"></span>
-                </button>
             </div>
 
-            <div x-show="showCoupon" x-transition class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 border border-slate-200 dark:border-slate-700/60 space-y-2" x-cloak>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 border border-slate-200 dark:border-slate-700/60 space-y-2">
+                <label for="cardCouponInput" class="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
+                    <i data-lucide="ticket-percent" class="w-3.5 h-3.5 text-amber-500"></i>
+                    <span>کد تخفیف</span>
+                </label>
                 <div class="flex gap-2">
-                    <input type="text"
+                    <input id="cardCouponInput"
+                           type="text"
                            x-model="inputCouponCode"
                            :disabled="couponApplied"
                            placeholder="کد تخفیف (مثلاً TALALIVE10 یا WELCOME72)"
@@ -641,117 +629,6 @@
         </div>
     </div>
 
-    {{-- مودال تایید نهایی سفارش، قوانین و انتقال آگاهانه به درگاه زیبال --}}
-    @if($onlineGatewaysEnabled)
-    <div x-show="showConfirmModal"
-         @keydown.escape.window="if (!isRedirectingToGateway) closeConfirmModal()"
-         @click.self="if (!isRedirectingToGateway) closeConfirmModal()"
-         role="dialog"
-         aria-modal="true"
-         aria-labelledby="zibalConfirmModalTitle"
-         class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
-         x-cloak>
-        <div style="max-height: 92vh;" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-4 sm:p-5 shadow-2xl space-y-4 overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    </span>
-                    <div>
-                        <h3 id="zibalConfirmModalTitle" class="text-sm font-black text-slate-900 dark:text-white">تایید نهایی سفارش و قوانین</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">پس از تایید به درگاه امن زیبال منتقل می‌شوید</p>
-                    </div>
-                </div>
-                <button type="button"
-                        @click="closeConfirmModal()"
-                        :disabled="isRedirectingToGateway"
-                        aria-label="بستن"
-                        class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 disabled:opacity-50 cursor-pointer">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            {{-- خلاصه فاکتور داخل مودال --}}
-            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 p-3.5 space-y-2 text-xs">
-                <div class="flex items-center justify-between">
-                    <span class="text-slate-500 dark:text-slate-400">بسته انتخابی:</span>
-                    <span class="font-black text-slate-900 dark:text-white"><span x-text="selectedPlanName"></span> (<span x-text="formatNumber(selectedPlanDays)"></span> روز)</span>
-                </div>
-                <div class="flex items-center justify-between">
-                    <span class="text-slate-500 dark:text-slate-400">انقضای جدید پس از پرداخت:</span>
-                    <span class="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums" x-text="selectedPlanNewExpiry"></span>
-                </div>
-                <div class="flex items-center justify-between" x-show="discountAmount > 0">
-                    <span class="text-slate-500 dark:text-slate-400">تخفیف اعمال‌شده:</span>
-                    <span class="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">- <span x-text="formatNumber(discountAmount)"></span> تومان</span>
-                </div>
-                <div class="pt-2 border-t border-slate-200 dark:border-slate-700/60 flex items-center justify-between">
-                    <span class="font-bold text-slate-700 dark:text-slate-200">مبلغ قابل پرداخت:</span>
-                    <div class="text-left">
-                        <div class="font-black text-base text-amber-500 tabular-nums"><span x-text="formatNumber(finalPrice)"></span> تومان</div>
-                        <div class="text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">معادل <span x-text="formatNumber(finalPrice * 10)"></span> ریال در درگاه بانک</div>
-                    </div>
-                </div>
-            </div>
-
-            {{-- متن قوانین و شرایط خرید و استفاده --}}
-            <div class="space-y-1.5">
-                <div class="flex items-center justify-between text-xs">
-                    <span class="font-black text-slate-800 dark:text-slate-100">قوانین و شرایط خرید اشتراک طلالایو</span>
-                    <a href="{{ route('public.terms') }}" target="_blank" rel="noopener" class="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline">متن کامل قوانین</a>
-                </div>
-                <div style="max-height: 165px;" class="overflow-y-auto rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 p-3 text-[11px] leading-relaxed text-slate-700 dark:text-slate-300 space-y-2">
-                    <p>۱. اشتراک طلالایو به‌صورت زمانی فعال می‌شود و مدت بسته جدید به انتهای اعتبار باقی‌مانده حساب شما افزوده می‌گردد (روزهای قبلی نمی‌سوزند).</p>
-                    <p>۲. پرداخت آنلاین صرفاً از طریق درگاه زیبال (<span class="font-mono" dir="ltr">gateway.zibal.ir</span>) و شبکه شاپرک (<span class="font-mono" dir="ltr">shaparak.ir</span>) انجام می‌شود و اطلاعات کارت شما نزد طلالایو ذخیره نمی‌شود.</p>
-                    <p>۳. مبلغ نمایش‌داده‌شده در صفحه بانک به <strong>ریال</strong> (۱۰ برابر مبلغ تومانی فاکتور) درج می‌شود.</p>
-                    <p>۴. در صورت لغو یا خطای پرداخت، مبلغی کسر نمی‌شود؛ چنانچه مبلغی کسر شده اما اشتراک فعال نشود، مطابق روال بانکی برگشت داده می‌شود یا با شماره پشتیبانی <a href="tel:09001114025" dir="ltr" class="font-mono font-bold text-amber-600 dark:text-amber-400">0900 111 4025</a> قابل پیگیری است.</p>
-                    <p>۵. نرخ‌های پایه از منابع مرجع دریافت می‌شوند و تنظیم فرمول خرید، فروش و سود نمایشی روی تابلوی فروشگاه بر عهده مالک گالری است.</p>
-                    <p>۶. ضمانت بازگشت وجه تا ۳۰ روز پس از خرید در صورت عدم رضایت (مطابق صفحه تعرفه‌ها) برقرار است. همچنین مشاهده <a href="{{ route('public.privacy') }}" target="_blank" rel="noopener" class="font-bold text-amber-600 dark:text-amber-400 underline">حریم خصوصی</a> در دسترس شماست.</p>
-                </div>
-            </div>
-
-            {{-- تیک پذیرش قوانین --}}
-            <label for="acceptZibalTermsCheckbox" class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 cursor-pointer hover:border-amber-500/50 transition-colors">
-                <input id="acceptZibalTermsCheckbox"
-                       type="checkbox"
-                       x-model="acceptedTerms"
-                       :disabled="isRedirectingToGateway"
-                       class="mt-0.5 w-4 h-4 accent-amber-500 shrink-0 cursor-pointer">
-                <span class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-relaxed">
-                    قوانین و شرایط بالا را مطالعه کرده و می‌پذیرم و از انتقال به درگاه بانکی زیبال برای پرداخت مبلغ <span class="text-amber-600 dark:text-amber-400 tabular-nums" x-text="formatNumber(finalPrice)"></span> تومان آگاه هستم.
-                </span>
-            </label>
-
-            {{-- دکمه‌های اقدام مودال --}}
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-1">
-                <button type="button"
-                        @click="closeConfirmModal()"
-                        :disabled="isRedirectingToGateway"
-                        class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs cursor-pointer disabled:opacity-50">
-                    بازگشت و ویرایش
-                </button>
-                <button type="button"
-                        @click="submitZibalCheckout()"
-                        :disabled="!acceptedTerms || couponLoading || isRedirectingToGateway"
-                        class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-400 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                    <template x-if="!isRedirectingToGateway">
-                        <span class="inline-flex items-center gap-2">
-                            <i data-lucide="lock" class="w-4 h-4"></i>
-                            <span>ورود به درگاه بانکی زیبال &larr;</span>
-                        </span>
-                    </template>
-                    <template x-if="isRedirectingToGateway">
-                        <span class="inline-flex items-center gap-2">
-                            <span class="w-4 h-4 rounded-full animate-spin" style="border: 2px solid rgba(2, 6, 23, 0.3); border-top-color: #020617;"></span>
-                            <span>در حال اتصال امن به درگاه زیبال...</span>
-                        </span>
-                    </template>
-                </button>
-            </div>
-        </div>
-    </div>
-    @endif
-
     {{-- لایت‌باکس پاپ‌آپ پیش‌نمایش فیش --}}
     <div x-show="showReceiptLightbox" 
          class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
@@ -797,16 +674,10 @@ function subscriptionPage() {
         paymentMethod: '{{ $onlineGatewaysEnabled ? "online" : "card" }}',
         isWelcomePeriod: {{ !empty($isWelcomePeriod) ? "true" : "false" }},
 
-        // مودال تایید نهایی و قوانین پرداخت آنلاین
-        showConfirmModal: false,
-        acceptedTerms: false,
-        isRedirectingToGateway: false,
-        
         cardNumberRaw: '6037997205693782',
         cardCopied: false,
 
-        // تخفیف
-        showCoupon: false,
+        // تخفیف (همیشه باز)
         inputCouponCode: '',
         appliedCouponCode: '',
         discountAmount: 0,
@@ -833,12 +704,8 @@ function subscriptionPage() {
         init() {
             if (this.isWelcomePeriod) {
                 this.inputCouponCode = 'WELCOME72';
-                this.showCoupon = true;
                 this.applyCoupon(true);
             }
-            window.addEventListener('pageshow', () => {
-                this.isRedirectingToGateway = false;
-            });
             this.$nextTick(() => {
                 if (window.lucide) { window.lucide.createIcons(); }
             });
@@ -846,32 +713,6 @@ function subscriptionPage() {
 
         get selectedPlanNewExpiry() {
             return this.planNewExpiries[this.selectedPlanId] || 'محاسبه پس از تایید';
-        },
-
-        openConfirmModal() {
-            if (this.couponLoading || this.isRedirectingToGateway) return;
-            this.acceptedTerms = false;
-            this.showConfirmModal = true;
-            this.$nextTick(() => {
-                if (window.lucide) { window.lucide.createIcons(); }
-            });
-        },
-
-        closeConfirmModal() {
-            if (this.isRedirectingToGateway) return;
-            this.showConfirmModal = false;
-        },
-
-        submitZibalCheckout() {
-            if (!this.acceptedTerms || this.couponLoading || this.isRedirectingToGateway) return;
-            this.isRedirectingToGateway = true;
-            this.$nextTick(() => {
-                if (this.$refs.zibalForm) {
-                    this.$refs.zibalForm.submit();
-                } else {
-                    this.isRedirectingToGateway = false;
-                }
-            });
         },
 
         get monthlyRate() {

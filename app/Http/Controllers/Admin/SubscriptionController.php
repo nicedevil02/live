@@ -202,10 +202,7 @@ class SubscriptionController extends Controller
         $isSubscribed = $user->isSubscribed();
         $jalaliExpiry = User::toJalali($user->expires_at, false);
 
-        $zibalMerchant = trim((string) config('services.zibal.merchant_id', ''));
-        $zibalConfigured = $zibalMerchant !== '' && $zibalMerchant !== 'zibal';
-        $onlineGatewaysEnabled = (bool) config('subscription.online_gateways_enabled', false)
-            && (!app()->environment('production') || $zibalConfigured);
+        $onlineGatewaysEnabled = $this->isOnlineGatewayAvailable();
         $bankInfo = config('subscription.bank', [
             'bank_name'             => 'بانک ملی ایران',
             'card_number'           => '6037997205693782',
@@ -336,6 +333,75 @@ class SubscriptionController extends Controller
         $result = $couponService->applyCoupon($request->code, $plan->price, Auth::user());
 
         return response()->json($result);
+    }
+
+    /**
+     * بررسی در دسترس بودن درگاه آنلاین زیبال در محیط فعلی
+     */
+    protected function isOnlineGatewayAvailable(): bool
+    {
+        $zibalMerchant = trim((string) config('services.zibal.merchant_id', ''));
+        $zibalConfigured = $zibalMerchant !== '' && $zibalMerchant !== 'zibal';
+
+        return (bool) config('subscription.online_gateways_enabled', false)
+            && (!app()->environment('production') || $zibalConfigured);
+    }
+
+    /**
+     * صفحه مستقل پیش‌فاکتور، قوانین خرید و تایید نهایی قبل از انتقال به درگاه زیبال
+     */
+    public function review(Request $request, CouponService $couponService)
+    {
+        $this->ensureTablesExist();
+
+        if (!$this->isOnlineGatewayAvailable()) {
+            return redirect()->route('admin.subscription.index')
+                ->with('error', 'درگاه پرداخت آنلاین زیبال در حال حاضر فعال نیست. لطفاً از روش کارت به کارت استفاده کنید.');
+        }
+
+        $planId = (int) $request->query('plan_id', 0);
+        $plan = SubscriptionPlan::where('is_active', true)->find($planId);
+        if (!$plan) {
+            return redirect()->route('admin.subscription.index')
+                ->with('error', 'لطفاً ابتدا یک بسته اشتراک معتبر انتخاب کنید.');
+        }
+
+        $user = Auth::user();
+        $baseAmount = (int) $plan->price;
+        $discountAmount = 0;
+        $appliedCouponCode = '';
+        $couponNotice = null;
+
+        $requestedCoupon = trim((string) $request->query('coupon_code', ''));
+        if ($requestedCoupon !== '') {
+            $couponResult = $couponService->applyCoupon($requestedCoupon, $baseAmount, $user);
+            if ($couponResult['success']) {
+                $discountAmount = (int) $couponResult['discount_amount'];
+                $appliedCouponCode = (string) ($couponResult['coupon']->code ?? $requestedCoupon);
+            } else {
+                $couponNotice = $couponResult['message'] ?? 'کد تخفیف واردشده معتبر نیست.';
+            }
+        }
+
+        $finalAmount = max(1000, $baseAmount - $discountAmount);
+        $finalAmountRials = $finalAmount * 10;
+
+        $jalaliExpiry = $user->expires_at ? User::toJalali($user->expires_at, false) : 'ثبت نشده';
+        $baseExpiry = ($user->expires_at && $user->expires_at->isFuture()) ? $user->expires_at->copy() : now();
+        $newJalaliExpiry = User::toJalali($baseExpiry->copy()->addDays((int) $plan->duration_days), false);
+
+        return view('admin.subscription.review', compact(
+            'user',
+            'plan',
+            'baseAmount',
+            'discountAmount',
+            'appliedCouponCode',
+            'couponNotice',
+            'finalAmount',
+            'finalAmountRials',
+            'jalaliExpiry',
+            'newJalaliExpiry'
+        ));
     }
 
     /**

@@ -155,6 +155,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
 
     // خرید و مدیریت اشتراک
     Route::get('/subscription', [SubscriptionController::class, 'index'])->name('subscription.index');
+    Route::get('/subscription/review', [SubscriptionController::class, 'review'])->name('subscription.review');
     Route::post('/subscription/apply-coupon', [SubscriptionController::class, 'applyCoupon'])->name('subscription.apply-coupon');
     Route::post('/subscription/submit-receipt', [SubscriptionController::class, 'submitReceipt'])->name('subscription.submit-receipt');
     Route::post('/subscription/checkout', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');

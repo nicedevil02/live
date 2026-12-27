@@ -205,6 +205,7 @@ $criticalSyncFiles = [
     'resources/views/admin/devices/index.blade.php',
     'resources/views/admin/users/index.blade.php',
     'resources/views/admin/subscription/index.blade.php',
+    'resources/views/admin/subscription/review.blade.php',
     'resources/views/admin/subscription/invoice.blade.php',
     'resources/views/admin/formulas/index.blade.php',
     'resources/views/admin/notifications/index.blade.php',
