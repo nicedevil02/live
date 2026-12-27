@@ -213,6 +213,12 @@ class SubscriptionController extends Controller
             'account_owner'         => 'بهمن شاکری',
         ]);
 
+        $baseExpiry = ($user->expires_at && $user->expires_at->isFuture()) ? $user->expires_at->copy() : now();
+        $planNewExpiries = [];
+        foreach ($plans as $plan) {
+            $planNewExpiries[$plan->id] = User::toJalali($baseExpiry->copy()->addDays((int) $plan->duration_days), false);
+        }
+
         $isWelcomePeriod = $user->isEligibleForWelcomeOffer();
         $welcomeHoursLeft = $user->welcomeOfferHoursLeft();
 
@@ -223,6 +229,7 @@ class SubscriptionController extends Controller
             'daysRemaining',
             'isSubscribed',
             'jalaliExpiry',
+            'planNewExpiries',
             'onlineGatewaysEnabled',
             'bankInfo',
             'isWelcomePeriod',
@@ -339,12 +346,14 @@ class SubscriptionController extends Controller
         $this->ensureTablesExist();
 
         $request->validate([
-            'plan_id'     => ['required', 'exists:subscription_plans,id'],
-            'gateway'     => ['nullable', 'in:zibal'],
-            'coupon_code' => ['nullable', 'string'],
+            'plan_id'      => ['required', 'exists:subscription_plans,id'],
+            'gateway'      => ['nullable', 'in:zibal'],
+            'coupon_code'  => ['nullable', 'string'],
+            'accept_terms' => ['accepted'],
         ], [
-            'plan_id.required' => 'لطفاً پلن مورد نظر خود را انتخاب فرمایید.',
-            'gateway.in'       => 'درگاه پرداخت فعال سامانه فقط زیبال است.',
+            'plan_id.required'      => 'لطفاً پلن مورد نظر خود را انتخاب فرمایید.',
+            'gateway.in'            => 'درگاه پرداخت فعال سامانه فقط زیبال است.',
+            'accept_terms.accepted' => 'برای ادامه و انتقال به درگاه پرداخت، مطالعه و پذیرش قوانین استفاده الزامی است.',
         ]);
 
         $user = Auth::user();
