@@ -140,6 +140,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
         Route::post('/transactions/manual', [TransactionController::class, 'storeManual'])->name('transactions.manual');
         Route::post('/transactions/{payment}/approve', [TransactionController::class, 'approvePayment'])->name('transactions.approve');
         Route::post('/transactions/{payment}/reject', [TransactionController::class, 'rejectPayment'])->name('transactions.reject');
+        Route::post('/transactions/{payment}/inquiry', [TransactionController::class, 'inquiryPayment'])->name('transactions.inquiry');
         Route::post('/transactions/coupons', [TransactionController::class, 'storeCoupon'])->name('transactions.coupons.store');
         Route::post('/transactions/coupons/{coupon}/toggle', [TransactionController::class, 'toggleCoupon'])->name('transactions.coupons.toggle');
 

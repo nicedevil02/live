@@ -260,9 +260,17 @@
                                     {{ $payment->paid_at ? \App\Models\User::toJalali($payment->paid_at) : ($payment->created_at ? \App\Models\User::toJalali($payment->created_at) : 'ثبت نشده') }}
                                 </td>
                                 <td class="py-3.5 px-3 text-center">
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black border {{ $payment->status_badge_class }}">
-                                        {{ $payment->status_label }}
-                                    </span>
+                                    <div class="flex flex-col items-center gap-1">
+                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-black border {{ $payment->status_badge_class }}">
+                                            {{ $payment->status_label }}
+                                        </span>
+                                        @if(!empty($payment->metadata['reversal_alert']))
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30"
+                                                  title="وضعیت در زیبال: {{ $payment->metadata['reversal_alert']['label'] ?? 'برگشت‌خورده' }}">
+                                                ⚠ {{ $payment->metadata['reversal_alert']['label'] ?? 'هشدار برگشت وجه' }}
+                                            </span>
+                                        @endif
+                                    </div>
                                 </td>
                                 <td class="py-3.5 px-3 text-center">
                                     <div class="flex items-center justify-center gap-1.5">
@@ -286,6 +294,18 @@
                                                         title="رد فیش">
                                                     <i data-lucide="x" class="w-3.5 h-3.5"></i>
                                                     <span>رد</span>
+                                                </button>
+                                            </form>
+                                        @endif
+
+                                        @if($payment->gateway === 'zibal' && ctype_digit(trim((string) $payment->transaction_id)))
+                                            <form action="{{ route('admin.transactions.inquiry', $payment->id) }}" method="POST">
+                                                @csrf
+                                                <button type="submit"
+                                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 font-bold text-xs transition-all cursor-pointer"
+                                                        title="استعلام وضعیت لحظه‌ای از زیبال">
+                                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                                    <span>استعلام</span>
                                                 </button>
                                             </form>
                                         @endif

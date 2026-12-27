@@ -61,6 +61,31 @@ Route::get('/public/cron/market-fetch', function () {
     }
 })->middleware('throttle:60,1');
 
+// Endpoint برای استعلام خودکار تراکنش‌های زیبال (محافظت‌شده با توکن)
+Route::get('/public/cron/reconcile-zibal', function () {
+    $rawToken = request()->query('token') ?? request()->header('X-Cron-Token');
+    $token = is_string($rawToken) ? $rawToken : '';
+    $expected = (string) (config('services.cron.token') ?? '');
+    if ($expected === '' || $token === '' || !hash_equals($expected, $token)) {
+        return response()->json(['error' => 'Unauthorized: Valid token is required'], 401);
+    }
+
+    try {
+        \Illuminate\Support\Facades\Artisan::call('payments:reconcile-zibal');
+        $rawOutput = trim(\Illuminate\Support\Facades\Artisan::output());
+        $decoded = @json_decode($rawOutput, true);
+
+        return response()->json([
+            'success'   => true,
+            'result'    => is_array($decoded) ? $decoded : $rawOutput,
+            'timestamp' => now()->toISOString(),
+        ]);
+    } catch (\Throwable $e) {
+        \Log::error('Cron reconcile-zibal failed: ' . $e->getMessage());
+        return response()->json(['success' => false, 'error' => 'Reconciliation failed'], 500);
+    }
+})->middleware('throttle:10,1');
+
 // وب‌سرویس عمومی RESTful نرخ لحظه‌ای طلا، سکه و ارز
 Route::get('/v1/rates', [\App\Http\Controllers\PublicPageController::class, 'apiRates'])->middleware('throttle:60,1');
 

@@ -49,6 +49,29 @@ class PaymentService
     }
 
     /**
+     * تأیید تراکنش با استفاده از trackId ذخیره‌شده روی فاکتور (برای استعلام خودکار و دستی)
+     */
+    public function verifyStoredTrackId(Payment $payment): array
+    {
+        $trackId = trim((string) $payment->transaction_id);
+        if ($trackId === '' || !ctype_digit($trackId)) {
+            return [
+                'success' => false,
+                'message' => 'شناسه پیگیری (trackId) معتبری روی این فاکتور ثبت نشده است.',
+            ];
+        }
+
+        $syntheticRequest = Request::create('/payment/callback/zibal', 'GET', [
+            'success' => '1',
+            'trackId' => $trackId,
+            'orderId' => (string) $payment->invoice_no,
+            'status'  => '2',
+        ]);
+
+        return $this->verifyZibal($payment, $syntheticRequest);
+    }
+
+    /**
      * استعلام وضعیت کامل تراکنش از سرویس Inquiry زیبال
      */
     public function inquiryZibal(Payment $payment): array

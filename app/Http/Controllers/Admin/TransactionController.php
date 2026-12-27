@@ -8,6 +8,7 @@ use App\Models\Coupon;
 use App\Models\Payment;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
+use App\Services\Payment\PaymentSettlementService;
 use App\Services\SmsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -316,5 +317,21 @@ class TransactionController extends Controller
         ]);
 
         return back()->with('success', "فیش واریزی فاکتور {$payment->invoice_no} رد شد.");
+    }
+
+    /**
+     * استعلام دستی وضعیت یک فاکتور زیبال از وب‌سرویس Inquiry
+     */
+    public function inquiryPayment(Payment $payment, PaymentSettlementService $settlement)
+    {
+        $result = $settlement->reconcilePayment($payment, false, 'zibal_reconcile');
+        $outcome = $result['outcome'] ?? 'error';
+        $message = $result['message'] ?? 'نتیجه استعلام نامشخص است.';
+
+        if (in_array($outcome, ['settled', 'ok', 'already_paid', 'unchanged'], true)) {
+            return back()->with('success', "فاکتور {$payment->invoice_no}: {$message}");
+        }
+
+        return back()->with('error', "فاکتور {$payment->invoice_no}: {$message}");
     }
 }

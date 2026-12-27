@@ -10,6 +10,7 @@ use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Services\Payment\CouponService;
 use App\Services\Payment\PaymentService;
+use App\Services\Payment\PaymentSettlementService;
 use App\Services\SmsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -474,7 +475,7 @@ class SubscriptionController extends Controller
     /**
      * مدیریت بازگشت از درگاه پرداخت و فعال‌سازی اشتراک
      */
-    public function callback(Request $request, string $gateway, PaymentService $paymentService, SmsService $smsService)
+    public function callback(Request $request, string $gateway, PaymentService $paymentService, PaymentSettlementService $settlementService)
     {
         // یافتن تراکنش مرتبط بر اساس trackId، orderId یا شماره فاکتور
         $trackId   = trim((string) $request->input('trackId', ''));
@@ -546,101 +547,8 @@ class SubscriptionController extends Controller
                 ->with('error', $verifyResult['message'] ?? 'پرداخت انجام نشد یا توسط شما لغو گردید.');
         }
 
-        // تراکنش کوتاه و اتمیک با بررسی مجدد Idempotency
-        $outcome = DB::transaction(function () use ($payment, $gateway, $verifyResult) {
-            $lockedPayment = Payment::where('id', $payment->id)->lockForUpdate()->first();
-
-            if ($lockedPayment->status === 'paid') {
-                return [
-                    'already_paid' => true,
-                    'payment_id'   => $lockedPayment->id,
-                    'user_id'      => $lockedPayment->user_id,
-                    'notify'       => null,
-                ];
-            }
-
-            // ۱. به‌روزرسانی تراکنش به وضعیت موفق
-            $lockedPayment->update([
-                'status'       => 'paid',
-                'reference_id' => $verifyResult['reference_id'] ?? null,
-                'card_pan'     => $verifyResult['card_pan'] ?? null,
-                'paid_at'      => now(),
-                'metadata'     => array_merge($lockedPayment->metadata ?? [], ['verify' => $verifyResult]),
-            ]);
-
-            // ۲. تمدید هوشمند اعتبار کاربر (بدون سوختن روزهای قبلی)
-            $user = User::where('id', $lockedPayment->user_id)->lockForUpdate()->first();
-            $planDays = $lockedPayment->plan ? $lockedPayment->plan->duration_days : 30;
-
-            if ($user->expires_at && $user->expires_at->isFuture()) {
-                $user->expires_at = $user->expires_at->addDays($planDays);
-            } else {
-                $user->expires_at = now()->addDays($planDays);
-            }
-
-            // فعال‌سازی آنی حساب
-            $user->is_approved = true;
-            $user->save();
-
-            // ۳. افزایش شمارنده مصرف کد تخفیف در صورت استفاده
-            if ($lockedPayment->coupon) {
-                $lockedPayment->coupon->increment('used_count');
-            }
-
-            // ۴. ثبت لاگ امنیتی
-            AuditLog::create([
-                'id'          => 'pay-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
-                'actor'       => $user->name ?? $user->phone ?? 'کاربر',
-                'action'      => 'subscription_purchased_online',
-                'entity_type' => 'payment',
-                'entity_id'   => (string) $lockedPayment->id,
-                'payload'     => json_encode([
-                    'plan'         => $lockedPayment->plan?->name,
-                    'amount'       => $lockedPayment->amount,
-                    'reference_id' => $lockedPayment->reference_id,
-                    'gateway'      => $gateway,
-                    'new_expiry'   => $user->expires_at->toDateTimeString(),
-                ], JSON_UNESCAPED_UNICODE),
-                'created_at'  => now(),
-            ]);
-
-            return [
-                'already_paid' => false,
-                'payment_id'   => $lockedPayment->id,
-                'user_id'      => $lockedPayment->user_id,
-                'notify'       => [
-                    'user_phone'   => $user->phone ?? '',
-                    'user_name'    => $user->name ?? 'طلافروشی',
-                    'plan_name'    => $lockedPayment->plan?->name ?? 'اشتراک طلالایو',
-                    'amount'       => $lockedPayment->amount,
-                    'reference_id' => $lockedPayment->reference_id ?? '---',
-                    'shamsi_expiry'=> User::toJalali($user->expires_at, false),
-                ],
-            ];
-        });
-
-        // ۵. ارسال پیامک‌های سیستمی پس از commit تراکنش (بدون نگه داشتن قفل دیتابیس)
-        if (!$outcome['already_paid'] && !empty($outcome['notify'])) {
-            $n = $outcome['notify'];
-            try {
-                $smsService->sendPaymentSuccess(
-                    $n['user_phone'],
-                    $n['plan_name'],
-                    $n['amount'],
-                    $n['reference_id'],
-                    $n['shamsi_expiry']
-                );
-                $smsService->notifyAdminPayment(
-                    $n['user_name'],
-                    $n['user_phone'],
-                    $n['plan_name'],
-                    $n['amount'],
-                    $n['reference_id']
-                );
-            } catch (\Throwable $e) {
-                Log::warning('Payment success SMS dispatch failed: ' . $e->getMessage());
-            }
-        }
+        // ثبت اتمیک، تمدید اعتبار و ارسال اعلان‌ها (Idempotent و مشترک با استعلام خودکار)
+        $outcome = $settlementService->settlePaidPayment($payment, $verifyResult, 'online');
 
         // عدم لاگین خودکار در callback عمومی پرداخت برای جلوگیری از سوءاستفاده سشن
         if (Auth::check() && (int) Auth::id() === (int) $outcome['user_id']) {

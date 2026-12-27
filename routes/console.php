@@ -23,3 +23,7 @@ Schedule::command('bing:wallpaper')
 Schedule::command('market:backfill-history --days=14')
     ->dailyAt('01:15')
     ->withoutOverlapping();
+
+Schedule::command('payments:reconcile-zibal')
+    ->everyFiveMinutes()
+    ->withoutOverlapping();
