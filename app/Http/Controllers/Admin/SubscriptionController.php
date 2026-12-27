@@ -441,7 +441,7 @@ class SubscriptionController extends Controller
 
         $finalAmount = max(1000, $baseAmount - $discountAmount); // حداقل ۱۰۰۰ تومان طبق قوانین شاپرک
 
-        // ایجاد تراکنش مالی جدید با وضعیت در انتظار (pending)
+        // ایجاد تراکنش مالی جدید با وضعیت در انتظار (pending) همراه با ثبت نسخه و زمان پذیرش قوانین
         $payment = Payment::create([
             'invoice_no'      => Payment::generateInvoiceNo(),
             'user_id'         => $user->id,
@@ -453,6 +453,11 @@ class SubscriptionController extends Controller
             'status'          => 'pending',
             'ip_address'      => $request->ip(),
             'description'     => "خرید {$plan->name} توسط {$user->name}",
+            'metadata'        => [
+                'terms_version'     => '1.0',
+                'terms_accepted_at' => now()->toIso8601String(),
+                'terms_accepted_ip' => $request->ip(),
+            ],
         ]);
 
         $callbackUrl = route('admin.subscription.callback', ['gateway' => $gateway, 'invoice' => $payment->invoice_no]);

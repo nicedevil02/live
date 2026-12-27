@@ -128,7 +128,7 @@
                 <ul class="space-y-3 text-xs text-stone-700 dark:text-stone-300 border-t border-stone-300/60 dark:border-stone-800 pt-5">
                     <li class="flex items-center gap-2">
                         @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                        <span>پخش زنده تلویزیون 4K</span>
+                        <span>پخش زنده تلویزیون 4K (حداکثر ۲ نمایشگر)</span>
                     </li>
                     <li class="flex items-center gap-2">
                         @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
@@ -172,7 +172,7 @@
                 <ul class="space-y-3 text-xs text-stone-700 dark:text-stone-300 border-t border-stone-300/60 dark:border-stone-800 pt-5">
                     <li class="flex items-center gap-2">
                         @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                        <span>پخش زنده تلویزیون 4K</span>
+                        <span>پخش زنده تلویزیون 4K (حداکثر ۲ نمایشگر)</span>
                     </li>
                     <li class="flex items-center gap-2">
                         @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
@@ -216,7 +216,7 @@
                 <ul class="space-y-3 text-xs text-stone-700 dark:text-stone-300 border-t border-stone-300/60 dark:border-stone-800 pt-5">
                     <li class="flex items-center gap-2">
                         @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                        <span>پخش زنده تلویزیون 4K</span>
+                        <span>پخش زنده تلویزیون 4K (حداکثر ۲ نمایشگر)</span>
                     </li>
                     <li class="flex items-center gap-2">
                         @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
@@ -269,7 +269,7 @@
                 <ul class="space-y-3 text-xs text-stone-700 dark:text-stone-300 border-t border-amber-500/25 pt-5">
                     <li class="flex items-center gap-2">
                         @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
-                        <span class="font-bold text-stone-900 dark:text-stone-100">پخش زنده تلویزیون 4K نامحدود</span>
+                        <span class="font-bold text-stone-900 dark:text-stone-100">پخش زنده تلویزیون 4K (حداکثر ۲ نمایشگر)</span>
                     </li>
                     <li class="flex items-center gap-2">
                         @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])

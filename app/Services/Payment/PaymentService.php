@@ -168,7 +168,7 @@ class PaymentService
                     $payment->update([
                         'transaction_id' => $trackId,
                         'gateway'        => 'zibal',
-                        'metadata'       => $result,
+                        'metadata'       => array_merge(is_array($payment->metadata) ? $payment->metadata : [], ['zibal_request' => $result]),
                     ]);
 
                     return [
