@@ -3,6 +3,7 @@
 @section('title', 'طلالایو (طلا لایو) | سامانه ابری مدیریت تابلو و نرخ لحظه‌ای طلافروشی')
 @section('meta_description', 'سامانه هوشمند و ابری طلا لایو (طلالایو): نمایش آنلاین نرخ لحظه‌ای طلا، سکه و ارز روی تلویزیون مغازه بدون مینی‌کیس در کمتر از ۳ دقیقه با تست رایگان ۱۴ روزه.')
 @section('canonical', 'https://talalive.ir/')
+@section('seamless_header', '1')
 
 @section('schema')
     <script type="application/ld+json">
@@ -313,7 +314,7 @@
                     if (!root) return;
 
                     root.innerHTML =
-                        '<div id="paired-quick-bar" class="relative z-40 bg-stone-100 dark:bg-stone-900 border-b border-amber-500/30 text-stone-900 dark:text-stone-100 px-4 py-2.5 transition-colors" dir="rtl">' +
+                        '<div id="paired-quick-bar" class="relative z-40 mt-[108px] sm:mt-[114px] bg-stone-100 dark:bg-stone-900 border-b border-amber-500/30 text-stone-900 dark:text-stone-100 px-4 py-2.5 transition-colors" dir="rtl">' +
                             '<div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">' +
                                 '<div class="flex items-center gap-2.5 font-semibold">' +
                                     '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>' +
@@ -390,8 +391,8 @@
                 </div>
                 <div class="tl-vela-grain" aria-hidden="true"></div>
 
-                {{-- محتوای اصلی هیرو --}}
-                <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 lg:pt-16 pb-20 sm:pb-24 lg:pb-24 flex-1 flex flex-col justify-between gap-10">
+                {{-- محتوای اصلی هیرو (با فاصله بالا برای هدر یکپارچه و شفاف) --}}
+                <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[126px] sm:pt-[142px] lg:pt-[152px] pb-20 sm:pb-24 lg:pb-24 flex-1 flex flex-col justify-between gap-10">
                     <div class="space-y-6 sm:space-y-8 my-auto">
                         <div class="space-y-1 text-right">
                             <span class="block text-sm sm:text-base font-semibold tl-vela-secondary mb-3">

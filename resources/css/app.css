@@ -1746,7 +1746,7 @@ html.dark body.tl-public:has(.tl-wc-home) {
 
 @media (min-width: 1024px) {
     .tl-vela-panel {
-        min-height: clamp(500px, calc(100svh - 290px), 650px);
+        min-height: clamp(615px, calc(100svh - 172px), 780px);
     }
 }
 
@@ -2044,5 +2044,167 @@ html.dark body.tl-public:has(.tl-wc-home) {
     .tl-vela-icon-wrap {
         transition: none !important;
         animation: none !important;
+    }
+}
+
+/* ==========================================================================
+   Seamless Transparent Header over Homepage Vela Hero (scrollY <= 36)
+   Reverts smoothly to floating glass capsule via .is-hdr-scrolled
+   ========================================================================== */
+.tl-hdr-wrap-seamless {
+    top: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+.tl-hdr-wrap-seamless.is-hdr-scrolled {
+    top: 0.375rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+@media (min-width: 640px) {
+    .tl-hdr-wrap-seamless.is-hdr-scrolled {
+        top: 0.75rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+}
+@media (min-width: 1024px) {
+    .tl-hdr-wrap-seamless.is-hdr-scrolled {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+}
+
+.tl-header-seamless-top {
+    position: relative;
+    z-index: 0;
+    width: 100%;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    background: transparent;
+    border-bottom: 1px solid rgba(13, 13, 12, 0.11);
+    box-shadow: none;
+}
+@media (min-width: 640px) {
+    .tl-header-seamless-top {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+}
+@media (min-width: 1024px) {
+    .tl-header-seamless-top {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+}
+.dark .tl-header-seamless-top:not(.is-hdr-scrolled) {
+    border-bottom-color: rgba(246, 243, 237, 0.14);
+}
+
+.tl-header-seamless-top.is-hdr-scrolled {
+    max-width: 80rem;
+    margin-left: auto;
+    margin-right: auto;
+    border-radius: 1rem;
+    border-bottom-color: transparent;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+}
+@media (min-width: 640px) {
+    .tl-header-seamless-top.is-hdr-scrolled {
+        border-radius: 24px;
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+}
+@media (min-width: 1024px) {
+    .tl-header-seamless-top.is-hdr-scrolled {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+}
+.tl-header-seamless-top.is-hdr-scrolled::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--tl-glass-capsule-bg);
+    backdrop-filter: blur(28px) saturate(170%);
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    border: 1px solid var(--tl-glass-capsule-border);
+    box-shadow: var(--tl-glass-capsule-shadow);
+    pointer-events: none;
+}
+
+.tl-header-seamless-top:not(.is-hdr-scrolled) .tl-neu-track,
+.tl-header-seamless-top:not(.is-hdr-scrolled) .tl-neu-icon-orb,
+.tl-header-seamless-top:not(.is-hdr-scrolled) .tl-neu-btn,
+.tl-header-seamless-top:not(.is-hdr-scrolled) .tl-glass-badge {
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    border-color: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+.tl-header-seamless-top:not(.is-hdr-scrolled) .tl-neu-btn:hover,
+.tl-header-seamless-top:not(.is-hdr-scrolled) .tl-glass-badge:hover {
+    background: rgba(13, 13, 12, 0.06) !important;
+    border-color: rgba(13, 13, 12, 0.14) !important;
+}
+.dark .tl-header-seamless-top:not(.is-hdr-scrolled) .tl-neu-btn:hover,
+.dark .tl-header-seamless-top:not(.is-hdr-scrolled) .tl-glass-badge:hover {
+    background: rgba(246, 243, 237, 0.09) !important;
+    border-color: rgba(246, 243, 237, 0.2) !important;
+}
+.tl-header-seamless-top:not(.is-hdr-scrolled) .tl-neu-pill-active {
+    background: rgba(13, 13, 12, 0.08) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    border-color: rgba(13, 13, 12, 0.12) !important;
+    color: #0d0d0c !important;
+}
+.dark .tl-header-seamless-top:not(.is-hdr-scrolled) .tl-neu-pill-active {
+    background: rgba(246, 243, 237, 0.12) !important;
+    border-color: rgba(246, 243, 237, 0.18) !important;
+    color: #f6f3ed !important;
+}
+.tl-header-seamless-top:not(.is-hdr-scrolled) .tl-header-cta {
+    background: transparent !important;
+    background-image: none !important;
+    color: #0d0d0c !important;
+    border: 1.5px solid rgba(13, 13, 12, 0.65) !important;
+    box-shadow: none !important;
+    border-radius: 8px !important;
+}
+.tl-header-seamless-top:not(.is-hdr-scrolled) .tl-header-cta::after {
+    display: none !important;
+}
+.tl-header-seamless-top:not(.is-hdr-scrolled) .tl-header-cta:hover {
+    background: #0d0d0c !important;
+    color: #fbf6ef !important;
+    border-color: #0d0d0c !important;
+    transform: none !important;
+    filter: none !important;
+}
+.dark .tl-header-seamless-top:not(.is-hdr-scrolled) .tl-header-cta {
+    color: #f6f3ed !important;
+    border-color: rgba(246, 243, 237, 0.68) !important;
+}
+.dark .tl-header-seamless-top:not(.is-hdr-scrolled) .tl-header-cta:hover {
+    background: #f6f3ed !important;
+    color: #0d0d0c !important;
+    border-color: #f6f3ed !important;
+}
+.tl-header-seamless-top:not(.is-hdr-scrolled) .tl-header-row2 {
+    border-bottom: none;
+}
+
+/* Soft edge fade on RTL ticker when scrollable on narrow mobile screens */
+@media (max-width: 767px) {
+    .tl-ticker-mask {
+        -webkit-mask-image: linear-gradient(to left, #000 84%, transparent 100%);
+        mask-image: linear-gradient(to left, #000 84%, transparent 100%);
     }
 }

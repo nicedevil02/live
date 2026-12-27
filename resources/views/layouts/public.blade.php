@@ -207,16 +207,20 @@
         پرش به محتوای اصلی
     </a>
 
-    {{-- هدر کپسولی شناور شیشه‌ای اپل (Apple HIG Liquid Frosted Glass Capsule) با مورفینگ اسکرول --}}
-    <header class="fixed top-1.5 sm:top-3 inset-x-0 z-50 px-2 sm:px-4 lg:px-6 pointer-events-none">
-        <div class="max-w-7xl mx-auto pointer-events-auto rounded-2xl sm:rounded-[24px] tl-glass-capsule px-3 sm:px-5 lg:px-6">
+    {{-- هدر کپسولی شناور شیشه‌ای اپل (در صفحه اصلی و بالای صفحه: شفاف و یکپارچه روی هیرو) --}}
+    @php $isSeamlessHero = View::hasSection('seamless_header'); @endphp
+    <header class="fixed inset-x-0 z-50 pointer-events-none transition-all duration-300 {{ $isSeamlessHero ? 'tl-hdr-wrap-seamless' : 'top-1.5 sm:top-3 px-2 sm:px-4 lg:px-6' }}"
+            @if($isSeamlessHero) :class="{ 'is-hdr-scrolled': !isAtHeroTop }" @endif>
+        <div class="pointer-events-auto transition-all duration-300 {{ $isSeamlessHero ? 'tl-header-seamless-top' : 'max-w-7xl mx-auto rounded-2xl sm:rounded-[24px] tl-glass-capsule px-3 sm:px-5 lg:px-6' }}"
+             @if($isSeamlessHero) :class="{ 'is-hdr-scrolled': !isAtHeroTop }" @endif>
+            <div class="{{ $isSeamlessHero ? 'max-w-7xl mx-auto' : '' }}">
             
             {{-- ردیف ۱: نوار تیکر نرخ زنده بازار و ابزارهای سریع --}}
             @unless($isTv ?? false)
-            <div class="h-10 flex items-center justify-between gap-3 text-xs select-none transition-colors duration-200"
-                 :class="isScrolledDown ? 'border-b border-transparent' : 'border-b border-stone-300/55 dark:border-white/10'">
+            <div class="h-10 flex items-center justify-between gap-2 sm:gap-3 text-xs select-none transition-colors duration-200"
+                 :class="isScrolledDown ? 'border-b border-transparent' : 'border-b border-stone-900/10 dark:border-white/10'">
                 {{-- نوار نرخ زنده لحظه‌ای --}}
-                <div class="min-w-0 flex-1 overflow-x-auto snap-x scrollbar-none flex items-center">
+                <div class="min-w-0 flex-1 overflow-x-auto snap-x scrollbar-none flex items-center tl-ticker-mask">
                     @include('partials.rate-ticker')
                 </div>
 
@@ -302,7 +306,7 @@
                         <span>ورود طلافروشان</span>
                     </a>
 
-                    <a href="{{ route('admin.register') }}" class="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-xl tl-btn-bullion text-xs font-bold whitespace-nowrap shrink-0">
+                    <a href="{{ route('admin.register') }}" class="tl-header-cta inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-xl tl-btn-bullion text-xs font-bold whitespace-nowrap shrink-0">
                         <span>ثبت‌نام<span class="hidden sm:inline"> گالری طلا</span></span>
                     </a>
 
@@ -317,6 +321,7 @@
                         <svg aria-hidden="true" x-show="mobileMenuOpen" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
+            </div>
             </div>
         </div>
 
@@ -361,8 +366,10 @@
         </div>
     </header>
 
-    {{-- نگهدارنده ثابت ارتفاع هدر شناور جهت جلوگیری از پرش چیدمان (Zero CLS) --}}
+    {{-- نگهدارنده ثابت ارتفاع هدر شناور (در هیرو یکپارچه صفحه اصلی حذف می‌شود تا رنگ هیرو از y=0 شروع شود) --}}
+    @unless($isSeamlessHero)
     <div class="{{ ($isTv ?? false) ? 'h-[78px] sm:h-[90px]' : 'h-[116px] sm:h-[128px]' }} pointer-events-none shrink-0" aria-hidden="true"></div>
+    @endunless
 
     {{-- محتوای اصلی صفحه --}}
     <main id="main-content" tabindex="-1" class="flex-grow focus:outline-none">
@@ -542,16 +549,23 @@
                 mobileMenuOpen: false,
                 openDropdown: null,
                 isScrolledDown: false,
+                isTopHero: true,
                 lastScrollY: 0,
+
+                get isAtHeroTop() {
+                    return this.isTopHero && !this.mobileMenuOpen;
+                },
 
                 init() {
                     this.lastScrollY = window.scrollY || 0;
+                    this.isTopHero = this.lastScrollY <= 36;
                     let ticking = false;
                     window.addEventListener('scroll', () => {
                         if (!ticking) {
                             window.requestAnimationFrame(() => {
                                 const currentY = window.scrollY || 0;
                                 const delta = currentY - this.lastScrollY;
+                                this.isTopHero = currentY <= 36;
                                 if (currentY <= 80 || this.mobileMenuOpen) {
                                     this.isScrolledDown = false;
                                     this.lastScrollY = currentY;

@@ -15,21 +15,21 @@
             </div>
         </template>
         <template x-if="loaded">
-            <div class="flex items-center gap-3 sm:gap-4 text-xs whitespace-nowrap">
+            <div class="flex items-center gap-2.5 sm:gap-3.5 text-xs whitespace-nowrap pl-4 sm:pl-2">
                 <span class="inline-flex h-2 w-2 rounded-full shrink-0 tl-live-dot"
                       :class="stale ? 'bg-amber-500' : 'bg-emerald-500'"
                       aria-hidden="true"></span>
                 <template x-for="row in items" :key="row.key">
-                    <span class="flex items-center gap-1.5 snap-start shrink-0">
-                        <span class="text-stone-600 dark:text-stone-400 font-medium" x-text="row.label"></span>
-                        <span class="font-bold text-stone-900 dark:text-stone-100 tabular-nums" x-text="row.price"></span>
-                        <span :class="row.dir === 'up' ? 'text-emerald-700 dark:text-emerald-400' : (row.dir === 'down' ? 'text-rose-700 dark:text-rose-400' : 'text-stone-400 dark:text-stone-500')"
+                    <span class="flex items-center gap-1 snap-start shrink-0">
+                        <span class="text-stone-700 dark:text-stone-300 font-medium" x-text="row.label"></span>
+                        <span class="font-bold text-stone-950 dark:text-stone-50 tabular-nums" x-text="row.price"></span>
+                        <span :class="row.dir === 'up' ? 'text-emerald-700 dark:text-emerald-400' : (row.dir === 'down' ? 'text-rose-700 dark:text-rose-400' : 'text-stone-500 dark:text-stone-400')"
                               :title="row.dir === 'up' ? 'افزایشی' : (row.dir === 'down' ? 'کاهشی' : 'بدون تغییر')"
                               x-text="row.dir === 'up' ? '▲' : (row.dir === 'down' ? '▼' : '-')"></span>
                     </span>
                 </template>
-                <span class="text-xs shrink-0 transition-colors"
-                      :class="stale ? 'text-amber-800 dark:text-amber-400 font-semibold' : 'text-stone-500 dark:text-stone-400'"
+                <span class="hidden sm:inline text-xs shrink-0 transition-colors"
+                      :class="stale ? 'text-amber-800 dark:text-amber-400 font-semibold' : 'text-stone-600 dark:text-stone-400'"
                       x-text="stale ? 'تأخیر در به‌روزرسانی' : updatedLabel"></span>
             </div>
         </template>
@@ -82,11 +82,18 @@ function rateTicker() {
             if (!data || !Array.isArray(data.priceFeed)) return [];
             
             const targetOrder = [
-                { key: 'mesghal17', defaultLabel: 'آبشده' },
                 { key: 'gold18', defaultLabel: 'طلای ۱۸ عیار' },
+                { key: 'mesghal17', defaultLabel: 'آبشده' },
                 { key: 'coin_emami', defaultLabel: 'سکه امامی' },
-                { key: 'usdt', defaultLabel: 'تتر (دلار دیجیتال)' }
+                { key: 'usdt', defaultLabel: 'تتر' }
             ];
+
+            const shortLabels = {
+                gold18: 'طلا ۱۸',
+                mesghal17: 'آبشده',
+                coin_emami: 'سکه امامی',
+                usdt: 'تتر'
+            };
 
             const feedMap = {};
             data.priceFeed.forEach(item => {
@@ -101,13 +108,11 @@ function rateTicker() {
                 const numVal = Number(item.value) || 0;
                 let priceText = 'در حال به‌روزرسانی';
                 if (numVal > 0) {
-                    const formattedPrice = numVal.toLocaleString('fa-IR');
-                    const unit = item.unit ? (' ' + item.unit) : ' تومان';
-                    priceText = formattedPrice + unit;
+                    priceText = numVal.toLocaleString('fa-IR');
                 }
                 return {
                     key: target.key,
-                    label: item.label || target.defaultLabel,
+                    label: shortLabels[target.key] || item.label || target.defaultLabel,
                     price: priceText,
                     dir: item.direction || 'flat'
                 };
