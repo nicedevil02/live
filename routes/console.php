@@ -27,3 +27,7 @@ Schedule::command('market:backfill-history --days=14')
 Schedule::command('payments:reconcile-zibal')
     ->everyFiveMinutes()
     ->withoutOverlapping();
+
+Schedule::command('subscriptions:send-expiry-reminders')
+    ->dailyAt('10:00')
+    ->withoutOverlapping();

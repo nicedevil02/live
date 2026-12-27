@@ -49,6 +49,16 @@ return [
         'admin_phone' => env('ADMIN_PHONE', '09001114025'),
     ],
 
+    'ippanel' => [
+        'base_url'        => env('IPPANEL_BASE_URL', 'https://edge.ippanel.com/v1'),
+        'api_key'         => env('IPPANEL_API_KEY', ''),
+        'from_number'     => env('IPPANEL_FROM_NUMBER', '+983000505'),
+        'pattern_otp'     => env('IPPANEL_PATTERN_OTP', 'e0kyajy5cg5c727'),
+        'pattern_payment' => env('IPPANEL_PATTERN_PAYMENT_SUCCESS', 'g2gxg07pys4p4ea'),
+        'pattern_welcome' => env('IPPANEL_PATTERN_WELCOME', 'zux003vlnr4bdms'),
+        'pattern_expiry'  => env('IPPANEL_PATTERN_EXPIRY_REMINDER', 'ah4q9dc7ik8lrl1'),
+    ],
+
     'zarinpal' => [
         'merchant_id' => env('ZARINPAL_MERCHANT_ID', 'sandbox'),
         'sandbox'     => env('ZARINPAL_SANDBOX', true),

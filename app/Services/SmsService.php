@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AuditLog;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -13,12 +14,173 @@ class SmsService
     protected int $template;
     protected string $adminPhone;
 
+    protected string $ippanelBaseUrl;
+    protected string $ippanelApiKey;
+    protected string $ippanelFromNumber;
+    protected string $ippanelPatternOtp;
+    protected string $ippanelPatternPayment;
+    protected string $ippanelPatternWelcome;
+    protected string $ippanelPatternExpiry;
+
     public function __construct()
     {
-        $this->token      = config('services.s_api.token', 'YHXBYFzp8RGLVUgspjKKtwrm/h4WkEKr2zRHnmv2t3auZQKdvKmz4hdD6H8WwQoYYg6ONc9bEO6pMf5rnLoo4y1d5G3uFr1FmOUs+kzq0Os=');
-        $this->endpoint   = config('services.s_api.endpoint', 'https://s.api.ir/api/sw1/SmsOTP');
+        $this->token      = (string) config('services.s_api.token', 'YHXBYFzp8RGLVUgspjKKtwrm/h4WkEKr2zRHnmv2t3auZQKdvKmz4hdD6H8WwQoYYg6ONc9bEO6pMf5rnLoo4y1d5G3uFr1FmOUs+kzq0Os=');
+        $this->endpoint   = (string) config('services.s_api.endpoint', 'https://s.api.ir/api/sw1/SmsOTP');
         $this->template   = (int) config('services.s_api.template', 1);
-        $this->adminPhone = config('services.s_api.admin_phone', '09001114025');
+        $this->adminPhone = (string) config('services.s_api.admin_phone', '09001114025');
+
+        $this->ippanelBaseUrl        = rtrim(trim((string) config('services.ippanel.base_url', 'https://edge.ippanel.com/v1')), '/');
+        $this->ippanelApiKey         = trim((string) config('services.ippanel.api_key', ''));
+        $this->ippanelFromNumber     = trim((string) config('services.ippanel.from_number', '+983000505'));
+        $this->ippanelPatternOtp     = trim((string) config('services.ippanel.pattern_otp', ''));
+        $this->ippanelPatternPayment = trim((string) config('services.ippanel.pattern_payment', ''));
+        $this->ippanelPatternWelcome = trim((string) config('services.ippanel.pattern_welcome', ''));
+        $this->ippanelPatternExpiry  = trim((string) config('services.ippanel.pattern_expiry', ''));
+    }
+
+    public function isIppanelConfigured(): bool
+    {
+        return $this->ippanelApiKey !== '' && $this->ippanelFromNumber !== '';
+    }
+
+    public static function toE164(string $input): ?string
+    {
+        $mobile = self::normalizeMobile($input);
+        if (!preg_match('/^09\d{9}$/', $mobile)) {
+            return null;
+        }
+        return '+98' . substr($mobile, 1);
+    }
+
+    /**
+     * ارسال پیامک پترن از طریق وب‌سرویس رسمی IPPanel Edge (v1)
+     */
+    public function sendIppanelPattern(string $mobile, string $patternCode, array $params, string $logAction = 'ippanel_pattern_sms'): array
+    {
+        $e164 = self::toE164($mobile);
+        $normalized = self::normalizeMobile($mobile);
+        $patternCode = trim($patternCode);
+
+        if (!$this->isIppanelConfigured() || $patternCode === '') {
+            return [
+                'success'  => false,
+                'skipped'  => true,
+                'provider' => 'ippanel',
+                'message'  => 'کلید API یا کد پترن IPPanel تنظیم نشده است.',
+            ];
+        }
+
+        if ($e164 === null) {
+            return [
+                'success'  => false,
+                'provider' => 'ippanel',
+                'message'  => 'شماره موبایل گیرنده معتبر نیست.',
+            ];
+        }
+
+        // کوتاه‌سازی امن متغیرهای متنی به سقف ۴۰ کاراکتر IPPanel
+        $cleanParams = [];
+        foreach ($params as $k => $v) {
+            if (is_int($v)) {
+                $cleanParams[$k] = $v;
+            } else {
+                $cleanParams[$k] = mb_substr(trim((string) $v), 0, 40, 'UTF-8');
+            }
+        }
+
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => $this->ippanelApiKey,
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ])->timeout(12)->post($this->ippanelBaseUrl . '/api/send', [
+                'sending_type' => 'pattern',
+                'from_number'  => $this->ippanelFromNumber,
+                'code'         => $patternCode,
+                'recipients'   => [$e164],
+                'params'       => $cleanParams,
+            ]);
+
+            $result = $response->json();
+            $isSuccess = $response->successful() && is_array($result) && !empty(data_get($result, 'meta.status'));
+            $outboxIds = is_array($result) ? (data_get($result, 'data.message_outbox_ids') ?? []) : [];
+
+            $this->logSms($logAction, $normalized, [
+                'provider'     => 'ippanel',
+                'status'       => $isSuccess ? 'success' : 'failed',
+                'pattern_code' => $patternCode,
+                'outbox_ids'   => $outboxIds,
+                'http_status'  => $response->status(),
+                'message'      => is_array($result) ? (data_get($result, 'meta.message') ?? null) : null,
+            ]);
+
+            if ($isSuccess) {
+                return [
+                    'success'    => true,
+                    'provider'   => 'ippanel',
+                    'outbox_ids' => $outboxIds,
+                    'message'    => 'پیامک با موفقیت ارسال شد.',
+                    'raw'        => $result,
+                ];
+            }
+
+            $errMsg = is_array($result) ? (string) (data_get($result, 'meta.message') ?? 'خطای نامشخص IPPanel') : ('HTTP ' . $response->status());
+            Log::warning("IPPanel SMS failed ({$logAction}) for {$normalized}: {$errMsg}", [
+                'pattern_code' => $patternCode,
+                'http_status'  => $response->status(),
+                'errors'       => is_array($result) ? data_get($result, 'meta.errors') : null,
+            ]);
+
+            return [
+                'success'  => false,
+                'provider' => 'ippanel',
+                'message'  => 'خطای IPPanel: ' . $errMsg,
+                'raw'      => $result,
+            ];
+        } catch (\Throwable $e) {
+            Log::error("IPPanel SMS Exception ({$logAction}): " . $e->getMessage());
+            $this->logSms($logAction, $normalized, [
+                'provider'     => 'ippanel',
+                'status'       => 'exception',
+                'pattern_code' => $patternCode,
+                'error'        => $e->getMessage(),
+            ]);
+
+            return [
+                'success'  => false,
+                'provider' => 'ippanel',
+                'message'  => 'خطا در ارتباط با سرور پیامک IPPanel.',
+            ];
+        }
+    }
+
+    /**
+     * دریافت موجودی اعتبار حساب IPPanel (کش ۶۰ ثانیه‌ای برای صفحه تشخیصی ادمین)
+     */
+    public function getIppanelCredit(): ?float
+    {
+        if (!$this->isIppanelConfigured()) {
+            return null;
+        }
+
+        return Cache::remember('ippanel_credit_mine', 60, function () {
+            try {
+                $response = Http::withHeaders([
+                    'Authorization' => $this->ippanelApiKey,
+                    'Accept'        => 'application/json',
+                ])->timeout(8)->get($this->ippanelBaseUrl . '/api/payment/credit/mine');
+
+                $result = $response->json();
+                if ($response->successful() && is_array($result) && !empty(data_get($result, 'meta.status'))) {
+                    $credit = data_get($result, 'data.credit');
+                    return is_numeric($credit) ? (float) $credit : null;
+                }
+            } catch (\Throwable $e) {
+                Log::warning('IPPanel credit check failed: ' . $e->getMessage());
+            }
+
+            return null;
+        });
     }
 
     /**
@@ -46,11 +208,30 @@ class SmsService
     }
 
     /**
-     * ارسال کد یکبار مصرف (OTP) از درگاه s.api.ir با خط خدماتی اشتراکی
+     * ارسال کد یکبار مصرف (OTP): اولویت با پترن IPPanel Edge و فال‌بک خودکار به s.api.ir
      */
     public function sendOtp(string $mobile, string $code): array
     {
         $mobile = self::normalizeMobile($mobile);
+
+        if ($this->isIppanelConfigured() && $this->ippanelPatternOtp !== '') {
+            $ipRes = $this->sendIppanelPattern(
+                $mobile,
+                $this->ippanelPatternOtp,
+                ['code' => (string) $code],
+                'otp_ippanel'
+            );
+            if (!empty($ipRes['success'])) {
+                return [
+                    'success'    => true,
+                    'provider'   => 'ippanel',
+                    'outbox_ids' => $ipRes['outbox_ids'] ?? [],
+                    'message'    => 'کد تایید با موفقیت پیامک شد.',
+                ];
+            }
+
+            Log::warning("OTP via IPPanel failed for {$mobile}; falling back to s.api.ir: " . ($ipRes['message'] ?? 'unknown'));
+        }
 
         if (empty($this->token)) {
             Log::warning("SmsService: API Token is empty. OTP for {$mobile} is {$code}");
@@ -132,7 +313,7 @@ class SmsService
     }
 
     /**
-     * ثبت لاگ و اطلاع‌رسانی پیامکی لینک اختصاصی تابلو به طلافروش
+     * ارسال پیامک خوش‌آمد و لینک اختصاصی تابلو به طلافروش (پترن IPPanel در صورت فعال بودن)
      */
     public function sendWelcomeSms(string $mobile, string $shopName, string $slug): bool
     {
@@ -141,28 +322,63 @@ class SmsService
             return false;
         }
 
+        if ($this->isIppanelConfigured() && $this->ippanelPatternWelcome !== '') {
+            try {
+                $res = $this->sendIppanelPattern(
+                    $mobile,
+                    $this->ippanelPatternWelcome,
+                    [
+                        'shop' => $shopName,
+                        'slug' => $slug,
+                    ],
+                    'customer_welcome_ippanel'
+                );
+                return !empty($res['success']);
+            } catch (\Throwable $e) {
+                Log::warning('Welcome SMS via IPPanel failed: ' . $e->getMessage());
+                return false;
+            }
+        }
+
         $this->logSms('customer_welcome_event', $mobile, [
             'shop' => $shopName,
             'slug' => $slug,
             'url'  => 'https://talalive.ir/' . $slug,
-            'note' => 'لینک تابلوی اختصاصی برای طلافروش ثبت شد.',
+            'note' => 'لینک تابلوی اختصاصی برای طلافروش ثبت شد (IPPanel پیکربندی نشده است).',
         ]);
 
         return true;
     }
 
     /**
-     * دریافت وضعیت جامع اتصال به درگاه s.api.ir
+     * دریافت وضعیت جامع اتصال به IPPanel Edge و فال‌بک s.api.ir
      */
     public function getDiagnostics(): array
     {
+        $ipKeyPreview = $this->ippanelApiKey !== ''
+            ? substr($this->ippanelApiKey, 0, 8) . '...' . substr($this->ippanelApiKey, -6)
+            : 'تنظیم نشده';
+
         return [
-            'provider'      => 's.api.ir (SmsOTP)',
+            'provider'      => $this->isIppanelConfigured() ? 'IPPanel Edge (اصلی) + s.api.ir (پشتیبان OTP)' : 's.api.ir (SmsOTP)',
             'endpoint'      => $this->endpoint,
             'token_active'  => !empty($this->token),
             'template'      => $this->template,
             'admin_phone'   => $this->adminPhone,
-            'token_preview' => substr($this->token, 0, 15) . '...' . substr($this->token, -8),
+            'token_preview' => $this->token !== '' ? (substr($this->token, 0, 15) . '...' . substr($this->token, -8)) : 'تنظیم نشده',
+            'ippanel'       => [
+                'configured'      => $this->isIppanelConfigured(),
+                'base_url'        => $this->ippanelBaseUrl,
+                'from_number'     => $this->ippanelFromNumber,
+                'api_key_preview' => $ipKeyPreview,
+                'credit'          => $this->getIppanelCredit(),
+                'patterns'        => [
+                    'otp'     => $this->ippanelPatternOtp,
+                    'payment' => $this->ippanelPatternPayment,
+                    'welcome' => $this->ippanelPatternWelcome,
+                    'expiry'  => $this->ippanelPatternExpiry,
+                ],
+            ],
         ];
     }
 
@@ -187,23 +403,62 @@ class SmsService
     }
 
     /**
-     * ارسال پیامک تأیید پرداخت و تمدید اشتراک به طلافروش
+     * ارسال پیامک تأیید پرداخت و تمدید اشتراک به طلافروش (پترن IPPanel در صورت فعال بودن)
      */
     public function sendPaymentSuccess(string $mobile, string $planName, int $amount, string $refId, string $expiryDate): bool
     {
         $mobile = self::normalizeMobile($mobile);
-        if (empty($mobile)) return false;
+        if (empty($mobile)) {
+            return false;
+        }
 
         $amountFormatted = number_format($amount);
+
+        if ($this->isIppanelConfigured() && $this->ippanelPatternPayment !== '') {
+            try {
+                $res = $this->sendIppanelPattern(
+                    $mobile,
+                    $this->ippanelPatternPayment,
+                    [
+                        'amount' => $amountFormatted,
+                        'plan'   => $planName,
+                        'ref'    => $refId,
+                        'expiry' => $expiryDate,
+                    ],
+                    'payment_success_sms'
+                );
+                return !empty($res['success']);
+            } catch (\Throwable $e) {
+                Log::warning('Payment success SMS via IPPanel failed: ' . $e->getMessage());
+                return false;
+            }
+        }
+
         $this->logSms('payment_success_sms', $mobile, [
             'plan'        => $planName,
             'amount'      => $amountFormatted,
             'ref_id'      => $refId,
             'expiry_date' => $expiryDate,
-            'message'     => "طلافروش گرامی، پرداخت {$amountFormatted} تومان بابت {$planName} با پیگیری {$refId} انجام شد. اعتبار تابلوی شما تا {$expiryDate} تمدید گردید. طلالایو",
+            'note'        => 'IPPanel پیکربندی نشده است؛ فقط لاگ ثبت شد.',
         ]);
 
         return true;
+    }
+
+    /**
+     * ارسال پیامک یادآوری نزدیک شدن پایان اعتبار اشتراک به طلافروش
+     */
+    public function sendExpiryReminder(string $mobile, string $shopName, int $daysRemaining): array
+    {
+        return $this->sendIppanelPattern(
+            $mobile,
+            $this->ippanelPatternExpiry,
+            [
+                'shop' => $shopName,
+                'days' => max(1, $daysRemaining),
+            ],
+            'expiry_reminder_sms'
+        );
     }
 
     /**

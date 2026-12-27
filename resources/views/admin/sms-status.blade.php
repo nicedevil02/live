@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'وضعیت درگاه پیامک s.api.ir')
+@section('title', 'وضعیت درگاه‌های پیامک (IPPanel Edge و s.api.ir)')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
@@ -9,10 +9,10 @@
         <div>
             <h1 class="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
                 <span>📱</span>
-                <span>بررسی وضعیت درگاه پیامک (s.api.ir)</span>
+                <span>بررسی وضعیت درگاه‌های پیامک (IPPanel Edge و s.api.ir)</span>
             </h1>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                سرویس ارسال سریع کد تأیید (SmsOTP) بدون نیاز به مجوز و با خطوط خدماتی
+                ارسال اصلی OTP، تایید پرداخت، خوش‌آمدگویی و یادآوری انقضا با پترن IPPanel Edge (و پشتیبان خودکار OTP روی s.api.ir)
             </p>
         </div>
         <div class="flex items-center gap-2">
@@ -80,11 +80,64 @@
         </div>
     </div>
 
+    <!-- وضعیت درگاه اصلی IPPanel Edge -->
+    @php
+        $ipp = $diag['ippanel'] ?? [];
+        $ippPatterns = $ipp['patterns'] ?? [];
+    @endphp
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 class="text-sm font-black text-slate-900 dark:text-white">درگاه اصلی: IPPanel Edge (v1)</h2>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5" dir="ltr">{{ $ipp['base_url'] ?? 'https://edge.ippanel.com/v1' }} | {{ $ipp['from_number'] ?? '+983000505' }}</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-black {{ !empty($ipp['configured']) ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30' }}">
+                {{ !empty($ipp['configured']) ? 'کلید API تنظیم شده' : 'منتظر تنظیم IPPANEL_API_KEY در .env' }}
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <span class="text-slate-500 dark:text-slate-400 block mb-1">کلید API</span>
+                <span class="font-mono font-bold text-slate-900 dark:text-white" dir="ltr">{{ $ipp['api_key_preview'] ?? 'تنظیم نشده' }}</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <span class="text-slate-500 dark:text-slate-400 block mb-1">موجودی اعتبار</span>
+                <span class="font-mono font-black text-amber-600 dark:text-amber-400" dir="ltr">
+                    {{ isset($ipp['credit']) && $ipp['credit'] !== null ? number_format((float) $ipp['credit'], 2) : 'نامشخص' }}
+                </span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <span class="text-slate-500 dark:text-slate-400 block mb-1">خط خدماتی</span>
+                <span class="font-mono font-bold text-slate-900 dark:text-white" dir="ltr">{{ $ipp['from_number'] ?? '+983000505' }}</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px]">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
+                <span class="text-slate-500 dark:text-slate-400 block">پترن OTP</span>
+                <span class="font-mono font-bold text-slate-800 dark:text-slate-100" dir="ltr">{{ $ippPatterns['otp'] ?: '---' }}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
+                <span class="text-slate-500 dark:text-slate-400 block">تایید پرداخت</span>
+                <span class="font-mono font-bold text-slate-800 dark:text-slate-100" dir="ltr">{{ $ippPatterns['payment'] ?: '---' }}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
+                <span class="text-slate-500 dark:text-slate-400 block">خوش‌آمدگویی</span>
+                <span class="font-mono font-bold text-slate-800 dark:text-slate-100" dir="ltr">{{ $ippPatterns['welcome'] ?: '---' }}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
+                <span class="text-slate-500 dark:text-slate-400 block">یادآوری انقضا</span>
+                <span class="font-mono font-bold text-slate-800 dark:text-slate-100" dir="ltr">{{ $ippPatterns['expiry'] ?: '---' }}</span>
+            </div>
+        </div>
+    </div>
+
     <!-- فرم تست آنلاین ارسال پیامک -->
     <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <h2 class="text-sm font-black text-slate-800 dark:text-white flex items-center gap-2">
             <span>🧪</span>
-            <span>تست زنده ارسال کد تأیید با درگاه s.api.ir</span>
+            <span>تست زنده ارسال کد تأیید (اولویت IPPanel + پشتیبان s.api.ir)</span>
         </h2>
         <p class="text-xs text-slate-500 dark:text-slate-400">
             شماره موبایل مورد نظر را وارد کرده و بر روی «ارسال پیامک تستی» کلیک کنید تا ارسال کد تأیید زنده به همراه جزئیات بررسی شود.
@@ -94,7 +147,7 @@
             <input type="text" name="test" value="{{ request('test', '09001114025') }}" placeholder="09001114025"
                    class="flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500" dir="ltr">
             <button type="submit" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-md shadow-amber-500/20 transition-all flex items-center justify-center gap-2 shrink-0">
-                <span>🚀 ارسال پیامک تستی با s.api.ir</span>
+                <span>🚀 ارسال پیامک تستی</span>
             </button>
         </form>
     </div>
