@@ -152,7 +152,7 @@
                    name="accept_terms"
                    value="1"
                    x-model="acceptedTerms"
-                   :disabled="isRedirecting"
+                   @click="if (isRedirecting || submittingLock) $event.preventDefault()"
                    required
                    class="mt-0.5 w-4 h-4 accent-amber-500 shrink-0 cursor-pointer">
             <span class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-relaxed">
@@ -191,20 +191,25 @@ function subscriptionReviewPage() {
     return {
         acceptedTerms: false,
         isRedirecting: false,
+        submittingLock: false,
         init() {
             window.addEventListener('pageshow', () => {
                 this.isRedirecting = false;
+                this.submittingLock = false;
             });
             this.$nextTick(() => {
                 if (window.lucide) { window.lucide.createIcons(); }
             });
         },
         handleSubmit(event) {
-            if (!this.acceptedTerms || this.isRedirecting) {
+            if (!this.acceptedTerms || this.submittingLock || this.isRedirecting) {
                 event.preventDefault();
                 return;
             }
-            this.isRedirecting = true;
+            this.submittingLock = true;
+            setTimeout(() => {
+                this.isRedirecting = true;
+            }, 0);
         }
     };
 }
