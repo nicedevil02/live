@@ -16,6 +16,7 @@ class TvDeviceController extends Controller
     {
         $user = auth()->user();
         try {
+            TvDevice::enforceDeviceLimit($user->id);
             $devices = TvDevice::where('user_id', $user->id)
                 ->latest('last_seen_at')
                 ->get();
@@ -87,8 +88,15 @@ class TvDeviceController extends Controller
             'last_seen_at' => now(),
         ]);
 
+        $revokedCount = TvDevice::enforceDeviceLimit((int) $device->user_id);
+        $maxDevices = (int) config('tv.max_active_devices', 2);
+        $msg = 'دستگاه تلویزیون مجدداً فعال شد.';
+        if ($revokedCount > 0) {
+            $msg .= " (با توجه به سقف {$maxDevices} نمایشگر هم‌زمان، قدیمی‌ترین نمایشگر غیرفعال شد.)";
+        }
+
         return redirect()->route('admin.devices.index')
-            ->with('success', 'دستگاه تلویزیون مجدداً فعال شد.');
+            ->with('success', $msg);
     }
 
     /**

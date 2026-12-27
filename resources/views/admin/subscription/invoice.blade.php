@@ -23,6 +23,29 @@
         </div>
     </div>
 
+    @php
+        $planName = $payment->plan_name ?: ($payment->plan?->name ?? 'اشتراک تابلوی طلالایو');
+        $planPrice = $payment->plan_price ?? ($payment->plan?->price ?? ((int) $payment->amount + (int) $payment->discount_amount));
+        $planDays = $payment->plan_duration_days ?: ($payment->plan?->duration_days ?? 30);
+        $isPaid = $payment->status === 'paid';
+        $badgeStyle = match($payment->status) {
+            'paid'     => 'bg-emerald-100 text-emerald-800 border-emerald-300',
+            'pending'  => 'bg-amber-100 text-amber-800 border-amber-300',
+            'failed'   => 'bg-rose-100 text-rose-800 border-rose-300',
+            'canceled' => 'bg-slate-100 text-slate-800 border-slate-300',
+            default    => 'bg-slate-100 text-slate-800 border-slate-300',
+        };
+        $badgeText = match($payment->status) {
+            'paid'     => 'PAID & VERIFIED',
+            'pending'  => 'PENDING VERIFICATION',
+            'failed'   => 'FAILED / REJECTED',
+            'canceled' => 'CANCELED',
+            default    => strtoupper($payment->status),
+        };
+        $trackingLabel = $payment->gateway === 'zarinpal'
+            ? 'شناسه پیگیری سیستمی (Authority):'
+            : 'شناسه پیگیری درگاه (TrackID):';
+    @endphp
     {{-- برگه فاکتور اصلی (طراحی تمیز، شیک و قابل چاپ استاندارد) --}}
     <div class="bg-white text-slate-900 rounded-3xl border border-slate-200 p-8 sm:p-12 shadow-2xl relative overflow-hidden print:p-0 print:border-none print:shadow-none print:rounded-none" id="invoice-sheet">
         {{-- نوار و واترمارک رسمی --}}
@@ -38,8 +61,8 @@
             </div>
 
             <div class="text-left" dir="ltr">
-                <div class="inline-block px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
-                    {{ $payment->status === 'paid' ? 'PAID & VERIFIED' : strtoupper($payment->status) }}
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-black border {{ $badgeStyle }}">
+                    {{ $badgeText }}
                 </div>
                 <div class="text-xs font-mono font-bold text-slate-800 mt-1.5">
                     NO: {{ $payment->invoice_no }}
@@ -93,17 +116,17 @@
                         <td class="py-4 px-4 font-bold">۱</td>
                         <td class="py-4 px-4">
                             <div class="font-black text-slate-900 text-sm">
-                                {{ $payment->plan?->name ?? 'اشتراک تابلوی طلالایو' }}
+                                {{ $planName }}
                             </div>
                             <div class="text-[11px] text-slate-500 mt-0.5">
-                                شامل نرخ لحظه‌ای مظنه طلا و ارز، اتصال نامحدود تلویزیون مغازه، فرمول سود گالری و اسلایدر ویترین
+                                شامل نرخ لحظه‌ای مظنه طلا و ارز، اتصال هم‌زمان تا ۲ نمایشگر تلویزیون مغازه، فرمول سود گالری و اسلایدر ویترین
                             </div>
                         </td>
                         <td class="py-4 px-4 text-center font-bold">
-                            {{ $payment->plan?->duration_days ?? 30 }} روز
+                            {{ $planDays }} روز
                         </td>
                         <td class="py-4 px-4 font-mono font-bold text-slate-800">
-                            {{ number_format(($payment->plan?->price) ?? $payment->amount) }}
+                            {{ number_format($planPrice) }}
                         </td>
                         <td class="py-4 px-4 font-mono font-bold text-emerald-600">
                             {{ number_format($payment->discount_amount) }}
@@ -126,26 +149,26 @@
                 </div>
                 <div><span class="text-slate-500">درگاه پرداخت:</span> <strong class="text-slate-800">{{ $payment->gateway_name }}</strong></div>
                 <div><span class="text-slate-500">کد پیگیری شاپرک (RefID):</span> <strong class="font-mono text-slate-900" dir="ltr">{{ $payment->reference_id ?? '---' }}</strong></div>
-                <div><span class="text-slate-500">شناسه پیگیری سیستمی (Authority):</span> <span class="font-mono text-slate-600 text-[10px]" dir="ltr">{{ $payment->authority ?? '---' }}</span></div>
-                <div><span class="text-slate-500">تاریخ اعتبار جدید حساب:</span> <strong class="text-emerald-700 font-bold">{{ $jalaliUserExpiry ?? 'فعال' }}</strong></div>
+                <div><span class="text-slate-500">{{ $trackingLabel }}</span> <span class="font-mono text-slate-600 text-[10px]" dir="ltr">{{ $payment->authority ?? '---' }}</span></div>
+                <div><span class="text-slate-500">تاریخ اعتبار جدید حساب:</span> <strong class="text-emerald-700 font-bold">{{ $isPaid ? ($jalaliUserExpiry ?? 'فعال') : '---' }}</strong></div>
             </div>
 
             {{-- فاکتور جمع نهایی --}}
             <div class="space-y-2.5">
                 <div class="flex justify-between items-center text-slate-600">
                     <span>جمع کل ناخالص:</span>
-                    <span class="font-mono font-bold text-slate-900">{{ number_format(($payment->plan?->price) ?? $payment->amount) }} تومان</span>
+                    <span class="font-mono font-bold text-slate-900">{{ number_format($planPrice) }} تومان</span>
                 </div>
                 <div class="flex justify-between items-center text-emerald-600 font-bold">
                     <span>تخفیف کوپن:</span>
                     <span class="font-mono">- {{ number_format($payment->discount_amount) }} تومان</span>
                 </div>
                 <div class="flex justify-between items-center text-slate-600">
-                    <span>مالیات بر ارزش افزوده:</span>
-                    <span class="font-mono font-bold text-slate-900">۰ تومان (معاف)</span>
+                    <span>مالیات و عوارض:</span>
+                    <span class="font-mono font-bold text-slate-900">۰ تومان</span>
                 </div>
                 <div class="border-t-2 border-slate-900 pt-2 flex justify-between items-baseline">
-                    <span class="text-sm font-black text-slate-950">مبلغ نهایی پرداخت شده:</span>
+                    <span class="text-sm font-black text-slate-950">{{ $isPaid ? 'مبلغ نهایی پرداخت شده:' : 'مبلغ کل فاکتور:' }}</span>
                     <span class="text-xl font-black text-amber-600 font-mono">{{ number_format($payment->amount) }} تومان</span>
                 </div>
             </div>
@@ -158,10 +181,10 @@
             </div>
 
             <div class="text-center">
-                <div class="inline-block p-3 border-2 border-amber-500/40 rounded-2xl bg-amber-50/50 text-center">
-                    <div class="text-xs font-black text-amber-600">مهر دیجیتال طلالایو</div>
-                    <div class="text-[10px] text-slate-500 mt-1">تایید پرداخت و فعال‌سازی آنی</div>
-                    <div class="text-[10px] font-mono text-emerald-700 font-bold mt-0.5">VERIFIED & ACTIVE</div>
+                <div class="inline-block p-3 border-2 {{ $isPaid ? 'border-amber-500/40 bg-amber-50/50' : 'border-slate-300 bg-slate-50' }} rounded-2xl text-center">
+                    <div class="text-xs font-black {{ $isPaid ? 'text-amber-600' : 'text-slate-600' }}">مهر دیجیتال طلالایو</div>
+                    <div class="text-[10px] text-slate-500 mt-1">{{ $isPaid ? 'تایید پرداخت و فعال‌سازی آنی' : $payment->status_label }}</div>
+                    <div class="text-[10px] font-mono {{ $isPaid ? 'text-emerald-700' : 'text-slate-600' }} font-bold mt-0.5">{{ $isPaid ? 'VERIFIED & ACTIVE' : $badgeText }}</div>
                 </div>
             </div>
         </div>

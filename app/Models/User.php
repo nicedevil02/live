@@ -57,18 +57,48 @@ class User extends Authenticatable
         return $this->is_admin === true;
     }
 
+    public function isLifetime(): bool
+    {
+        return !$this->is_super_admin && $this->expires_at === null;
+    }
+
+    public function isExpired(): bool
+    {
+        return !$this->is_super_admin && $this->expires_at !== null && $this->expires_at->isPast();
+    }
+
     public function isSubscribed(): bool
     {
-        if ($this->is_super_admin || !$this->expires_at) {
+        if ($this->is_super_admin) {
             return false;
         }
 
-        // ۱. اگر فاصله تاریخ ثبت‌نام تا تاریخ انقضا بیش از ۱۵ روز باشد، قطعا اشتراک خریداری شده است
+        // اشتراک دائمی (expires_at = null)
+        if ($this->expires_at === null) {
+            return true;
+        }
+
+        // ۱. اگر پرداخت موفق ثبت شده باشد
+        if ($this->relationLoaded('payments')) {
+            if ($this->payments->contains(fn ($p) => ($p->status ?? null) === 'paid')) {
+                return true;
+            }
+        } else {
+            try {
+                if ($this->payments()->where('status', 'paid')->exists()) {
+                    return true;
+                }
+            } catch (\Throwable $e) {
+                // اگر جدول payments هنوز آماده نبود از بررسی زمانی استفاده می‌شود
+            }
+        }
+
+        // ۲. اگر فاصله تاریخ ثبت‌نام تا تاریخ انقضا بیش از ۱۵ روز باشد (مثل تمدید دستی)
         if ($this->created_at && $this->created_at->diffInDays($this->expires_at, false) > 15) {
             return true;
         }
 
-        // ۲. اگر روزهای باقی‌مانده بیش از ۱۴ روز باشد (مانند تمدید ۱ ماهه، ۳ ماهه یا ۱ ساله)
+        // ۳. اگر روزهای باقی‌مانده بیش از ۱۴ روز باشد
         if ($this->trialDaysRemaining() > 14) {
             return true;
         }
@@ -87,8 +117,14 @@ class User extends Authenticatable
 
     public function trialDaysRemaining(): int
     {
-        if (!$this->expires_at) return 0;
-        return max(0, (int) now()->diffInDays($this->expires_at, false));
+        if (!$this->expires_at) {
+            return 0;
+        }
+        $seconds = now()->diffInSeconds($this->expires_at, false);
+        if ($seconds <= 0) {
+            return 0;
+        }
+        return (int) ceil($seconds / 86400);
     }
 
     /**

@@ -14,6 +14,7 @@ return [
         'https://www.talalive.ir',
     ],
     'heartbeat_interval_seconds' => (int) env('TV_HEARTBEAT_INTERVAL', 30),
+    'max_active_devices'         => (int) env('TV_MAX_ACTIVE_DEVICES', 2),
     'render_mode'                => env('TV_RENDER_MODE', 'web'), // web | native | auto
 ];
 

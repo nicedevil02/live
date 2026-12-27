@@ -34,7 +34,7 @@ class UserController extends Controller
             'action'      => 'approve_user',
             'entity_type' => 'user',
             'entity_id'   => (string) $user->id,
-            'payload'     => json_encode(['username' => $user->username]),
+            'payload'     => ['username' => $user->username],
             'created_at'  => now(),
         ]);
 
@@ -56,7 +56,7 @@ class UserController extends Controller
             'action'      => $user->is_approved ? 'activate_user' : 'suspend_user',
             'entity_type' => 'user',
             'entity_id'   => (string) $user->id,
-            'payload'     => json_encode(['username' => $user->username, 'is_approved' => $user->is_approved]),
+            'payload'     => ['username' => $user->username, 'is_approved' => $user->is_approved],
             'created_at'  => now(),
         ]);
 
@@ -82,11 +82,17 @@ class UserController extends Controller
 
         switch ($actionType) {
             case 'set_days':
-            case 'add_days':
                 $days = (int) $request->input('days', 14);
                 $days = max(1, min(5000, $days));
                 $newExpire = now()->addDays($days);
                 $note = "تنظیم مدت زمان باقیمانده به {$days} روز";
+                break;
+
+            case 'add_days':
+                $days = (int) $request->input('days', 14);
+                $days = max(1, min(5000, $days));
+                $newExpire = $baseDate->copy()->addDays($days);
+                $note = "افزودن {$days} روز به اعتبار اشتراک";
                 break;
 
             case 'add_months':
@@ -123,22 +129,24 @@ class UserController extends Controller
                 return back()->withErrors(['action_type' => 'نوع عملیات تمدید نامعتبر است.']);
         }
 
-        $user->update([
-            'expires_at'  => $newExpire,
-            'is_approved' => ($actionType !== 'expire_now'),
-        ]);
+        // در حالت expire_now وضعیت is_approved تغییر نمی‌کند تا کاربر بتواند وارد صفحه تمدید شود و آنلاین پرداخت کند
+        $updateData = ['expires_at' => $newExpire];
+        if ($actionType !== 'expire_now') {
+            $updateData['is_approved'] = true;
+        }
+        $user->update($updateData);
 
         AuditLog::create([
-            'id'          => 'log-' . now()->timestamp . rand(100, 999),
+            'id'          => 'log-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
             'actor'       => auth()->user()->name,
             'action'      => 'update_subscription',
             'entity_type' => 'user',
             'entity_id'   => (string) $user->id,
-            'payload'     => json_encode([
+            'payload'     => [
                 'action_type'    => $actionType,
                 'note'           => $note,
-                'new_expires_at' => $newExpire ? $newExpire->toISOString() : 'lifetime'
-            ]),
+                'new_expires_at' => $newExpire ? $newExpire->toISOString() : 'lifetime',
+            ],
             'created_at'  => now(),
         ]);
 
@@ -186,7 +194,7 @@ class UserController extends Controller
             'action'      => 'impersonate_user',
             'entity_type' => 'user',
             'entity_id'   => (string) $targetUser->id,
-            'payload'     => json_encode(['target_username' => $targetUser->username]),
+            'payload'     => ['target_username' => $targetUser->username],
             'created_at'  => now(),
         ]);
 
@@ -212,7 +220,7 @@ class UserController extends Controller
                     'action'      => 'leave_impersonate',
                     'entity_type' => 'user',
                     'entity_id'   => (string) $superAdmin->id,
-                    'payload'     => json_encode(['restored_admin' => $superAdmin->username]),
+                    'payload'     => ['restored_admin' => $superAdmin->username],
                     'created_at'  => now(),
                 ]);
 
@@ -243,7 +251,7 @@ class UserController extends Controller
             'action'      => 'change_user_password',
             'entity_type' => 'user',
             'entity_id'   => (string) $user->id,
-            'payload'     => json_encode(['username' => $user->username]),
+            'payload'     => ['username' => $user->username],
             'created_at'  => now(),
         ]);
 
@@ -265,7 +273,7 @@ class UserController extends Controller
             'action'      => 'delete_user',
             'entity_type' => 'user',
             'entity_id'   => (string) $id,
-            'payload'     => json_encode(['name' => $name]),
+            'payload'     => ['name' => $name],
             'created_at'  => now(),
         ]);
 

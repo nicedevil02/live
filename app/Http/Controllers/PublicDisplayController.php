@@ -31,8 +31,8 @@ class PublicDisplayController extends Controller
             return response($this->renderTvAccountNoticeHtml(
                 'حساب در انتظار تایید مدیریت',
                 'حساب کاربری این گالری هنوز توسط مدیریت سامانه تایید نشده است. پس از تایید، تابلو به‌صورت خودکار فعال می‌شود.',
-                'https://talalive.ir/admin',
-                'پنل مدیریت: talalive.ir/admin',
+                'https://talalive.ir/admin/login',
+                'پنل مدیریت: talalive.ir/admin/login',
                 '#f59e0b'
             ), 403, [
                 'X-Robots-Tag' => 'noindex, follow',
@@ -76,6 +76,7 @@ class PublicDisplayController extends Controller
                             'webview_version' => mb_substr($ua, 0, 255, 'UTF-8'),
                             'last_seen_at'    => now(),
                         ]);
+                        \App\Models\TvDevice::enforceDeviceLimit($user->id);
                     }
                 } catch (\Throwable $e) {
                     \Log::warning('Direct TV auto-touch failed: ' . $e->getMessage());
@@ -609,6 +610,10 @@ class PublicDisplayController extends Controller
             'last_seen_at' => now(),
         ]);
 
+        // اعمال سقف هم‌زمانی نمایشگرها و نگهداری آخرین ۲ نمایشگر فعال
+        $revokedCount = \App\Models\TvDevice::enforceDeviceLimit($user->id);
+        $device->setAttribute('revoked_older_count', $revokedCount);
+
         DB::table('tv_sessions')->where('session_code', $sessionCode)->update([
             'is_paired'       => true,
             'paired_user_id'  => $user->id,
@@ -955,11 +960,17 @@ class PublicDisplayController extends Controller
             $user->save();
         }
 
-        $this->attachDevice($user, $sessionCode, $activationCode);
+        $device = $this->attachDevice($user, $sessionCode, $activationCode);
+        $revokedCount = (int) ($device->getAttribute('revoked_older_count') ?? 0);
+        $maxDevices = (int) config('tv.max_active_devices', 2);
+        $msg = 'تلویزیون با موفقیت متصل شد و هم‌اکنون تابلوی اختصاصی شما را نمایش می‌دهد.';
+        if ($revokedCount > 0) {
+            $msg .= " (با توجه به سقف {$maxDevices} نمایشگر، اتصال قدیمی‌ترین نمایشگر لغو شد.)";
+        }
 
         return response()->json([
             'success' => true,
-            'message' => 'تلویزیون با موفقیت متصل شد و هم‌اکنون تابلوی اختصاصی شما را نمایش می‌دهد.'
+            'message' => $msg,
         ]);
     }
 
@@ -1038,9 +1049,15 @@ class PublicDisplayController extends Controller
                 $user->save();
             }
 
-            $this->attachDevice($user, $sessionCode, $cleanCode);
+            $device = $this->attachDevice($user, $sessionCode, $cleanCode);
+            $revokedCount = (int) ($device->getAttribute('revoked_older_count') ?? 0);
+            $maxDevices = (int) config('tv.max_active_devices', 2);
+            $msg = 'تلویزیون مغازه با موفقیت به تابلوی گالری شما متصل شد!';
+            if ($revokedCount > 0) {
+                $msg .= " (با توجه به سقف {$maxDevices} نمایشگر، اتصال قدیمی‌ترین نمایشگر لغو شد.)";
+            }
 
-            return redirect()->route('admin.dashboard')->with('success_pair', 'تلویزیون مغازه با موفقیت به تابلوی گالری شما متصل شد! 🎉');
+            return redirect()->route('admin.dashboard')->with('success_pair', $msg);
         }
 
         // اگر کاربر هنوز لاگین نکرده باشد، کد را در سشن نگه می‌داریم و به صفحه لاگین می‌فرستیم

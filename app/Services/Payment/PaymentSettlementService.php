@@ -3,6 +3,7 @@
 namespace App\Services\Payment;
 
 use App\Models\AuditLog;
+use App\Models\Coupon;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\AdminBotNotificationService;
@@ -48,37 +49,59 @@ class PaymentSettlementService
                 ];
             }
 
-            $existingMeta = is_array($lockedPayment->metadata) ? $lockedPayment->metadata : [];
-            $lockedPayment->update([
-                'status'       => 'paid',
-                'reference_id' => $verifyResult['reference_id'] ?? null,
-                'card_pan'     => $verifyResult['card_pan'] ?? null,
-                'paid_at'      => now(),
-                'metadata'     => array_merge($existingMeta, [
-                    'verify'          => $verifyResult,
-                    'settled_source'  => $source,
-                    'last_inquiry_at' => now()->toIso8601String(),
-                ]),
-            ]);
-
             $user = User::where('id', $lockedPayment->user_id)->lockForUpdate()->first();
-            $planDays = $lockedPayment->plan ? (int) $lockedPayment->plan->duration_days : 30;
+            $planDays = $lockedPayment->plan_duration_days
+                ? (int) $lockedPayment->plan_duration_days
+                : ($lockedPayment->plan ? (int) $lockedPayment->plan->duration_days : 30);
             $shamsiExpiry = '---';
+            $now = now();
 
             if ($user) {
                 if ($user->expires_at && $user->expires_at->isFuture()) {
                     $user->expires_at = $user->expires_at->copy()->addDays($planDays);
                 } else {
-                    $user->expires_at = now()->addDays($planDays);
+                    $user->expires_at = $now->copy()->addDays($planDays);
                 }
                 $user->is_approved = true;
                 $user->save();
                 $shamsiExpiry = User::toJalali($user->expires_at, false);
             }
 
-            if ($lockedPayment->coupon) {
-                $lockedPayment->coupon->increment('used_count');
+            $existingMeta = is_array($lockedPayment->metadata) ? $lockedPayment->metadata : [];
+            $lockedPayment->update([
+                'status'             => 'paid',
+                'reference_id'       => $verifyResult['reference_id'] ?? null,
+                'card_pan'           => $verifyResult['card_pan'] ?? null,
+                'paid_at'            => $now,
+                'last_inquiry_at'    => $now,
+                'expires_at_after'   => $user?->expires_at,
+                'plan_name'          => $lockedPayment->plan_name ?: $lockedPayment->plan?->name,
+                'plan_price'         => $lockedPayment->plan_price ?? $lockedPayment->plan?->price ?? ((int) $lockedPayment->amount + (int) $lockedPayment->discount_amount),
+                'plan_duration_days' => $lockedPayment->plan_duration_days ?: ($lockedPayment->plan ? (int) $lockedPayment->plan->duration_days : $planDays),
+                'metadata'           => array_merge($existingMeta, [
+                    'verify'          => $verifyResult,
+                    'settled_source'  => $source,
+                    'last_inquiry_at' => $now->toIso8601String(),
+                ]),
+            ]);
+
+            if ($lockedPayment->coupon_id) {
+                $coupon = Coupon::where('id', $lockedPayment->coupon_id)->lockForUpdate()->first();
+                if ($coupon) {
+                    $coupon->increment('used_count');
+                    if ($coupon->usage_limit && $coupon->used_count > $coupon->usage_limit) {
+                        Log::warning('Coupon usage_limit exceeded during concurrent settlement.', [
+                            'coupon_id'  => $coupon->id,
+                            'code'       => $coupon->code,
+                            'used_count' => $coupon->used_count,
+                            'limit'      => $coupon->usage_limit,
+                            'payment_id' => $lockedPayment->id,
+                        ]);
+                    }
+                }
             }
+
+            $planLabel = $lockedPayment->plan_name ?: $lockedPayment->plan?->name;
 
             AuditLog::create([
                 'id'          => 'pay-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
@@ -86,14 +109,14 @@ class PaymentSettlementService
                 'action'      => $source === 'zibal_reconcile' ? 'subscription_reconciled_online' : 'subscription_purchased_online',
                 'entity_type' => 'payment',
                 'entity_id'   => (string) $lockedPayment->id,
-                'payload'     => json_encode([
-                    'plan'         => $lockedPayment->plan?->name,
+                'payload'     => [
+                    'plan'         => $planLabel,
                     'amount'       => $lockedPayment->amount,
                     'reference_id' => $lockedPayment->reference_id,
                     'gateway'      => $lockedPayment->gateway,
                     'source'       => $source,
                     'new_expiry'   => $user?->expires_at?->toDateTimeString(),
-                ], JSON_UNESCAPED_UNICODE),
+                ],
                 'created_at'  => now(),
             ]);
 
@@ -102,14 +125,14 @@ class PaymentSettlementService
                 'payment_id'   => $lockedPayment->id,
                 'user_id'      => $lockedPayment->user_id,
                 'notify'       => [
-                    'invoice_no'   => $lockedPayment->invoice_no,
-                    'user_phone'   => $user?->phone ?? '',
-                    'user_name'    => $user?->name ?? 'طلافروشی',
-                    'plan_name'    => $lockedPayment->plan?->name ?? 'اشتراک طلالایو',
-                    'amount'       => (int) $lockedPayment->amount,
-                    'reference_id' => (string) ($lockedPayment->reference_id ?? '---'),
-                    'shamsi_expiry'=> $shamsiExpiry,
-                    'source'       => $source,
+                    'invoice_no'    => $lockedPayment->invoice_no,
+                    'user_phone'    => $user?->phone ?? '',
+                    'user_name'     => $user?->name ?? 'طلافروشی',
+                    'plan_name'     => $planLabel ?? 'اشتراک طلالایو',
+                    'amount'        => (int) $lockedPayment->amount,
+                    'reference_id'  => (string) ($lockedPayment->reference_id ?? '---'),
+                    'shamsi_expiry' => $shamsiExpiry,
+                    'source'        => $source,
                 ],
             ];
         });
@@ -195,10 +218,13 @@ class PaymentSettlementService
                     ];
                 }
 
+                $msg = $verify['message'] ?? 'تایید نهایی تراکنش در زیبال ناموفق بود.';
+                $this->recordInquiryAnomaly($payment, $inquiry, 'verify_failed', $msg);
+
                 return [
                     'outcome' => 'verify_failed',
                     'status'  => $zibalStatus,
-                    'message' => $verify['message'] ?? 'تایید نهایی تراکنش در زیبال ناموفق بود.',
+                    'message' => $msg,
                 ];
             }
 
@@ -210,7 +236,9 @@ class PaymentSettlementService
                         'expected'   => $expectedRials,
                         'received'   => $inquiry['amount_rials'] ?? null,
                     ]);
-                    return ['outcome' => 'mismatch', 'status' => 1, 'message' => 'مبلغ استعلام‌شده از زیبال با فاکتور مطابقت ندارد.'];
+                    $msg = 'مبلغ استعلام‌شده از زیبال با فاکتور مطابقت ندارد.';
+                    $this->recordInquiryAnomaly($payment, $inquiry, 'amount_mismatch', $msg);
+                    return ['outcome' => 'mismatch', 'status' => 1, 'message' => $msg];
                 }
 
                 if (!empty($inquiry['order_id']) && !hash_equals((string) $payment->invoice_no, (string) $inquiry['order_id'])) {
@@ -219,12 +247,16 @@ class PaymentSettlementService
                         'expected'   => (string) $payment->invoice_no,
                         'received'   => (string) $inquiry['order_id'],
                     ]);
-                    return ['outcome' => 'mismatch', 'status' => 1, 'message' => 'شماره سفارش استعلام‌شده با فاکتور مطابقت ندارد.'];
+                    $msg = 'شماره سفارش استعلام‌شده با فاکتور مطابقت ندارد.';
+                    $this->recordInquiryAnomaly($payment, $inquiry, 'order_id_mismatch', $msg);
+                    return ['outcome' => 'mismatch', 'status' => 1, 'message' => $msg];
                 }
 
                 $refNumber = trim((string) ($inquiry['ref_number'] ?? ''));
                 if ($refNumber === '') {
-                    return ['outcome' => 'error', 'status' => 1, 'message' => 'کد مرجع (refNumber) در پاسخ استعلام زیبال وجود ندارد.'];
+                    $msg = 'کد مرجع (refNumber) در پاسخ استعلام زیبال وجود ندارد.';
+                    $this->recordInquiryAnomaly($payment, $inquiry, 'missing_ref_number', $msg);
+                    return ['outcome' => 'error', 'status' => 1, 'message' => $msg];
                 }
 
                 $settled = $this->settlePaidPayment($payment, [
@@ -248,13 +280,15 @@ class PaymentSettlementService
                     if (!$locked || $locked->status !== 'pending') {
                         return;
                     }
+                    $now = now();
                     $meta = is_array($locked->metadata) ? $locked->metadata : [];
-                    $meta['last_inquiry_at'] = now()->toIso8601String();
+                    $meta['last_inquiry_at'] = $now->toIso8601String();
                     $meta['zibal_inquiry'] = $inquiry['raw'] ?? ['status' => $zibalStatus];
                     $locked->update([
-                        'status'      => 'failed',
-                        'description' => "استعلام زیبال: {$statusLabel}",
-                        'metadata'    => $meta,
+                        'status'          => 'failed',
+                        'last_inquiry_at' => $now,
+                        'description'     => "استعلام زیبال: {$statusLabel}",
+                        'metadata'        => $meta,
                     ]);
                 });
 
@@ -269,13 +303,15 @@ class PaymentSettlementService
                     if (!$locked || $locked->status !== 'pending') {
                         return;
                     }
+                    $now = now();
                     $meta = is_array($locked->metadata) ? $locked->metadata : [];
-                    $meta['last_inquiry_at'] = now()->toIso8601String();
+                    $meta['last_inquiry_at'] = $now->toIso8601String();
                     $meta['zibal_inquiry'] = $inquiry['raw'] ?? ['status' => $zibalStatus];
                     $locked->update([
-                        'status'      => 'failed',
-                        'description' => 'زمان پرداخت در درگاه زیبال منقضی شد.',
-                        'metadata'    => $meta,
+                        'status'          => 'failed',
+                        'last_inquiry_at' => $now,
+                        'description'     => 'زمان پرداخت در درگاه زیبال منقضی شد.',
+                        'metadata'        => $meta,
                     ]);
                 });
 
@@ -308,9 +344,13 @@ class PaymentSettlementService
                         ];
                     }
 
-                    $meta['last_inquiry_at'] = now()->toIso8601String();
+                    $now = now();
+                    $meta['last_inquiry_at'] = $now->toIso8601String();
                     $meta['zibal_inquiry'] = $inquiry['raw'] ?? ['status' => $zibalStatus];
-                    $locked->update(['metadata' => $meta]);
+                    $locked->update([
+                        'last_inquiry_at' => $now,
+                        'metadata'        => $meta,
+                    ]);
                 });
 
                 if ($shouldNotify) {
@@ -327,12 +367,12 @@ class PaymentSettlementService
                         'action'      => 'payment_reversal_alert',
                         'entity_type' => 'payment',
                         'entity_id'   => (string) $payment->id,
-                        'payload'     => json_encode([
+                        'payload'     => [
                             'invoice_no'   => $payment->invoice_no,
                             'zibal_status' => $zibalStatus,
                             'label'        => $statusLabel,
                             'amount'       => $payment->amount,
-                        ], JSON_UNESCAPED_UNICODE),
+                        ],
                         'created_at'  => now(),
                     ]);
 
@@ -368,13 +408,80 @@ class PaymentSettlementService
         return ['outcome' => 'unchanged', 'status' => $zibalStatus, 'message' => "وضعیت در زیبال: {$statusLabel}"];
     }
 
+    protected function recordInquiryAnomaly(Payment $payment, array $inquiry, string $anomalyKey, string $message): void
+    {
+        $shouldNotify = false;
+        $now = now();
+
+        DB::transaction(function () use ($payment, $inquiry, $anomalyKey, $message, $now, &$shouldNotify) {
+            $locked = Payment::where('id', $payment->id)->lockForUpdate()->first();
+            if (!$locked) {
+                return;
+            }
+            $meta = is_array($locked->metadata) ? $locked->metadata : [];
+            $prevKey = $meta['inquiry_anomaly']['key'] ?? null;
+            if ($prevKey !== $anomalyKey) {
+                $shouldNotify = true;
+                $meta['inquiry_anomaly'] = [
+                    'key'         => $anomalyKey,
+                    'message'     => $message,
+                    'detected_at' => $now->toIso8601String(),
+                ];
+            }
+            $meta['last_inquiry_at'] = $now->toIso8601String();
+            if (!empty($inquiry['raw'])) {
+                $meta['zibal_inquiry'] = $inquiry['raw'];
+            }
+            $locked->update([
+                'last_inquiry_at' => $now,
+                'metadata'        => $meta,
+            ]);
+        });
+
+        if (!$shouldNotify) {
+            return;
+        }
+
+        AuditLog::create([
+            'id'          => 'anom-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
+            'actor'       => 'سیستم پایش زیبال',
+            'action'      => 'payment_inquiry_anomaly',
+            'entity_type' => 'payment',
+            'entity_id'   => (string) $payment->id,
+            'payload'     => [
+                'invoice_no' => $payment->invoice_no,
+                'anomaly'    => $anomalyKey,
+                'message'    => $message,
+                'amount'     => $payment->amount,
+            ],
+            'created_at'  => $now,
+        ]);
+
+        try {
+            $msg = implode("\n", [
+                '⚠️ ناهنجاری در استعلام پرداخت زیبال',
+                "فاکتور: {$payment->invoice_no}",
+                'مشتری: ' . ($payment->user?->name ?? 'نامشخص') . ' (' . ($payment->user?->phone ?? '---') . ')',
+                'مبلغ: ' . number_format((int) $payment->amount) . ' تومان',
+                "علت: {$message}",
+            ]);
+            $this->botNotificationService->sendToActivePlatforms($msg);
+        } catch (\Throwable $e) {
+            Log::warning('Zibal anomaly alert bot notification failed: ' . $e->getMessage());
+        }
+    }
+
     protected function touchLastInquiry(Payment $payment, array $inquiry): void
     {
+        $now = now();
         $meta = is_array($payment->metadata) ? $payment->metadata : [];
-        $meta['last_inquiry_at'] = now()->toIso8601String();
+        $meta['last_inquiry_at'] = $now->toIso8601String();
         if (!empty($inquiry['raw'])) {
             $meta['zibal_inquiry'] = $inquiry['raw'];
         }
-        $payment->update(['metadata' => $meta]);
+        $payment->update([
+            'last_inquiry_at' => $now,
+            'metadata'        => $meta,
+        ]);
     }
 }

@@ -24,6 +24,8 @@
         $directBoardUrl = url('/' . auth()->user()->username);
         $directBoardDisplay = preg_replace('#^https?://#i', '', $directBoardUrl);
         $activeDevicesCount = $devices->whereNull('revoked_at')->count();
+        $maxDevices = (int) config('tv.max_active_devices', 2);
+        $isSuperAdminUser = (bool) (auth()->user()->is_super_admin ?? false);
     @endphp
     {{-- هاب یکپارچه مدیریت و اتصال تلویزیون‌های گالری --}}
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm">
@@ -37,7 +39,7 @@
                     <div class="flex items-center gap-2.5 flex-wrap">
                         <h2 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">تلویزیون‌های من</h2>
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black {{ $activeDevicesCount > 0 ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' }}">
-                            {{ $activeDevicesCount }} نمایشگر فعال
+                            {{ $isSuperAdminUser ? "{$activeDevicesCount} نمایشگر فعال" : "{$activeDevicesCount} / {$maxDevices} نمایشگر فعال" }}
                         </span>
                         <button @click="openWizard()" type="button" class="px-3 py-1 rounded-full text-[11px] font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 transition-colors cursor-pointer">
                             راهنمای گام‌به‌گام اتصال

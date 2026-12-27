@@ -8,6 +8,7 @@ use App\Models\Coupon;
 use App\Models\Payment;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
+use App\Services\AdminBotNotificationService;
 use App\Services\Payment\CouponService;
 use App\Services\Payment\PaymentService;
 use App\Services\Payment\PaymentSettlementService;
@@ -135,25 +136,21 @@ class SubscriptionController extends Controller
             try {
                 if (DB::table('coupons')->count() === 0) {
                     DB::table('coupons')->insert([
-                        'code'         => 'TALALIVE10',
-                        'title'        => 'تخفیف ۱۰ درصدی راه‌اندازی طلالایو',
-                        'type'         => 'percent',
-                        'value'        => 10,
-                        'min_amount'   => 500000,
-                        'max_discount' => 500000,
-                        'usage_limit'  => 1000,
-                        'used_count'   => 0,
-                        'is_active'    => true,
-                        'created_at'   => now(),
-                        'updated_at'   => now(),
-                    ]);
-                }
-
-                // درج اولیه کوپن‌های خوش‌آمد فقط در صورت نبودن (بدون بازنویسی تغییرات ادمین)
-                foreach (['WELCOME72', 'WELCOME48'] as $welcomeCode) {
-                    if (!DB::table('coupons')->where('code', $welcomeCode)->exists()) {
-                        DB::table('coupons')->insert([
-                            'code'         => $welcomeCode,
+                        [
+                            'code'         => 'TALALIVE10',
+                            'title'        => 'تخفیف ۱۰ درصدی راه‌اندازی طلالایو',
+                            'type'         => 'percent',
+                            'value'        => 10,
+                            'min_amount'   => 500000,
+                            'max_discount' => 500000,
+                            'usage_limit'  => 1000,
+                            'used_count'   => 0,
+                            'is_active'    => true,
+                            'created_at'   => now(),
+                            'updated_at'   => now(),
+                        ],
+                        [
+                            'code'         => 'WELCOME72',
                             'title'        => 'تخفیف ویژه ۷۲ ساعت اول ثبت‌نام گالری',
                             'type'         => 'fixed',
                             'value'        => 740000,
@@ -164,8 +161,21 @@ class SubscriptionController extends Controller
                             'is_active'    => true,
                             'created_at'   => now(),
                             'updated_at'   => now(),
-                        ]);
-                    }
+                        ],
+                        [
+                            'code'         => 'WELCOME48',
+                            'title'        => 'تخفیف ویژه ۷۲ ساعت اول ثبت‌نام گالری',
+                            'type'         => 'fixed',
+                            'value'        => 740000,
+                            'min_amount'   => 4000000,
+                            'max_discount' => 740000,
+                            'usage_limit'  => null,
+                            'used_count'   => 0,
+                            'is_active'    => true,
+                            'created_at'   => now(),
+                            'updated_at'   => now(),
+                        ],
+                    ]);
                 }
             } catch (\Throwable $e) {
                 $ok = false;
@@ -238,8 +248,12 @@ class SubscriptionController extends Controller
     /**
      * ثبت فیش واریزی کارت به کارت و ایجاد فاکتور در انتظار تایید
      */
-    public function submitReceipt(Request $request, CouponService $couponService, SmsService $smsService)
-    {
+    public function submitReceipt(
+        Request $request,
+        CouponService $couponService,
+        SmsService $smsService,
+        AdminBotNotificationService $botNotificationService
+    ) {
         $this->ensureTablesExist();
 
         $request->validate([
@@ -249,11 +263,13 @@ class SubscriptionController extends Controller
             'reference_id'  => ['nullable', 'string', 'max:50'],
             'coupon_code'   => ['nullable', 'string', 'max:50'],
             'description'   => ['nullable', 'string', 'max:1000'],
+            'accept_terms'  => ['accepted'],
         ], [
             'plan_id.required'       => 'لطفاً پلن مورد نظر خود را انتخاب فرمایید.',
             'receipt_image.required' => 'لطفاً تصویر فیش یا رسید واریزی را پیوست نمایید.',
             'receipt_image.mimes'    => 'فرمت فایل انتخابی باید یکی از فرمت‌های JPG، PNG، WEBP یا PDF باشد.',
             'receipt_image.max'      => 'حداکثر حجم مجاز برای تصویر فیش ۵ مگابایت است.',
+            'accept_terms.accepted'  => 'برای ثبت فیش واریزی، مطالعه و پذیرش قوانین استفاده الزامی است.',
         ]);
 
         $user = Auth::user();
@@ -263,61 +279,167 @@ class SubscriptionController extends Controller
         $discountAmount = 0;
         $couponId = null;
 
-        // بررسی و اعمال کد تخفیف در صورت ارسال
-        if ($request->filled('coupon_code')) {
-            $couponResult = $couponService->applyCoupon($request->coupon_code, $baseAmount, $user);
-            if ($couponResult['success']) {
-                $discountAmount = $couponResult['discount_amount'];
-                $couponId = $couponResult['coupon']->id;
+        // بررسی سخت‌گیرانه کد تخفیف (جلوگیری از نادیده‌گرفتن بی‌صدای کد نامعتبر)
+        $rawCoupon = trim((string) $request->input('coupon_code', ''));
+        if ($rawCoupon !== '') {
+            $couponResult = $couponService->applyCoupon($rawCoupon, $baseAmount, $user, false);
+            if (!$couponResult['success']) {
+                return back()->withInput()->with('error', $couponResult['message'] ?? 'کد تخفیف واردشده معتبر نیست.');
             }
+            $discountAmount = (int) $couponResult['discount_amount'];
+            $couponId = $couponResult['coupon']->id;
         }
 
         $finalAmount = max(0, $baseAmount - $discountAmount);
 
-        // آپلود و ذخیره‌سازی تصویر فیش
+        // تعیین پسوند امن بر اساس MIME واقعی فایل و ذخیره در مسیر خصوصی غیرعمومی
         $file = $request->file('receipt_image');
-        $ext = $file->getClientOriginalExtension() ?: 'jpg';
-        $filename = 'receipt_' . time() . '_' . bin2hex(random_bytes(6)) . '.' . $ext;
-
-        $publicDir = public_path('uploads/receipts');
-        $publicHtmlDir = base_path('public_html/uploads/receipts');
-
-        if (!is_dir($publicDir)) {
-            @mkdir($publicDir, 0755, true);
-        }
-        if (!is_dir($publicHtmlDir)) {
-            @mkdir($publicHtmlDir, 0755, true);
+        $guessedExt = strtolower((string) $file->guessExtension());
+        $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
+        if (!in_array($guessedExt, $allowedExts, true)) {
+            return back()->withInput()->with('error', 'فرمت واقعی فایل فیش معتبر نیست. فقط JPG، PNG، WEBP یا PDF مجاز است.');
         }
 
-        $file->move($publicDir, $filename);
-        if (is_dir($publicHtmlDir) && realpath($publicDir) !== realpath($publicHtmlDir)) {
-            @copy($publicDir . DIRECTORY_SEPARATOR . $filename, $publicHtmlDir . DIRECTORY_SEPARATOR . $filename);
+        $filename = 'receipt_' . time() . '_' . bin2hex(random_bytes(8)) . '.' . $guessedExt;
+        $privateDir = storage_path('app/private/receipts');
+        if (!is_dir($privateDir)) {
+            @mkdir($privateDir, 0750, true);
         }
 
-        $receiptRelativePath = 'uploads/receipts/' . $filename;
+        $file->move($privateDir, $filename);
+        $receiptRelativePath = 'private/receipts/' . $filename;
 
-        // ایجاد رکورد پرداخت در وضعیت در انتظار تایید
+        // ایجاد رکورد پرداخت در وضعیت در انتظار تایید همراه با اسنپ‌شات پلن و پذیرش قوانین
         $payment = Payment::create([
-            'invoice_no'      => Payment::generateInvoiceNo(),
-            'user_id'         => $user->id,
-            'plan_id'         => $plan->id,
-            'coupon_id'       => $couponId,
-            'amount'          => $finalAmount,
-            'discount_amount' => $discountAmount,
-            'gateway'         => 'card_to_card',
-            'status'          => 'pending',
-            'receipt_path'    => $receiptRelativePath,
-            'card_pan'        => $request->input('card_pan'),
-            'reference_id'    => $request->input('reference_id'),
-            'ip_address'      => $request->ip(),
-            'description'     => $request->input('description') ?: "واریز کارت به کارت برای {$plan->name} توسط {$user->name}",
-            'metadata'        => [
-                'submitted_at' => now()->toDateTimeString(),
-                'client_ua'    => $request->userAgent(),
+            'invoice_no'         => Payment::generateInvoiceNo(),
+            'user_id'            => $user->id,
+            'plan_id'            => $plan->id,
+            'plan_name'          => $plan->name,
+            'plan_price'         => $baseAmount,
+            'plan_duration_days' => (int) $plan->duration_days,
+            'coupon_id'          => $couponId,
+            'amount'             => $finalAmount,
+            'discount_amount'    => $discountAmount,
+            'gateway'            => 'card_to_card',
+            'status'             => 'pending',
+            'receipt_path'       => $receiptRelativePath,
+            'card_pan'           => $request->filled('card_pan') ? trim((string) $request->input('card_pan')) : null,
+            'reference_id'       => $request->filled('reference_id') ? trim((string) $request->input('reference_id')) : null,
+            'ip_address'         => $request->ip(),
+            'description'        => $request->input('description') ?: "واریز کارت به کارت برای {$plan->name} توسط {$user->name}",
+            'metadata'           => [
+                'submitted_at'      => now()->toIso8601String(),
+                'client_ua'         => $request->userAgent(),
+                'terms_version'     => '1.0',
+                'terms_accepted_at' => now()->toIso8601String(),
+                'terms_accepted_ip' => $request->ip(),
             ],
         ]);
 
+        AuditLog::create([
+            'id'          => 'rcpt-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
+            'actor'       => $user->name ?? $user->phone ?? 'کاربر',
+            'action'      => 'card_receipt_submitted',
+            'entity_type' => 'payment',
+            'entity_id'   => (string) $payment->id,
+            'payload'     => [
+                'invoice_no'   => $payment->invoice_no,
+                'plan'         => $plan->name,
+                'amount'       => $finalAmount,
+                'reference_id' => $payment->reference_id,
+            ],
+            'created_at'  => now(),
+        ]);
+
+        // ثبت اعلان سیستمی و ارسال فوری به ربات‌های فعال ادمین (بله / تلگرام)
+        try {
+            $smsService->notifyAdminPayment(
+                $user->name ?? 'طلافروشی',
+                $user->phone ?? '',
+                $plan->name,
+                $finalAmount,
+                $payment->reference_id ?: $payment->invoice_no
+            );
+        } catch (\Throwable $e) {
+            Log::warning('Receipt SMS log failed: ' . $e->getMessage());
+        }
+
+        try {
+            $adminMsg = implode("\n", [
+                '🧾 فیش واریزی کارت‌به‌کارت جدید ثبت شد',
+                "فاکتور: {$payment->invoice_no}",
+                "مشتری: {$user->name} ({$user->phone})",
+                "بسته: {$plan->name}",
+                'مبلغ: ' . number_format($finalAmount) . ' تومان',
+                'کد پیگیری: ' . ($payment->reference_id ?: 'ثبت نشده'),
+                'بررسی و تایید: ' . route('admin.transactions.index'),
+            ]);
+            app()->terminating(function () use ($botNotificationService, $adminMsg) {
+                try {
+                    $botNotificationService->sendToActivePlatforms($adminMsg);
+                } catch (\Throwable $e) {
+                    Log::warning('Receipt bot notification failed: ' . $e->getMessage());
+                }
+            });
+        } catch (\Throwable $e) {
+            Log::warning('Receipt bot notification setup failed: ' . $e->getMessage());
+        }
+
         return back()->with('success', 'تصویر فیش واریزی با شماره فاکتور ' . $payment->invoice_no . ' با موفقیت ثبت شد و در صف تایید مدیریت قرار گرفت. پس از بررسی، اشتراک شما بلافاصله فعال خواهد شد.');
+    }
+
+    /**
+     * دانلود/نمایش امن فیش بانکی فقط برای صاحب فاکتور یا سوپرادمین
+     */
+    public function receipt(Payment $payment)
+    {
+        $user = Auth::user();
+        if ((int) $payment->user_id !== (int) $user->id && !$user->is_super_admin) {
+            abort(403, 'شما دسترسی به مشاهده این فیش را ندارید.');
+        }
+
+        if (!$payment->receipt_path) {
+            abort(404, 'فیشی برای این فاکتور ثبت نشده است.');
+        }
+
+        $safeName = basename(str_replace('\\', '/', $payment->receipt_path));
+        if ($safeName === '' || $safeName === '.' || $safeName === '..') {
+            abort(404, 'فایل فیش یافت نشد.');
+        }
+
+        $candidates = [
+            storage_path('app/private/receipts/' . $safeName),
+            base_path('public_html/uploads/receipts/' . $safeName),
+            public_path('uploads/receipts/' . $safeName),
+        ];
+
+        $foundPath = null;
+        foreach ($candidates as $candidate) {
+            if (is_file($candidate) && is_readable($candidate)) {
+                $foundPath = $candidate;
+                break;
+            }
+        }
+
+        if (!$foundPath) {
+            abort(404, 'فایل فیش روی سرور یافت نشد.');
+        }
+
+        $ext = strtolower(pathinfo($foundPath, PATHINFO_EXTENSION));
+        $mime = match ($ext) {
+            'pdf'         => 'application/pdf',
+            'png'         => 'image/png',
+            'webp'        => 'image/webp',
+            'jpg', 'jpeg' => 'image/jpeg',
+            default       => 'application/octet-stream',
+        };
+
+        return response()->file($foundPath, [
+            'Content-Type'           => $mime,
+            'Content-Disposition'    => 'inline; filename="receipt-' . $payment->invoice_no . '.' . ($ext ?: 'jpg') . '"',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control'          => 'private, no-store, max-age=0',
+        ]);
     }
 
     /**
@@ -330,8 +452,9 @@ class SubscriptionController extends Controller
             'plan_id' => ['required', 'exists:subscription_plans,id'],
         ]);
 
-        $plan = SubscriptionPlan::findOrFail($request->plan_id);
-        $result = $couponService->applyCoupon($request->code, $plan->price, Auth::user());
+        $plan = SubscriptionPlan::where('is_active', true)->findOrFail($request->plan_id);
+        $forOnline = $request->input('method', 'online') === 'online';
+        $result = $couponService->applyCoupon($request->code, (int) $plan->price, Auth::user(), $forOnline);
 
         return response()->json($result);
     }
@@ -375,7 +498,7 @@ class SubscriptionController extends Controller
 
         $requestedCoupon = trim((string) $request->query('coupon_code', ''));
         if ($requestedCoupon !== '') {
-            $couponResult = $couponService->applyCoupon($requestedCoupon, $baseAmount, $user);
+            $couponResult = $couponService->applyCoupon($requestedCoupon, $baseAmount, $user, true);
             if ($couponResult['success']) {
                 $discountAmount = (int) $couponResult['discount_amount'];
                 $appliedCouponCode = (string) ($couponResult['coupon']->code ?? $requestedCoupon);
@@ -385,11 +508,12 @@ class SubscriptionController extends Controller
         }
 
         $finalAmount = max(1000, $baseAmount - $discountAmount);
-        $finalAmountRials = $finalAmount * 10;
 
-        $jalaliExpiry = $user->expires_at ? User::toJalali($user->expires_at, false) : 'ثبت نشده';
+        $jalaliExpiry = $user->expires_at ? User::toJalali($user->expires_at, false) : ($user->is_super_admin ? 'نامحدود (مدیر)' : 'نامحدود');
         $baseExpiry = ($user->expires_at && $user->expires_at->isFuture()) ? $user->expires_at->copy() : now();
-        $newJalaliExpiry = User::toJalali($baseExpiry->copy()->addDays((int) $plan->duration_days), false);
+        $newJalaliExpiry = $user->expires_at === null && !$user->is_super_admin
+            ? 'نامحدود'
+            : User::toJalali($baseExpiry->copy()->addDays((int) $plan->duration_days), false);
 
         return view('admin.subscription.review', compact(
             'user',
@@ -399,7 +523,6 @@ class SubscriptionController extends Controller
             'appliedCouponCode',
             'couponNotice',
             'finalAmount',
-            'finalAmountRials',
             'jalaliExpiry',
             'newJalaliExpiry'
         ));
@@ -412,10 +535,15 @@ class SubscriptionController extends Controller
     {
         $this->ensureTablesExist();
 
+        if (!$this->isOnlineGatewayAvailable()) {
+            return redirect()->route('admin.subscription.index')
+                ->with('error', 'درگاه پرداخت آنلاین زیبال در حال حاضر فعال نیست. لطفاً از روش کارت به کارت استفاده کنید.');
+        }
+
         $request->validate([
             'plan_id'      => ['required', 'exists:subscription_plans,id'],
             'gateway'      => ['nullable', 'in:zibal'],
-            'coupon_code'  => ['nullable', 'string'],
+            'coupon_code'  => ['nullable', 'string', 'max:50'],
             'accept_terms' => ['accepted'],
         ], [
             'plan_id.required'      => 'لطفاً پلن مورد نظر خود را انتخاب فرمایید.',
@@ -427,34 +555,51 @@ class SubscriptionController extends Controller
         $plan = SubscriptionPlan::where('is_active', true)->findOrFail($request->plan_id);
         $gateway = 'zibal';
 
+        // جلوگیری از ایجاد فاکتورهای تکراری در اثر کلیک پشت‌سرهم
+        $recentPending = Payment::where('user_id', $user->id)
+            ->where('plan_id', $plan->id)
+            ->where('gateway', 'zibal')
+            ->where('status', 'pending')
+            ->whereNotNull('transaction_id')
+            ->where('created_at', '>=', now()->subSeconds(10))
+            ->exists();
+        if ($recentPending) {
+            return back()->with('error', 'یک درخواست پرداخت برای همین بسته چند ثانیه پیش ثبت شده است. لطفاً چند لحظه صبر کنید یا مجدداً تلاش نمایید.');
+        }
+
         $baseAmount = (int) $plan->price;
         $discountAmount = 0;
         $couponId = null;
 
-        // بررسی کد تخفیف در صورت ارسال
-        if ($request->filled('coupon_code')) {
-            $couponResult = $couponService->applyCoupon($request->coupon_code, $baseAmount, $user);
-            if ($couponResult['success']) {
-                $discountAmount = $couponResult['discount_amount'];
-                $couponId = $couponResult['coupon']->id;
+        // جلوگیری از حذف بی‌صدای کد تخفیف نامعتبر و شارژ مبلغ کامل
+        $rawCoupon = trim((string) $request->input('coupon_code', ''));
+        if ($rawCoupon !== '') {
+            $couponResult = $couponService->applyCoupon($rawCoupon, $baseAmount, $user, true);
+            if (!$couponResult['success']) {
+                return back()->withInput()->with('error', ($couponResult['message'] ?? 'کد تخفیف واردشده معتبر نیست.') . ' مبلغ کسر نشد؛ لطفاً کد تخفیف را بررسی یا حذف کنید.');
             }
+            $discountAmount = (int) $couponResult['discount_amount'];
+            $couponId = $couponResult['coupon']->id;
         }
 
-        $finalAmount = max(1000, $baseAmount - $discountAmount); // حداقل ۱۰۰۰ تومان طبق قوانین شاپرک
+        $finalAmount = max(1000, $baseAmount - $discountAmount); // حداقل ۱۰۰۰ تومان
 
-        // ایجاد تراکنش مالی جدید با وضعیت در انتظار (pending) همراه با ثبت نسخه و زمان پذیرش قوانین
+        // ایجاد تراکنش مالی جدید با اسنپ‌شات بسته و ثبت نسخه و زمان پذیرش قوانین
         $payment = Payment::create([
-            'invoice_no'      => Payment::generateInvoiceNo(),
-            'user_id'         => $user->id,
-            'plan_id'         => $plan->id,
-            'coupon_id'       => $couponId,
-            'amount'          => $finalAmount,
-            'discount_amount' => $discountAmount,
-            'gateway'         => $gateway,
-            'status'          => 'pending',
-            'ip_address'      => $request->ip(),
-            'description'     => "خرید {$plan->name} توسط {$user->name}",
-            'metadata'        => [
+            'invoice_no'         => Payment::generateInvoiceNo(),
+            'user_id'            => $user->id,
+            'plan_id'            => $plan->id,
+            'plan_name'          => $plan->name,
+            'plan_price'         => $baseAmount,
+            'plan_duration_days' => (int) $plan->duration_days,
+            'coupon_id'          => $couponId,
+            'amount'             => $finalAmount,
+            'discount_amount'    => $discountAmount,
+            'gateway'            => $gateway,
+            'status'             => 'pending',
+            'ip_address'         => $request->ip(),
+            'description'        => "خرید {$plan->name} توسط {$user->name}",
+            'metadata'           => [
                 'terms_version'     => '1.0',
                 'terms_accepted_at' => now()->toIso8601String(),
                 'terms_accepted_ip' => $request->ip(),
@@ -514,8 +659,9 @@ class SubscriptionController extends Controller
         if (!$verifyResult['success']) {
             if (!empty($verifyResult['skip_fail_update'])) {
                 $failTarget = Auth::check() ? 'admin.subscription.index' : 'admin.login';
-                return redirect()->route($failTarget)
-                    ->with('error', $verifyResult['message'] ?? 'درخواست تأیید پرداخت معتبر نمی‌باشد.');
+                $msg = ($verifyResult['message'] ?? 'درخواست تأیید پرداخت معتبر نمی‌باشد.')
+                    . " (شماره فاکتور: {$payment->invoice_no}) | در صورت کسر وجه، وضعیت پرداخت ظرف چند دقیقه آینده به‌صورت خودکار استعلام و فعال خواهد شد.";
+                return redirect()->route($failTarget)->with('error', $msg);
             }
 
             $alreadyPaid = DB::transaction(function () use ($payment, $verifyResult) {
@@ -574,7 +720,8 @@ class SubscriptionController extends Controller
 
         $payment->load(['user', 'plan', 'coupon']);
         $jalaliPaidAt = $payment->paid_at ? User::toJalali($payment->paid_at) : 'ثبت نشده';
-        $jalaliUserExpiry = User::toJalali($payment->user?->expires_at, false);
+        $expiryRef = $payment->expires_at_after ?? ($payment->status === 'paid' ? $payment->user?->expires_at : null);
+        $jalaliUserExpiry = $expiryRef ? User::toJalali($expiryRef, false) : ($payment->status === 'paid' ? 'نامحدود' : '---');
 
         return view('admin.subscription.invoice', compact('payment', 'jalaliPaidAt', 'jalaliUserExpiry'));
     }

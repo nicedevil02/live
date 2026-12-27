@@ -11,6 +11,9 @@ class Payment extends Model
         'invoice_no',
         'user_id',
         'plan_id',
+        'plan_name',
+        'plan_price',
+        'plan_duration_days',
         'coupon_id',
         'amount',
         'discount_amount',
@@ -21,16 +24,22 @@ class Payment extends Model
         'receipt_path',
         'status',
         'paid_at',
+        'last_inquiry_at',
+        'expires_at_after',
         'ip_address',
         'description',
         'metadata',
     ];
 
     protected $casts = [
-        'amount'          => 'integer',
-        'discount_amount' => 'integer',
-        'paid_at'         => 'datetime',
-        'metadata'        => 'array',
+        'amount'             => 'integer',
+        'discount_amount'    => 'integer',
+        'plan_price'         => 'integer',
+        'plan_duration_days' => 'integer',
+        'paid_at'            => 'datetime',
+        'last_inquiry_at'    => 'datetime',
+        'expires_at_after'   => 'datetime',
+        'metadata'           => 'array',
     ];
 
     public function user(): BelongsTo
@@ -114,7 +123,12 @@ class Payment extends Model
             return $this->receipt_path;
         }
 
-        return asset($this->receipt_path);
+        return route('admin.subscription.receipt', $this->id);
+    }
+
+    public function getReceiptIsPdfAttribute(): bool
+    {
+        return $this->receipt_path !== null && str_ends_with(strtolower($this->receipt_path), '.pdf');
     }
 
     public function getAuthorityAttribute(): ?string
@@ -129,12 +143,10 @@ class Payment extends Model
     {
         $prefix = 'TL';
         $datePart = date('ymd');
-        $random = rand(1000, 9999);
-        $candidate = "{$prefix}-{$datePart}-{$random}";
+        $candidate = "{$prefix}-{$datePart}-" . strtoupper(bin2hex(random_bytes(4)));
 
         while (self::where('invoice_no', $candidate)->exists()) {
-            $random = rand(1000, 9999);
-            $candidate = "{$prefix}-{$datePart}-{$random}";
+            $candidate = "{$prefix}-{$datePart}-" . strtoupper(bin2hex(random_bytes(4)));
         }
 
         return $candidate;

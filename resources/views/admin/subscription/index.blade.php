@@ -14,18 +14,31 @@
 
 @section('content')
 <div x-data="subscriptionPage()" class="max-w-5xl mx-auto space-y-5 pb-12">
+    @php
+        $isLifetimeUser = $user->isLifetime();
+        $isActiveBanner = $isLifetimeUser || $daysRemaining > 0;
+        $bankName = $bankInfo['bank_name'] ?? 'بانک ملی ایران';
+        $bankOwner = $bankInfo['account_owner'] ?? 'بهمن شاکری';
+        $bankCardRaw = preg_replace('/\D+/', '', (string) ($bankInfo['card_number'] ?? '6037997205693782'));
+        $bankCardFormatted = $bankInfo['card_number_formatted'] ?? trim(chunk_split($bankCardRaw, 4, ' - '), ' -');
+        $defaultPlan = $plans->firstWhere('is_popular', true) ?? $plans->first();
+    @endphp
     {{-- هدر فشرده و وضعیت اشتراک --}}
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-850 to-slate-950 border border-slate-800/80 p-4 sm:p-5 shadow-xl">
+    <div style="background: linear-gradient(135deg, #0f172a, #1e293b, #020617);" class="relative overflow-hidden rounded-2xl border border-slate-800/80 p-4 sm:p-5 shadow-xl">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl {{ $daysRemaining > 0 ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30' }} flex items-center justify-center font-black text-lg shrink-0">
-                    <i data-lucide="{{ $daysRemaining > 0 ? 'shield-check' : 'alert-triangle' }}" class="w-5 h-5"></i>
+                <div class="w-10 h-10 rounded-xl {{ $isActiveBanner ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30' }} flex items-center justify-center font-black text-lg shrink-0">
+                    <i data-lucide="{{ $isActiveBanner ? 'shield-check' : 'alert-triangle' }}" class="w-5 h-5"></i>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-base sm:text-lg font-black text-white">تمدید اشتراک تابلو طلالایو</h1>
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-black {{ $daysRemaining > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300' }}">
-                            {{ $daysRemaining }} روز باقی‌مانده
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-black {{ $isActiveBanner ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300' }}">
+                            @if($isLifetimeUser)
+                                اشتراک دائمی (نامحدود)
+                            @else
+                                {{ $daysRemaining }} روز باقی‌مانده
+                            @endif
                         </span>
                     </div>
                     <div class="text-[11px] text-slate-400 mt-0.5">
@@ -53,7 +66,7 @@
                         </span>
                     </div>
                     <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-                        اشتراک سالانه طلالایو به جای <span class="line-through text-slate-400">۴,۷۰۰,۰۰۰ تومان</span> فقط با <strong class="text-amber-300 text-sm font-black">۳,۹۶۰,۰۰۰ تومان</strong> برای شما محاسبه می‌شود. کد تخفیف <code class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold">WELCOME72</code> برای شما اعمال شده است.
+                        اشتراک سالانه طلالایو به جای <span class="line-through text-slate-400">۴,۷۰۰,۰۰۰ تومان</span> فقط با <strong class="text-amber-300 text-sm font-black">۳,۹۶۰,۰۰۰ تومان</strong> برای شما محاسبه می‌شود. در انتخاب بسته سالانه، کد تخفیف <code class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold">WELCOME72</code> به‌صورت خودکار اعمال می‌شود.
                     </p>
                 </div>
             </div>
@@ -104,14 +117,14 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1 bg-slate-100 dark:bg-slate-800/70 rounded-xl">
             @foreach($plans as $plan)
                 <button type="button"
-                        @click="selectPlan({{ $plan->id }}, {{ $plan->price }}, '{{ $plan->name }}', {{ $plan->original_price ?? $plan->price }}, {{ $plan->duration_days }})"
+                        @click="selectPlan({{ (int) $plan->id }}, {{ (int) $plan->price }}, @js($plan->name), {{ (int) ($plan->original_price ?? $plan->price) }}, {{ (int) $plan->duration_days }})"
                         class="relative py-2.5 px-3 rounded-lg text-xs font-black transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer select-none"
                         :class="selectedPlanId == {{ $plan->id }} 
                             ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 shadow-md shadow-amber-500/20 font-black' 
                             : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'">
                     
                     @if($plan->badge_text)
-                        <span class="absolute -top-2.5 right-2 px-1.5 py-0.2 rounded-full text-[9px] font-black {{ $plan->is_popular ? 'bg-rose-500 text-white' : 'bg-amber-500 text-slate-950 font-black shadow-xs' }}">
+                        <span class="absolute -top-2.5 right-2 px-1.5 py-0.5 rounded-full text-[9px] font-black {{ $plan->is_popular ? 'bg-rose-500 text-white' : 'bg-amber-500 text-slate-950 font-black shadow-xs' }}">
                             {{ $plan->badge_text }}
                         </span>
                     @endif
@@ -164,7 +177,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button type="button" 
-                    @click="paymentMethod = 'online'"
+                    @click="switchPaymentMethod('online')"
                     :class="paymentMethod === 'online' 
                         ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-black shadow-md shadow-amber-500/20 border-amber-500 ring-2 ring-amber-500/30' 
                         : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-500/50'"
@@ -182,7 +195,7 @@
             </button>
 
             <button type="button" 
-                    @click="paymentMethod = 'card'"
+                    @click="switchPaymentMethod('card')"
                     :class="paymentMethod === 'card' 
                         ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-black shadow-md shadow-amber-500/20 border-amber-500 ring-2 ring-amber-500/30' 
                         : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-500/50'"
@@ -190,11 +203,11 @@
                 <div class="flex items-center gap-3">
                     <span class="text-2xl">💳</span>
                     <div>
-                        <div class="text-xs font-black">واریز کارت به کارت (بانک ملی)</div>
+                        <div class="text-xs font-black">واریز کارت به کارت ({{ $bankName }})</div>
                         <div class="text-[10px] opacity-80 mt-0.5">واریز شتابی، ثبت فیش، تایید مدیریت</div>
                     </div>
                 </div>
-                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-amber-400 font-bold">بهمن شاکری</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-amber-400 font-bold">{{ $bankOwner }}</span>
             </button>
         </div>
     </div>
@@ -302,8 +315,11 @@
                     <div>
                         <div class="text-[11px] text-slate-400 font-medium">مبلغ نهایی قابل پرداخت:</div>
                         <div class="flex items-baseline gap-1.5">
-                            <span class="text-2xl font-black text-amber-500 tabular-nums" x-text="formatNumber(finalPrice)"></span>
+                            <span class="text-2xl font-black text-amber-500 tabular-nums" x-text="formatNumber(onlineFinalPrice)"></span>
                             <span class="text-xs font-bold text-slate-500">تومان</span>
+                        </div>
+                        <div x-show="discountAmount > 0 && (selectedPlanPrice - discountAmount) < 1000" x-cloak class="text-[10px] text-amber-600 dark:text-amber-400 font-bold mt-0.5">
+                            حداقل مبلغ قابل پرداخت در درگاه زیبال ۱,۰۰۰ تومان است.
                         </div>
                     </div>
 
@@ -324,7 +340,7 @@
                 <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                     اتصال فنی درگاه پرداخت مستقیم زیبال آماده شده است و پس از فعال‌سازی کد پذیرنده، پرداخت آنلاین یک‌کلیک در دسترس خواهد بود. در حال حاضر می‌توانید از طریق <strong>«واریز کارت به کارت (بانک ملی)»</strong> اشتراک گالری خود را فعال نمایید.
                 </p>
-                <button type="button" @click="paymentMethod = 'card'" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs cursor-pointer shadow-md shadow-amber-500/20 flex items-center gap-1.5">
+                <button type="button" @click="switchPaymentMethod('card')" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs cursor-pointer shadow-md shadow-amber-500/20 flex items-center gap-1.5">
                     <span>انتقال به بخش واریز کارت به کارت</span>
                     <span>&larr;</span>
                 </button>
@@ -343,11 +359,11 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-black text-slate-950">بانک ملی ایران</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-950 text-amber-400 font-bold">بهمن شاکری</span>
+                            <span class="text-xs font-black text-slate-950">{{ $bankName }}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-950 text-amber-400 font-bold">{{ $bankOwner }}</span>
                         </div>
                         <div class="text-base sm:text-lg font-mono font-black tracking-widest text-slate-950 mt-0.5" dir="ltr">
-                            6037 - 9972 - 0569 - 3782
+                            {{ $bankCardFormatted }}
                         </div>
                     </div>
                 </div>
@@ -363,7 +379,7 @@
 
             <div x-show="cardCopied" x-transition class="text-[11px] text-slate-950 font-bold flex items-center gap-1.5 mt-2 pt-2 border-t border-slate-950/15" x-cloak>
                 <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
-                <span>شماره کارت ۱۶ رقمی بانک ملی (بهمن شاکری) در کلیپ‌بورد کپی شد.</span>
+                <span>شماره کارت ۱۶ رقمی {{ $bankName }} ({{ $bankOwner }}) در کلیپ‌بورد کپی شد.</span>
             </div>
         </div>
 
@@ -371,7 +387,7 @@
         <form action="{{ route('admin.subscription.submit-receipt') }}" 
               method="POST" 
               enctype="multipart/form-data" 
-              @submit="isSubmitting = true"
+              @submit="handleCardSubmit($event)"
               class="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
             @csrf
             <input type="hidden" name="plan_id" :value="selectedPlanId">
@@ -423,8 +439,7 @@
                        id="receipt_file_input"
                        accept="image/*,application/pdf"
                        @change="handleFileChange($event)"
-                       class="hidden"
-                       required>
+                       class="hidden">
 
                 <div x-show="!receiptPreview"
                      @click="document.getElementById('receipt_file_input').click()"
@@ -491,6 +506,35 @@
                 </div>
             </div>
 
+            {{-- قوانین خرید، امنیت و حریم خصوصی (الزامی برای کارت‌به‌کارت) --}}
+            <div class="space-y-2 pt-1">
+                <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
+                    <span class="font-black text-slate-800 dark:text-slate-100">موافقت‌نامه قوانین، امنیت و حریم خصوصی (۱۴ ماده)</span>
+                    <div class="flex items-center gap-3 text-[11px] font-bold">
+                        <a href="{{ route('public.terms') }}" target="_blank" rel="noopener" class="text-amber-600 dark:text-amber-400 hover:underline">صفحه مستقل</a>
+                        <a href="{{ route('public.privacy') }}" target="_blank" rel="noopener" class="text-amber-600 dark:text-amber-400 hover:underline">حریم خصوصی</a>
+                    </div>
+                </div>
+                <div style="max-height: 220px;" class="overflow-y-auto rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 p-3.5">
+                    @include('partials.terms-content', ['compact' => true])
+                </div>
+                <label for="acceptCardTermsCheckbox" class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 cursor-pointer hover:border-amber-500/50 transition-colors">
+                    <input id="acceptCardTermsCheckbox"
+                           type="checkbox"
+                           name="accept_terms"
+                           value="1"
+                           x-model="acceptedCardTerms"
+                           @click="if (isSubmitting) $event.preventDefault()"
+                           required
+                           class="mt-0.5 w-4 h-4 accent-amber-500 shrink-0 cursor-pointer">
+                    <span class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-relaxed">
+                        قوانین و شرایط بالا را مطالعه کرده و می‌پذیرم.
+                    </span>
+                </label>
+            </div>
+
+            <div x-show="cardFormError" x-cloak class="rounded-xl bg-rose-500/15 border border-rose-500/30 p-2.5 text-rose-600 dark:text-rose-300 text-xs font-bold" x-text="cardFormError"></div>
+
             <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <div class="text-[11px] text-slate-400 font-medium">مبلغ نهایی قابل واریز:</div>
@@ -502,7 +546,7 @@
                 </div>
 
                 <button type="submit"
-                        :disabled="isSubmitting || !hasReceiptFile"
+                        :disabled="isSubmitting || !hasReceiptFile || !acceptedCardTerms"
                         class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-400 text-slate-950 font-black text-xs transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                     <i data-lucide="check-circle-2" class="w-4 h-4 text-slate-950" x-show="!isSubmitting"></i>
                     <i data-lucide="loader-2" class="w-4 h-4 animate-spin" x-show="isSubmitting" x-cloak></i>
@@ -589,7 +633,7 @@
                                     <td class="py-2.5 px-2">
                                         @if($payment->receipt_url)
                                             <button type="button"
-                                                    @click="viewReceiptModal('{{ $payment->receipt_url }}', '{{ $payment->invoice_no }}')"
+                                                    @click="viewReceiptModal(@js($payment->receipt_url), @js($payment->invoice_no), {{ $payment->receipt_is_pdf ? 'true' : 'false' }})"
                                                     class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 text-[10px] font-bold cursor-pointer">
                                                 <i data-lucide="image" class="w-3 h-3"></i>
                                                 <span>فیش</span>
@@ -642,13 +686,18 @@
             </div>
 
             <div class="rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center max-h-[65vh]">
-                <img :src="lightboxImageUrl" class="max-w-full max-h-[60vh] object-contain rounded-lg" alt="فیش">
+                <template x-if="!lightboxIsPdf">
+                    <img :src="lightboxImageUrl" class="max-w-full max-h-[60vh] object-contain rounded-lg" alt="فیش">
+                </template>
+                <template x-if="lightboxIsPdf">
+                    <iframe :src="lightboxImageUrl" class="w-full h-[60vh] bg-white rounded-lg" title="پیش‌نمایش فایل PDF فیش"></iframe>
+                </template>
             </div>
 
             <div class="flex items-center justify-between pt-1">
                 <a :href="lightboxImageUrl" download target="_blank" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
                     <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                    <span>دانلود تصویر</span>
+                    <span x-text="lightboxIsPdf ? 'باز کردن / دانلود PDF' : 'دانلود تصویر'"></span>
                 </a>
                 <button type="button" @click="showReceiptLightbox = false" class="px-4 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black text-xs">
                     بستن
@@ -663,15 +712,15 @@ function subscriptionPage() {
     return {
         plans: @json($plans),
         planNewExpiries: @json($planNewExpiries ?? []),
-        selectedPlanId: {{ $plans->firstWhere('is_popular', true)?->id ?? $plans->first()?->id ?? 1 }},
-        selectedPlanPrice: {{ $plans->firstWhere('is_popular', true)?->price ?? $plans->first()?->price ?? 4700000 }},
-        selectedPlanOriginalPrice: {{ $plans->firstWhere('is_popular', true)?->original_price ?? 8280000 }},
-        selectedPlanName: '{{ $plans->firstWhere('is_popular', true)?->name ?? $plans->first()?->name ?? "اشتراک ۱ ساله الماس" }}',
-        selectedPlanDays: {{ $plans->firstWhere('is_popular', true)?->duration_days ?? 365 }},
+        selectedPlanId: {{ (int) ($defaultPlan?->id ?? 0) }},
+        selectedPlanPrice: {{ (int) ($defaultPlan?->price ?? 0) }},
+        selectedPlanOriginalPrice: {{ (int) ($defaultPlan?->original_price ?? $defaultPlan?->price ?? 0) }},
+        selectedPlanName: @js($defaultPlan?->name ?? 'بسته فعالی موجود نیست'),
+        selectedPlanDays: {{ (int) ($defaultPlan?->duration_days ?? 30) }},
         paymentMethod: '{{ $onlineGatewaysEnabled ? "online" : "card" }}',
         isWelcomePeriod: {{ !empty($isWelcomePeriod) ? "true" : "false" }},
 
-        cardNumberRaw: '6037997205693782',
+        cardNumberRaw: @js($bankCardRaw),
         cardCopied: false,
 
         // تخفیف (همیشه باز)
@@ -682,24 +731,28 @@ function subscriptionPage() {
         couponLoading: false,
         couponSuccess: false,
         couponMessage: '',
+        userRemovedCoupon: false,
 
-        // آپلود فیش
+        // آپلود فیش و پذیرش قوانین کارت‌به‌کارت
         receiptPreview: null,
         receiptFileName: '',
         receiptFileSize: '',
         isImage: true,
         hasReceiptFile: false,
+        acceptedCardTerms: false,
+        cardFormError: '',
 
         // سوابق
         showHistory: false,
         showReceiptLightbox: false,
         lightboxImageUrl: '',
         lightboxInvoice: '',
+        lightboxIsPdf: false,
 
         isSubmitting: false,
 
         init() {
-            if (this.isWelcomePeriod) {
+            if (this.isWelcomePeriod && this.selectedPlanPrice >= 4000000) {
                 this.inputCouponCode = 'WELCOME72';
                 this.applyCoupon(true);
             }
@@ -713,11 +766,24 @@ function subscriptionPage() {
         },
 
         get monthlyRate() {
+            if (!this.selectedPlanDays || this.selectedPlanDays <= 0) return this.selectedPlanPrice;
             return Math.round(this.selectedPlanPrice / (this.selectedPlanDays / 30));
         },
 
         get finalPrice() {
             return Math.max(0, this.selectedPlanPrice - this.discountAmount);
+        },
+
+        get onlineFinalPrice() {
+            if (this.selectedPlanPrice <= 0) return 0;
+            return Math.max(1000, this.selectedPlanPrice - this.discountAmount);
+        },
+
+        switchPaymentMethod(method) {
+            this.paymentMethod = method;
+            if (this.couponApplied && this.appliedCouponCode) {
+                this.applyCoupon(true);
+            }
         },
 
         selectPlan(id, price, name, originalPrice, days) {
@@ -729,11 +795,31 @@ function subscriptionPage() {
 
             if (this.couponApplied && this.appliedCouponCode) {
                 this.applyCoupon(true);
+            } else if (this.isWelcomePeriod && !this.userRemovedCoupon && price >= 4000000) {
+                this.inputCouponCode = 'WELCOME72';
+                this.applyCoupon(true);
             }
 
             this.$nextTick(() => {
                 if (window.lucide) { window.lucide.createIcons(); }
             });
+        },
+
+        handleCardSubmit(event) {
+            this.cardFormError = '';
+            if (!this.hasReceiptFile) {
+                event.preventDefault();
+                this.cardFormError = 'لطفاً ابتدا تصویر یا فایل PDF فیش واریزی را انتخاب کنید.';
+                return;
+            }
+            if (!this.acceptedCardTerms) {
+                event.preventDefault();
+                this.cardFormError = 'برای ثبت فیش واریزی، مطالعه و پذیرش قوانین استفاده الزامی است.';
+                return;
+            }
+            setTimeout(() => {
+                this.isSubmitting = true;
+            }, 0);
         },
 
         copyCardNumber() {
@@ -814,6 +900,7 @@ function subscriptionPage() {
             if (!silent) {
                 this.couponLoading = true;
                 this.couponMessage = '';
+                this.userRemovedCoupon = false;
             }
 
             try {
@@ -826,15 +913,29 @@ function subscriptionPage() {
                     },
                     body: JSON.stringify({
                         code: code,
-                        plan_id: this.selectedPlanId
+                        plan_id: this.selectedPlanId,
+                        method: this.paymentMethod === 'online' ? 'online' : 'card'
                     })
                 });
+
+                if (response.status === 419) {
+                    this.couponSuccess = false;
+                    this.couponMessage = 'نشست صفحه منقضی شده است؛ لطفاً صفحه را یک بار رفرش کنید.';
+                    return;
+                }
+
+                const contentType = response.headers.get('content-type') || '';
+                if (!contentType.includes('application/json')) {
+                    this.couponSuccess = false;
+                    this.couponMessage = 'پاسخ نامعتبر از سرور دریافت شد. لطفاً صفحه را رفرش کنید.';
+                    return;
+                }
 
                 const data = await response.json();
 
                 if (data.success) {
                     this.discountAmount = data.discount_amount;
-                    this.appliedCouponCode = code;
+                    this.appliedCouponCode = (data.code || code).toUpperCase().trim();
                     this.couponApplied = true;
                     this.couponSuccess = true;
                     this.couponMessage = data.message || `کد تخفیف اعمال شد (${this.formatNumber(data.discount_amount)} تومان کسر شد).`;
@@ -863,11 +964,13 @@ function subscriptionPage() {
             this.couponApplied = false;
             this.couponSuccess = false;
             this.couponMessage = '';
+            this.userRemovedCoupon = true;
         },
 
-        viewReceiptModal(url, invoice) {
+        viewReceiptModal(url, invoice, isPdf = false) {
             this.lightboxImageUrl = url;
             this.lightboxInvoice = invoice;
+            this.lightboxIsPdf = Boolean(isPdf);
             this.showReceiptLightbox = true;
             this.$nextTick(() => {
                 if (window.lucide) { window.lucide.createIcons(); }

@@ -52,6 +52,19 @@
         </div>
     @endif
 
+    @if(!empty($reversalAlertsCount) && $reversalAlertsCount > 0)
+        <div class="rounded-2xl bg-rose-500/15 border border-rose-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 text-rose-700 dark:text-rose-200 text-xs sm:text-sm font-bold">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-500 shrink-0"></i>
+                <span>{{ $reversalAlertsCount }} تراکنش پرداخت‌شده دارای هشدار استرداد/برگشت وجه زیبال است و نیاز به بررسی دستی دارد.</span>
+            </div>
+            <a href="{{ route('admin.transactions.index', ['status' => 'reversal_alert']) }}"
+               class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs shrink-0 text-center">
+                مشاهده موارد نیازمند بررسی
+            </a>
+        </div>
+    @endif
+
     {{-- کارت‌های آمار و شاخص‌های مالی (KPIs) --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {{-- درآمد کل --}}
@@ -67,8 +80,12 @@
                     {{ number_format($totalIncome) }}
                     <span class="text-xs font-bold text-slate-400 font-sans">تومان</span>
                 </div>
-                <div class="text-[11px] text-slate-400 mt-1">
-                    از ابتدای راه‌اندازی سامانه
+                <div class="text-[11px] {{ !empty($reversalAlertsCount) && $reversalAlertsCount > 0 ? 'text-rose-500 font-bold' : 'text-slate-400' }} mt-1">
+                    @if(!empty($reversalAlertsCount) && $reversalAlertsCount > 0)
+                        شامل {{ $reversalAlertsCount }} مورد نیازمند بررسی برگشت وجه
+                    @else
+                        از ابتدای راه‌اندازی سامانه
+                    @endif
                 </div>
             </div>
         </div>
@@ -150,6 +167,7 @@
                 <select name="status" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-amber-500">
                     <option value="">همه وضعیت‌ها</option>
                     <option value="paid" {{ request('status') === 'paid' ? 'selected' : '' }}>پرداخت شده (موفق)</option>
+                    <option value="reversal_alert" {{ request('status') === 'reversal_alert' ? 'selected' : '' }}>هشدار برگشت وجه / استرداد</option>
                     <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>در انتظار پرداخت</option>
                     <option value="failed" {{ request('status') === 'failed' ? 'selected' : '' }}>ناموفق / لغو شده</option>
                 </select>
@@ -223,7 +241,7 @@
                                     <div class="text-[11px] text-slate-400 font-mono" dir="ltr">{{ $payment->user?->phone ?? '---' }}</div>
                                 </td>
                                 <td class="py-3.5 px-3 font-bold text-slate-700 dark:text-slate-300">
-                                    {{ $payment->plan?->name ?? 'سفارشی' }}
+                                    {{ $payment->plan_name ?: ($payment->plan?->name ?? 'سفارشی') }}
                                 </td>
                                 <td class="py-3.5 px-3 font-bold text-amber-500 text-sm">
                                     {{ number_format($payment->amount) }} <span class="text-[10px] text-slate-400">تومان</span>
@@ -243,18 +261,28 @@
                                 <td class="py-3.5 px-3">
                                     @if($payment->receipt_url)
                                         <button type="button"
-                                                @click="viewReceipt('{{ $payment->receipt_url }}', '{{ $payment->invoice_no }}', '{{ $payment->user?->name }}', '{{ number_format($payment->amount) }}')"
+                                                @click="viewReceipt(@js($payment->receipt_url), @js($payment->invoice_no), @js($payment->user?->name ?? 'کاربر'), @js(number_format($payment->amount)), {{ $payment->receipt_is_pdf ? 'true' : 'false' }})"
                                                 class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold transition-all cursor-pointer">
                                             <i data-lucide="image" class="w-3.5 h-3.5"></i>
-                                            <span>مشاهده فیش</span>
+                                            <span>{{ $payment->receipt_is_pdf ? 'مشاهده PDF' : 'مشاهده فیش' }}</span>
                                         </button>
                                     @endif
                                     <div class="font-mono text-[11px] text-slate-600 dark:text-slate-400 mt-1" dir="ltr">
                                         {{ $payment->reference_id ?? '---' }}
                                         @if($payment->card_pan)
-                                            <span class="text-[10px] text-slate-400">({{ $payment->card_pan }}****)</span>
+                                            @php
+                                                $panDisplay = (ctype_digit($payment->card_pan) && strlen($payment->card_pan) === 4)
+                                                    ? ($payment->card_pan . '****')
+                                                    : $payment->card_pan;
+                                            @endphp
+                                            <span class="text-[10px] text-slate-400">({{ $panDisplay }})</span>
                                         @endif
                                     </div>
+                                    @if($payment->gateway === 'zibal' && $payment->transaction_id)
+                                        <div class="font-mono text-[10px] text-slate-400 mt-0.5" dir="ltr">
+                                            TrackID: {{ $payment->transaction_id }}
+                                        </div>
+                                    @endif
                                 </td>
                                 <td class="py-3.5 px-3 text-slate-500 font-mono text-[11px]">
                                     {{ $payment->paid_at ? \App\Models\User::toJalali($payment->paid_at) : ($payment->created_at ? \App\Models\User::toJalali($payment->created_at) : 'ثبت نشده') }}
@@ -274,9 +302,12 @@
                                 </td>
                                 <td class="py-3.5 px-3 text-center">
                                     <div class="flex items-center justify-center gap-1.5">
-                                        @if($payment->status === 'pending')
+                                        @if($payment->status === 'pending' && $payment->gateway !== 'zibal')
+                                            @php
+                                                $confirmApproveText = 'آیا از تایید این فیش و فعال‌سازی اشتراک ' . ($payment->plan_name ?: ($payment->plan?->name ?? 'کاربر')) . ' برای ' . ($payment->user?->name ?? 'کاربر') . ' اطمینان دارید؟';
+                                            @endphp
                                             {{-- دکمه تایید فیش و فعال‌سازی آنی اشتراک --}}
-                                            <form action="{{ route('admin.transactions.approve', $payment->id) }}" method="POST" onsubmit="return confirm('آیا از تایید این فیش و فعال‌سازی اشتراک {{ $payment->plan?->name ?? 'کاربر' }} برای {{ $payment->user?->name }} اطمینان دارید؟');">
+                                            <form action="{{ route('admin.transactions.approve', $payment->id) }}" method="POST" @submit="if (!confirm(@js($confirmApproveText))) $event.preventDefault()">
                                                 @csrf
                                                 <button type="submit" 
                                                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-black text-xs transition-all cursor-pointer"
@@ -287,7 +318,7 @@
                                             </form>
 
                                             {{-- دکمه رد فیش --}}
-                                            <form action="{{ route('admin.transactions.reject', $payment->id) }}" method="POST" onsubmit="return confirm('آیا از رد این فیش واریزی اطمینان دارید؟');">
+                                            <form action="{{ route('admin.transactions.reject', $payment->id) }}" method="POST" @submit="if (!confirm('آیا از رد این فیش واریزی اطمینان دارید؟')) $event.preventDefault()">
                                                 @csrf
                                                 <button type="submit" 
                                                         class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 font-bold text-xs transition-all cursor-pointer"
@@ -342,7 +373,7 @@
                     </div>
                     <div>
                         <h3 class="text-base font-black text-slate-900 dark:text-white">ثبت پرداخت کارت‌به‌کارت</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">تمدید فوری اعتبار و ارسال پیامک تایید برای مشتری</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">تمدید فوری اعتبار و ثبت در گزارش تراکنش‌ها</p>
                     </div>
                 </div>
                 <button @click="openManualModal = false" class="text-slate-400 hover:text-rose-500 transition-colors">
@@ -454,6 +485,14 @@
                         <input type="number" name="value" placeholder="مثلاً 15 یا 200000" required class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono">
                     </div>
                     <div>
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">حداقل مبلغ سفارش (تومان، اختیاری):</label>
+                        <input type="number" name="min_amount" min="0" placeholder="مثلاً 500000" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">تاریخ انقضا (میلادی، اختیاری):</label>
+                        <input type="date" name="expires_at" dir="ltr" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono">
+                    </div>
+                    <div>
                         <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">سقف تخفیف درصدی (تومان، اختیاری):</label>
                         <input type="number" name="max_discount" placeholder="مثلاً 500000" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono">
                     </div>
@@ -545,13 +584,18 @@
             </div>
 
             <div class="rounded-2xl overflow-hidden bg-slate-950 flex items-center justify-center max-h-[70vh] border border-slate-800">
-                <img :src="receiptModalImage" class="max-w-full max-h-[65vh] object-contain rounded-xl" alt="تصویر فیش">
+                <template x-if="!receiptModalIsPdf">
+                    <img :src="receiptModalImage" class="max-w-full max-h-[65vh] object-contain rounded-xl" alt="تصویر فیش">
+                </template>
+                <template x-if="receiptModalIsPdf">
+                    <iframe :src="receiptModalImage" class="w-full h-[60vh] bg-white rounded-xl" title="پیش‌نمایش فایل PDF فیش"></iframe>
+                </template>
             </div>
 
             <div class="flex items-center justify-between pt-2">
                 <a :href="receiptModalImage" download target="_blank" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                     <i data-lucide="download" class="w-4 h-4"></i>
-                    <span>دانلود تصویر فیش</span>
+                    <span x-text="receiptModalIsPdf ? 'باز کردن / دانلود PDF' : 'دانلود تصویر فیش'"></span>
                 </a>
                 <button type="button" @click="showReceiptModal = false" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs">
                     بستن پنجره
@@ -566,7 +610,7 @@ function transactionsPage() {
     return {
         openManualModal: false,
         openCouponModal: false,
-        manualAmount: 3990000,
+        manualAmount: {{ (int) ($plans->firstWhere('is_popular', true)?->price ?? $plans->first()?->price ?? 4700000) }},
 
         // لایت‌باکس فیش
         showReceiptModal: false,
@@ -574,6 +618,7 @@ function transactionsPage() {
         receiptModalInvoice: '',
         receiptModalUser: '',
         receiptModalAmount: '',
+        receiptModalIsPdf: false,
 
         init() {
             this.$nextTick(() => {
@@ -581,11 +626,12 @@ function transactionsPage() {
             });
         },
 
-        viewReceipt(url, invoice, user, amount) {
+        viewReceipt(url, invoice, user, amount, isPdf = false) {
             this.receiptModalImage = url;
             this.receiptModalInvoice = invoice;
             this.receiptModalUser = user;
             this.receiptModalAmount = amount;
+            this.receiptModalIsPdf = Boolean(isPdf);
             this.showReceiptModal = true;
             this.$nextTick(() => {
                 if (window.lucide) { window.lucide.createIcons(); }

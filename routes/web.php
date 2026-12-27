@@ -49,6 +49,7 @@ Route::prefix('admin')->name('admin.')->middleware('noindex')->group(function ()
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 });
 Route::redirect('/login', '/admin/login');
+Route::redirect('/admin', '/admin/login');
 
 // پنل مدیریت محافظت شده
 Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(function () {
@@ -157,10 +158,11 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     // خرید و مدیریت اشتراک
     Route::get('/subscription', [SubscriptionController::class, 'index'])->name('subscription.index');
     Route::get('/subscription/review', [SubscriptionController::class, 'review'])->name('subscription.review');
-    Route::post('/subscription/apply-coupon', [SubscriptionController::class, 'applyCoupon'])->name('subscription.apply-coupon');
-    Route::post('/subscription/submit-receipt', [SubscriptionController::class, 'submitReceipt'])->name('subscription.submit-receipt');
-    Route::post('/subscription/checkout', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
+    Route::post('/subscription/apply-coupon', [SubscriptionController::class, 'applyCoupon'])->middleware('throttle:30,1')->name('subscription.apply-coupon');
+    Route::post('/subscription/submit-receipt', [SubscriptionController::class, 'submitReceipt'])->middleware('throttle:10,1')->name('subscription.submit-receipt');
+    Route::post('/subscription/checkout', [SubscriptionController::class, 'checkout'])->middleware('throttle:10,1')->name('subscription.checkout');
     Route::get('/subscription/invoice/{payment}', [SubscriptionController::class, 'invoice'])->name('subscription.invoice');
+    Route::get('/subscription/receipt/{payment}', [SubscriptionController::class, 'receipt'])->name('subscription.receipt');
 
     // درخواست تماس و نصب رایگان تلویزیون توسط کارشناس
     Route::post('/request-setup-call', [DashboardController::class, 'requestSetupCall'])->name('request-setup-call');

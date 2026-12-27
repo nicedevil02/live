@@ -149,7 +149,7 @@ class DashboardController extends Controller
         $recentSetupCalls = [];
         if ($user->is_super_admin) {
             try {
-                if (Schema::hasTable('audit_logs')) {
+                if (Schema::hasTable('audit_log')) {
                     $callRows = \App\Models\AuditLog::where('action', 'request_setup_call')
                         ->where('created_at', '>=', now()->subDays(7))
                         ->latest('created_at')
@@ -157,7 +157,7 @@ class DashboardController extends Controller
                         ->get();
 
                     foreach ($callRows as $row) {
-                        $pl = json_decode((string) $row->payload, true);
+                        $pl = is_array($row->payload) ? $row->payload : json_decode((string) $row->payload, true);
                         $pl = is_array($pl) ? $pl : [];
                         $recentSetupCalls[] = [
                             'id'        => $row->id,
@@ -211,7 +211,7 @@ class DashboardController extends Controller
             'action'      => 'request_setup_call',
             'entity_type' => 'user',
             'entity_id'   => (string) $user->id,
-            'payload'     => json_encode([
+            'payload'     => [
                 'shop_name'    => $shopName,
                 'phone'        => $user->phone,
                 'name'         => $user->name,
@@ -219,7 +219,7 @@ class DashboardController extends Controller
                 'city'         => $user->city_name,
                 'ip'           => $request->ip(),
                 'requested_at' => now()->toDateTimeString(),
-            ], JSON_UNESCAPED_UNICODE),
+            ],
             'created_at'  => now(),
         ]);
 
@@ -255,6 +255,7 @@ class DashboardController extends Controller
                         'app_version'  => 'direct-url',
                         'last_seen_at' => now(),
                     ]);
+                    TvDevice::enforceDeviceLimit($user->id);
                 }
             }
         } catch (\Throwable $e) {

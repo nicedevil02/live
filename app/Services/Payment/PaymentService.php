@@ -251,14 +251,20 @@ class PaymentService
             ? (int) $request->input('status')
             : null;
 
-        if ($success !== '1' || $trackId === '') {
-            $reason = $statusParam !== null
-                ? $this->zibalStatusMessage($statusParam)
-                : 'تراکنش زیبال توسط کاربر لغو شد یا با خطا مواجه شد.';
-            return ['success' => false, 'message' => $reason];
+        // باید شناسه پیگیری ذخیره‌شده روی فاکتور وجود داشته باشد تا از لغو/جعل فاکتور با درخواست عمومی جلوگیری شود
+        if (empty($payment->transaction_id)) {
+            Log::warning('Zibal callback received for invoice without stored trackId.', [
+                'payment_id' => $payment->id,
+                'invoice_no' => $payment->invoice_no,
+            ]);
+            return [
+                'success'          => false,
+                'skip_fail_update' => true,
+                'message'          => 'شناسه پیگیری درگاه برای این فاکتور ثبت نشده است.',
+            ];
         }
 
-        if (!empty($payment->transaction_id) && !hash_equals((string) $payment->transaction_id, $trackId)) {
+        if ($trackId !== '' && !hash_equals((string) $payment->transaction_id, $trackId)) {
             Log::warning('Zibal trackId mismatch during verify.', [
                 'payment_id' => $payment->id,
                 'invoice_no' => $payment->invoice_no,
@@ -267,6 +273,24 @@ class PaymentService
                 'success'          => false,
                 'skip_fail_update' => true,
                 'message'          => 'شناسه تراکنش زیبال با فاکتور ثبت‌شده مطابقت ندارد.',
+            ];
+        }
+
+        if ($success !== '1' || $trackId === '') {
+            $reason = $statusParam !== null
+                ? $this->zibalStatusMessage($statusParam)
+                : 'تراکنش زیبال توسط کاربر لغو شد یا با خطا مواجه شد.';
+
+            // فقط در صورتی که trackId منطبق و وضعیت خطای قطعی بانکی ارسال شده باشد وضعیت failed ثبت می‌شود
+            $isAuthenticTerminalCancel = $trackId !== ''
+                && hash_equals((string) $payment->transaction_id, $trackId)
+                && $statusParam !== null
+                && in_array($statusParam, PaymentSettlementService::TERMINAL_FAIL_STATUSES, true);
+
+            return [
+                'success'          => false,
+                'skip_fail_update' => !$isAuthenticTerminalCancel,
+                'message'          => $reason,
             ];
         }
 
@@ -307,7 +331,7 @@ class PaymentService
             ]);
 
             $result = $response->json();
-            $resultCode = isset($result['result']) ? (int) $result['result'] : 0;
+            $resultCode = is_array($result) && isset($result['result']) ? (int) $result['result'] : 0;
 
             if ($response->successful() && in_array($resultCode, [100, 201], true)) {
                 $verifiedStatus = isset($result['status']) ? (int) $result['status'] : null;
@@ -318,8 +342,9 @@ class PaymentService
                         'result'     => $result,
                     ]);
                     return [
-                        'success' => false,
-                        'message' => $this->zibalStatusMessage($verifiedStatus),
+                        'success'          => false,
+                        'skip_fail_update' => true,
+                        'message'          => $this->zibalStatusMessage($verifiedStatus),
                     ];
                 }
                 if ($resultCode === 201 && $verifiedStatus !== null && $verifiedStatus !== 1) {
@@ -329,15 +354,20 @@ class PaymentService
                         'result'     => $result,
                     ]);
                     return [
-                        'success' => false,
-                        'message' => $this->zibalStatusMessage($verifiedStatus),
+                        'success'          => false,
+                        'skip_fail_update' => true,
+                        'message'          => $this->zibalStatusMessage($verifiedStatus),
                     ];
                 }
 
                 $hasAmount = isset($result['amount']) && is_numeric($result['amount']);
                 if ($resultCode === 100 && !$hasAmount) {
                     Log::error('Zibal verify response missing amount.', ['payment_id' => $payment->id, 'result' => $result]);
-                    return ['success' => false, 'message' => 'مبلغ تأییدشده از درگاه زیبال دریافت نشد.'];
+                    return [
+                        'success'          => false,
+                        'skip_fail_update' => true,
+                        'message'          => 'مبلغ تأییدشده از درگاه زیبال دریافت نشد.',
+                    ];
                 }
                 if ($hasAmount && (int) $result['amount'] !== $expectedAmountRials) {
                     Log::critical('Zibal verify amount mismatch.', [
@@ -345,7 +375,11 @@ class PaymentService
                         'expected'   => $expectedAmountRials,
                         'received'   => (int) $result['amount'],
                     ]);
-                    return ['success' => false, 'message' => 'مبلغ پرداخت‌شده با مبلغ فاکتور مطابقت ندارد.'];
+                    return [
+                        'success'          => false,
+                        'skip_fail_update' => true,
+                        'message'          => 'مبلغ پرداخت‌شده با مبلغ فاکتور مطابقت ندارد.',
+                    ];
                 }
 
                 if (!empty($result['orderId']) && !hash_equals((string) $payment->invoice_no, (string) $result['orderId'])) {
@@ -354,13 +388,21 @@ class PaymentService
                         'expected'   => (string) $payment->invoice_no,
                         'received'   => (string) $result['orderId'],
                     ]);
-                    return ['success' => false, 'message' => 'شماره سفارش برگشتی از زیبال با فاکتور مطابقت ندارد.'];
+                    return [
+                        'success'          => false,
+                        'skip_fail_update' => true,
+                        'message'          => 'شماره سفارش برگشتی از زیبال با فاکتور مطابقت ندارد.',
+                    ];
                 }
 
                 $refNumber = isset($result['refNumber']) ? trim((string) $result['refNumber']) : '';
                 if ($refNumber === '') {
                     Log::error('Zibal verify response missing refNumber.', ['payment_id' => $payment->id, 'result' => $result]);
-                    return ['success' => false, 'message' => 'کد رهگیری معتبر از زیبال دریافت نشد.'];
+                    return [
+                        'success'          => false,
+                        'skip_fail_update' => true,
+                        'message'          => 'کد رهگیری معتبر از زیبال دریافت نشد.',
+                    ];
                 }
 
                 return [
@@ -372,16 +414,27 @@ class PaymentService
                 ];
             }
 
-            $errorMsg = $this->zibalResultMessage($resultCode, $result['message'] ?? null);
+            $errorMsg = $this->zibalResultMessage($resultCode, is_array($result) ? ($result['message'] ?? null) : null);
             Log::warning('Zibal Verify Failed', [
                 'payment_id' => $payment->id,
                 'result'     => $resultCode,
                 'response'   => $result ?? ['body' => $response->body()],
             ]);
-            return ['success' => false, 'result_code' => $resultCode, 'message' => $errorMsg];
+            // فقط کد قطعی 202 (سفارش پرداخت نشده/ناموفق) فاکتور را failed می‌کند؛ خطاهای شبکه/تنظیمات/سرور در pending می‌مانند تا کرون دوباره استعلام بگیرد
+            $isDefinitiveUnpaid = $response->successful() && $resultCode === 202;
+            return [
+                'success'          => false,
+                'result_code'      => $resultCode,
+                'skip_fail_update' => !$isDefinitiveUnpaid,
+                'message'          => $errorMsg,
+            ];
         } catch (\Throwable $e) {
             Log::error('Zibal Verify Exception: ' . $e->getMessage(), ['payment_id' => $payment->id]);
-            return ['success' => false, 'message' => 'خطا در ارتباط با وب‌سرویس تأیید پرداخت زیبال.'];
+            return [
+                'success'          => false,
+                'skip_fail_update' => true,
+                'message'          => 'خطا در ارتباط با وب‌سرویس تأیید پرداخت زیبال.',
+            ];
         }
     }
 

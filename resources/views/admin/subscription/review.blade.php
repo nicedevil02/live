@@ -16,7 +16,7 @@
 <div x-data="subscriptionReviewPage()" class="max-w-3xl mx-auto space-y-5 pb-12">
 
     {{-- سربرگ صفحه مستقل پیش‌فاکتور --}}
-    <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-850 to-slate-950 border border-slate-800/80 p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div style="background: linear-gradient(135deg, #0f172a, #1e293b, #020617);" class="rounded-2xl border border-slate-800/80 p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
                 <i data-lucide="file-check" class="w-5 h-5"></i>

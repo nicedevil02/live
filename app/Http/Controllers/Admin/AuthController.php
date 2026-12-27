@@ -112,13 +112,14 @@ class AuthController extends Controller
                 return back()->withInput($request->only('email'))->withErrors(['email' => 'حساب کاربری شما در انتظار تأیید است. جهت فعال‌سازی فوری با پشتیبانی فنی طلالایو تماس بگیرید: ۰۹۰۰۱۱۱۴۰۲۵']);
             }
 
-            // بررسی انقضای حساب کاربری
-            if ($user->expires_at && $user->expires_at->isPast() && !$user->is_super_admin) {
-                return back()->withInput($request->only('email'))->withErrors(['email' => 'اعتبار حساب کاربری شما به پایان رسیده است. جهت تمدید اشتراک با پشتیبانی فنی طلالایو تماس بگیرید: ۰۹۰۰۱۱۱۴۰۲۵']);
-            }
-
             Auth::login($user, $request->boolean('remember'));
             $request->session()->regenerate();
+
+            // اگر اشتراک منقضی شده باشد، مستقیم به صفحه تمدید هدایت شود تا امکان خرید آنلاین فراهم باشد
+            if ($user->expires_at && $user->expires_at->isPast() && !$user->is_super_admin) {
+                return redirect()->route('admin.subscription.index')
+                    ->with('error', 'اعتبار اشتراک حساب کاربری شما به پایان رسیده است. لطفاً جهت فعال‌سازی مجدد، بسته اشتراک خود را تمدید نمایید.');
+            }
 
             if ($this->handlePendingPairing($user)) {
                 return redirect()->route('admin.dashboard')->with('success_pair', 'ورود با موفقیت انجام شد و تلویزیون مغازه شما با موفقیت متصل گردید! 🎉');
@@ -169,10 +170,6 @@ class AuthController extends Controller
 
         if (!$user->is_approved && !$user->is_super_admin) {
             return response()->json(['success' => false, 'message' => 'حساب شما در انتظار تأیید است. جهت فعال‌سازی فوری با پشتیبانی فنی طلالایو تماس بگیرید: ۰۹۰۰۱۱۱۴۰۲۵'], 403);
-        }
-
-        if ($user->expires_at && $user->expires_at->isPast() && !$user->is_super_admin) {
-            return response()->json(['success' => false, 'message' => 'اعتبار زمانی حساب شما به پایان رسیده است. جهت تمدید اشتراک با پشتیبانی فنی طلالایو تماس بگیرید: ۰۹۰۰۱۱۱۴۰۲۵'], 403);
         }
 
         // ایجاد جدول otp_verifications در صورت عدم اجرا
@@ -268,10 +265,6 @@ class AuthController extends Controller
             return back()->withErrors(['phone' => 'حساب کاربری شما در انتظار تأیید است. تماس با پشتیبانی فنی طلالایو: ۰۹۰۰۱۱۱۴۰۲۵']);
         }
 
-        if ($user->expires_at && $user->expires_at->isPast() && !$user->is_super_admin) {
-            return back()->withErrors(['phone' => 'اعتبار زمانی حساب شما به پایان رسیده است. تماس با پشتیبانی فنی طلالایو: ۰۹۰۰۱۱۱۴۰۲۵']);
-        }
-
         if ($this->isOtpLocked($phone)) {
             $lockMsg = 'تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً ۵ دقیقه دیگر مجدداً کد جدید دریافت نمایید.';
             if ($request->expectsJson()) {
@@ -312,7 +305,7 @@ class AuthController extends Controller
             'action'      => 'reset_password_via_otp',
             'entity_type' => 'user',
             'entity_id'   => (string) $user->id,
-            'payload'     => json_encode(['ip' => $request->ip()]),
+            'payload'     => ['ip' => $request->ip()],
             'created_at'  => now(),
         ]);
 
@@ -321,6 +314,11 @@ class AuthController extends Controller
 
         Auth::login($user, true);
         $request->session()->regenerate();
+
+        if ($user->expires_at && $user->expires_at->isPast() && !$user->is_super_admin) {
+            return redirect()->route('admin.subscription.index')
+                ->with('error', 'رمز عبور جدید ثبت شد. اعتبار اشتراک شما به پایان رسیده است؛ برای فعال‌سازی مجدد اشتراک را تمدید نمایید.');
+        }
 
         if ($this->handlePendingPairing($user)) {
             return redirect()->route('admin.dashboard')->with('success_pair', 'ورود با موفقیت انجام شد و تلویزیون مغازه شما با موفقیت متصل گردید! 🎉');
@@ -383,7 +381,7 @@ class AuthController extends Controller
             'action'      => 'update',
             'entity_type' => 'security_settings',
             'entity_id'   => (string) $user->id,
-            'payload'     => json_encode(['ip' => $request->ip()]),
+            'payload'     => ['ip' => $request->ip()],
             'created_at'  => now(),
         ]);
 
@@ -620,7 +618,7 @@ class AuthController extends Controller
     }
 
     /**
-     * ثبت نام طلافروشی جدید با شماره موبایل و فعال‌سازی فوری تست ۷ روزه
+     * ثبت نام طلافروشی جدید با شماره موبایل و فعال‌سازی فوری تست ۱۴ روزه
      */
     public function register(Request $request, SmsService $smsService)
     {
@@ -813,7 +811,7 @@ class AuthController extends Controller
             'action'      => 'register_instant_trial',
             'entity_type' => 'user',
             'entity_id'   => (string) $user->id,
-            'payload'     => json_encode(['ip' => $request->ip(), 'phone' => $user->phone], JSON_UNESCAPED_UNICODE),
+            'payload'     => ['ip' => $request->ip(), 'phone' => $user->phone],
             'created_at'  => now(),
         ]);
 
@@ -912,6 +910,7 @@ class AuthController extends Controller
                     'label'        => null,
                     'last_seen_at' => now(),
                 ]);
+                \App\Models\TvDevice::enforceDeviceLimit($user->id);
 
                 try {
                     \Illuminate\Support\Facades\DB::table('tv_sessions')

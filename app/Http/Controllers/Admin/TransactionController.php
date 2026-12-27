@@ -59,6 +59,8 @@ class TransactionController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('invoice_no', 'like', "%{$search}%")
                   ->orWhere('reference_id', 'like', "%{$search}%")
+                  ->orWhere('transaction_id', 'like', "%{$search}%")
+                  ->orWhere('card_pan', 'like', "%{$search}%")
                   ->orWhereHas('user', function ($uq) use ($search) {
                       $uq->where('name', 'like', "%{$search}%")
                          ->orWhere('phone', 'like', "%{$search}%")
@@ -68,7 +70,11 @@ class TransactionController extends Controller
         }
 
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            if ($request->status === 'reversal_alert') {
+                $query->where('status', 'paid')->whereNotNull('metadata->reversal_alert');
+            } else {
+                $query->where('status', $request->status);
+            }
         }
 
         if ($request->filled('gateway')) {
@@ -80,11 +86,17 @@ class TransactionController extends Controller
         // آمار مالی کل
         $totalIncome = Payment::where('status', 'paid')->sum('amount');
         $thisMonthIncome = Payment::where('status', 'paid')
-            ->where('paid_at', '>=', now()->startOfMonth())
+            ->where('paid_at', '>=', now()->subDays(30))
             ->sum('amount');
         $paidCount = Payment::where('status', 'paid')->count();
+        $reversalAlertsCount = Payment::where('status', 'paid')
+            ->whereNotNull('metadata->reversal_alert')
+            ->count();
         $activeSubscribersCount = User::where('is_super_admin', false)
-            ->where('expires_at', '>', now())
+            ->where(function ($q) {
+                $q->where('expires_at', '>', now())
+                  ->orWhereNull('expires_at');
+            })
             ->count();
 
         $plans = SubscriptionPlan::where('is_active', true)->get();
@@ -96,6 +108,7 @@ class TransactionController extends Controller
             'totalIncome',
             'thisMonthIncome',
             'paidCount',
+            'reversalAlertsCount',
             'activeSubscribersCount',
             'plans',
             'users',
@@ -112,8 +125,8 @@ class TransactionController extends Controller
             'user_id'      => ['required', 'exists:users,id'],
             'plan_id'      => ['required', 'exists:subscription_plans,id'],
             'amount'       => ['required', 'numeric', 'min:0'],
-            'reference_id' => ['required', 'string'],
-            'description'  => ['nullable', 'string'],
+            'reference_id' => ['required', 'string', 'max:100'],
+            'description'  => ['nullable', 'string', 'max:1000'],
         ], [
             'user_id.required'      => 'انتخاب طلافروش الزامی است.',
             'plan_id.required'      => 'انتخاب پلن الزامی است.',
@@ -121,63 +134,78 @@ class TransactionController extends Controller
             'reference_id.required' => 'شماره پیگیری فیش کارت‌به‌کارت الزامی است.',
         ]);
 
-        $user = User::findOrFail($request->user_id);
         $plan = SubscriptionPlan::findOrFail($request->plan_id);
 
-        return DB::transaction(function () use ($user, $plan, $request, $smsService) {
-            $payment = Payment::create([
-                'invoice_no'      => Payment::generateInvoiceNo(),
-                'user_id'         => $user->id,
-                'plan_id'         => $plan->id,
-                'amount'          => $request->amount,
-                'discount_amount' => 0,
-                'gateway'         => 'manual',
-                'reference_id'    => trim($request->reference_id),
-                'status'          => 'paid',
-                'paid_at'         => now(),
-                'ip_address'      => $request->ip(),
-                'description'     => $request->description ?? "ثبت دستی کارت‌به‌کارت توسط مدیریت برای {$plan->name}",
-            ]);
+        $result = DB::transaction(function () use ($plan, $request) {
+            $user = User::where('id', $request->user_id)->lockForUpdate()->firstOrFail();
 
             // تمدید اعتبار بدون سوختن روزها
             if ($user->expires_at && $user->expires_at->isFuture()) {
-                $user->expires_at = $user->expires_at->addDays($plan->duration_days);
+                $user->expires_at = $user->expires_at->copy()->addDays((int) $plan->duration_days);
             } else {
-                $user->expires_at = now()->addDays($plan->duration_days);
+                $user->expires_at = now()->addDays((int) $plan->duration_days);
             }
 
             $user->is_approved = true;
             $user->save();
 
-            // ثبت لاگ
+            $payment = Payment::create([
+                'invoice_no'         => Payment::generateInvoiceNo(),
+                'user_id'            => $user->id,
+                'plan_id'            => $plan->id,
+                'plan_name'          => $plan->name,
+                'plan_price'         => (int) $plan->price,
+                'plan_duration_days' => (int) $plan->duration_days,
+                'amount'             => (int) $request->amount,
+                'discount_amount'    => 0,
+                'gateway'            => 'manual',
+                'reference_id'       => trim((string) $request->reference_id),
+                'status'             => 'paid',
+                'paid_at'            => now(),
+                'expires_at_after'   => $user->expires_at,
+                'ip_address'         => $request->ip(),
+                'description'        => $request->description ?: "ثبت دستی کارت‌به‌کارت توسط مدیریت برای {$plan->name}",
+            ]);
+
             AuditLog::create([
-                'id'          => 'man-' . now()->timestamp . rand(100, 999),
+                'id'          => 'man-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
                 'actor'       => Auth::user()->name ?? 'مدیر سامانه',
                 'action'      => 'manual_payment_recorded',
                 'entity_type' => 'payment',
                 'entity_id'   => (string) $payment->id,
-                'payload'     => json_encode([
+                'payload'     => [
                     'user'         => $user->name,
                     'phone'        => $user->phone,
                     'plan'         => $plan->name,
                     'amount'       => $payment->amount,
                     'reference_id' => $payment->reference_id,
-                ], JSON_UNESCAPED_UNICODE),
+                ],
                 'created_at'  => now(),
             ]);
 
-            // ارسال پیامک
-            $shamsiExpiry = User::toJalali($user->expires_at, false);
-            $smsService->sendPaymentSuccess(
-                $user->phone ?? '',
-                $plan->name,
-                $payment->amount,
-                $payment->reference_id,
-                $shamsiExpiry
-            );
-
-            return back()->with('success', "پرداخت کارت‌به‌کارت با شماره فاکتور {$payment->invoice_no} ثبت و اعتبار تابلوی کاربر تمدید شد.");
+            return [
+                'invoice_no'   => $payment->invoice_no,
+                'phone'        => $user->phone ?? '',
+                'plan_name'    => $plan->name,
+                'amount'       => (int) $payment->amount,
+                'reference_id' => (string) $payment->reference_id,
+                'expiry'       => User::toJalali($user->expires_at, false),
+            ];
         });
+
+        try {
+            $smsService->sendPaymentSuccess(
+                $result['phone'],
+                $result['plan_name'],
+                $result['amount'],
+                $result['reference_id'],
+                $result['expiry']
+            );
+        } catch (\Throwable $e) {
+            Log::warning('SMS log error on storeManual: ' . $e->getMessage());
+        }
+
+        return back()->with('success', "پرداخت کارت‌به‌کارت با شماره فاکتور {$result['invoice_no']} ثبت و اعتبار تابلوی کاربر تمدید شد.");
     }
 
     /**
@@ -185,24 +213,38 @@ class TransactionController extends Controller
      */
     public function storeCoupon(Request $request)
     {
-        $request->validate([
-            'code'         => ['required', 'string', 'unique:coupons,code'],
-            'title'        => ['nullable', 'string'],
+        $request->merge([
+            'code' => strtoupper(trim((string) $request->input('code', ''))),
+        ]);
+
+        $valueRules = ['required', 'numeric', 'min:1'];
+        if ($request->input('type') === 'percent') {
+            $valueRules[] = 'max:100';
+        }
+
+        $validated = $request->validate([
+            'code'         => ['required', 'string', 'max:50', 'unique:coupons,code'],
+            'title'        => ['nullable', 'string', 'max:255'],
             'type'         => ['required', 'in:percent,fixed'],
-            'value'        => ['required', 'numeric', 'min:1'],
+            'value'        => $valueRules,
             'min_amount'   => ['nullable', 'numeric', 'min:0'],
             'max_discount' => ['nullable', 'numeric', 'min:0'],
-            'usage_limit'  => ['nullable', 'numeric', 'min:1'],
+            'usage_limit'  => ['nullable', 'integer', 'min:1'],
+            'expires_at'   => ['nullable', 'date'],
+        ], [
+            'code.unique' => 'این کد تخفیف قبلاً ثبت شده است.',
+            'value.max'   => 'برای تخفیف درصدی، مقدار نباید بیشتر از ۱۰۰ درصد باشد.',
         ]);
 
         Coupon::create([
-            'code'         => strtoupper(trim($request->code)),
-            'title'        => $request->title,
-            'type'         => $request->type,
-            'value'        => $request->value,
-            'min_amount'   => $request->min_amount ?? 0,
-            'max_discount' => $request->max_discount,
-            'usage_limit'  => $request->usage_limit,
+            'code'         => $validated['code'],
+            'title'        => $validated['title'] ?? null,
+            'type'         => $validated['type'],
+            'value'        => (int) $validated['value'],
+            'min_amount'   => (int) ($validated['min_amount'] ?? 0),
+            'max_discount' => !empty($validated['max_discount']) ? (int) $validated['max_discount'] : null,
+            'usage_limit'  => !empty($validated['usage_limit']) ? (int) $validated['usage_limit'] : null,
+            'expires_at'   => !empty($validated['expires_at']) ? \Illuminate\Support\Carbon::parse($validated['expires_at'])->endOfDay() : null,
             'is_active'    => true,
         ]);
 
@@ -224,71 +266,113 @@ class TransactionController extends Controller
      */
     public function approvePayment(Payment $payment, SmsService $smsService)
     {
-        if ($payment->status === 'paid') {
-            return back()->with('error', 'این تراکنش قبلاً تایید و فعال شده است.');
-        }
+        $outcome = DB::transaction(function () use ($payment) {
+            $locked = Payment::where('id', $payment->id)->lockForUpdate()->first();
+            if (!$locked) {
+                return ['ok' => false, 'message' => 'فاکتور یافت نشد.'];
+            }
+            if ($locked->status === 'paid') {
+                return ['ok' => false, 'message' => 'این تراکنش قبلاً تایید و فعال شده است.'];
+            }
+            if ($locked->status !== 'pending') {
+                return ['ok' => false, 'message' => 'فقط فاکتورهای در انتظار قابل تایید دستی هستند.'];
+            }
+            if ($locked->gateway === 'zibal') {
+                return ['ok' => false, 'message' => 'فاکتورهای آنلاین زیبال را باید فقط با دکمه «استعلام» بررسی و تایید کنید.'];
+            }
 
-        $user = $payment->user;
-        $plan = $payment->plan;
+            $user = User::where('id', $locked->user_id)->lockForUpdate()->first();
+            $plan = $locked->plan;
+            if (!$user || !$plan) {
+                return ['ok' => false, 'message' => 'اطلاعات کاربر یا پلن اشتراک مرتبط با این فاکتور یافت نشد.'];
+            }
 
-        if (!$user || !$plan) {
-            return back()->with('error', 'اطلاعات کاربر یا پلن اشتراک مرتبط با این فاکتور یافت نشد.');
-        }
-
-        DB::transaction(function () use ($payment, $user, $plan, $smsService) {
-            $payment->update([
-                'status'  => 'paid',
-                'paid_at' => now(),
-            ]);
+            $planDays = $locked->plan_duration_days ? (int) $locked->plan_duration_days : (int) $plan->duration_days;
+            $planName = $locked->plan_name ?: $plan->name;
+            $planPrice = $locked->plan_price ?? (int) $plan->price;
 
             // تمدید اعتبار اشتراک کاربر بدون سوختن روزها (No Day Lost Guarantee)
             if ($user->expires_at && $user->expires_at->isFuture()) {
-                $user->expires_at = $user->expires_at->addDays($plan->duration_days);
+                $user->expires_at = $user->expires_at->copy()->addDays($planDays);
             } else {
-                $user->expires_at = now()->addDays($plan->duration_days);
+                $user->expires_at = now()->addDays($planDays);
             }
 
             $user->is_approved = true;
             $user->save();
 
-            // افزایش دفعات استفاده از کد تخفیف در صورت وجود
-            if ($payment->coupon_id) {
-                Coupon::where('id', $payment->coupon_id)->increment('used_count');
+            $meta = is_array($locked->metadata) ? $locked->metadata : [];
+            $meta['approved_by'] = Auth::user()->name ?? 'مدیر سامانه';
+            $meta['approved_at'] = now()->toIso8601String();
+
+            $locked->update([
+                'status'             => 'paid',
+                'paid_at'            => now(),
+                'expires_at_after'   => $user->expires_at,
+                'plan_name'          => $planName,
+                'plan_price'         => $planPrice,
+                'plan_duration_days' => $planDays,
+                'metadata'           => $meta,
+            ]);
+
+            if ($locked->coupon_id) {
+                $coupon = Coupon::where('id', $locked->coupon_id)->lockForUpdate()->first();
+                if ($coupon) {
+                    $coupon->increment('used_count');
+                    if ($coupon->usage_limit && $coupon->used_count > $coupon->usage_limit) {
+                        Log::warning('Coupon usage_limit exceeded on manual approval.', [
+                            'coupon_id'  => $coupon->id,
+                            'payment_id' => $locked->id,
+                        ]);
+                    }
+                }
             }
 
-            // ثبت لاگ ممیزی
             AuditLog::create([
-                'id'          => 'appr-' . now()->timestamp . rand(100, 999),
+                'id'          => 'appr-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
                 'actor'       => Auth::user()->name ?? 'مدیر سامانه',
                 'action'      => 'payment_receipt_approved',
                 'entity_type' => 'payment',
-                'entity_id'   => (string) $payment->id,
-                'payload'     => json_encode([
+                'entity_id'   => (string) $locked->id,
+                'payload'     => [
                     'user'         => $user->name,
                     'phone'        => $user->phone,
-                    'plan'         => $plan->name,
-                    'amount'       => $payment->amount,
-                    'receipt_path' => $payment->receipt_path,
-                ], JSON_UNESCAPED_UNICODE),
+                    'plan'         => $planName,
+                    'amount'       => $locked->amount,
+                    'receipt_path' => $locked->receipt_path,
+                ],
                 'created_at'  => now(),
             ]);
 
-            // ارسال پیامک تایید به کاربر
-            try {
-                $shamsiExpiry = User::toJalali($user->expires_at, false);
-                $smsService->sendPaymentSuccess(
-                    $user->phone ?? '',
-                    $plan->name,
-                    $payment->amount,
-                    $payment->reference_id ?: $payment->invoice_no,
-                    $shamsiExpiry
-                );
-            } catch (\Throwable $e) {
-                Log::error('SMS notification error on approvePayment: ' . $e->getMessage());
-            }
+            return [
+                'ok'           => true,
+                'invoice_no'   => $locked->invoice_no,
+                'user_name'    => $user->name,
+                'user_phone'   => $user->phone ?? '',
+                'plan_name'    => $planName,
+                'amount'       => (int) $locked->amount,
+                'reference_id' => $locked->reference_id ?: $locked->invoice_no,
+                'expiry'       => User::toJalali($user->expires_at, false),
+            ];
         });
 
-        return back()->with('success', "فیش واریزی فاکتور {$payment->invoice_no} تایید شد و اشتراک {$plan->name} برای {$user->name} با موفقیت فعال گردید.");
+        if (empty($outcome['ok'])) {
+            return back()->with('error', $outcome['message'] ?? 'امکان تایید این فاکتور وجود ندارد.');
+        }
+
+        try {
+            $smsService->sendPaymentSuccess(
+                $outcome['user_phone'],
+                $outcome['plan_name'],
+                $outcome['amount'],
+                $outcome['reference_id'],
+                $outcome['expiry']
+            );
+        } catch (\Throwable $e) {
+            Log::warning('SMS log error on approvePayment: ' . $e->getMessage());
+        }
+
+        return back()->with('success', "فیش واریزی فاکتور {$outcome['invoice_no']} تایید شد و اشتراک {$outcome['plan_name']} برای {$outcome['user_name']} با موفقیت فعال گردید.");
     }
 
     /**
@@ -296,27 +380,49 @@ class TransactionController extends Controller
      */
     public function rejectPayment(Payment $payment, Request $request)
     {
-        $reason = $request->input('reject_reason', 'تصویر فیش نامعتبر یا واریزی به حساب ننشسته است.');
+        $reason = trim((string) $request->input('reject_reason', 'تصویر فیش نامعتبر یا واریزی به حساب ننشسته است.'));
+        if ($reason === '') {
+            $reason = 'تصویر فیش نامعتبر یا واریزی به حساب ننشسته است.';
+        }
 
-        $payment->update([
-            'status'      => 'failed',
-            'description' => ($payment->description ? $payment->description . ' | ' : '') . 'دلیل رد: ' . $reason,
-        ]);
+        $outcome = DB::transaction(function () use ($payment, $reason) {
+            $locked = Payment::where('id', $payment->id)->lockForUpdate()->first();
+            if (!$locked) {
+                return ['ok' => false, 'message' => 'فاکتور یافت نشد.'];
+            }
+            if ($locked->status !== 'pending') {
+                return ['ok' => false, 'message' => 'فقط فاکتورهای در انتظار قابل رد هستند.'];
+            }
+            if ($locked->gateway === 'zibal') {
+                return ['ok' => false, 'message' => 'برای فاکتورهای زیبال از دکمه «استعلام» استفاده کنید.'];
+            }
 
-        AuditLog::create([
-            'id'          => 'rej-' . now()->timestamp . rand(100, 999),
-            'actor'       => Auth::user()->name ?? 'مدیر سامانه',
-            'action'      => 'payment_receipt_rejected',
-            'entity_type' => 'payment',
-            'entity_id'   => (string) $payment->id,
-            'payload'     => json_encode([
-                'user'   => $payment->user?->name,
-                'reason' => $reason,
-            ], JSON_UNESCAPED_UNICODE),
-            'created_at'  => now(),
-        ]);
+            $locked->update([
+                'status'      => 'failed',
+                'description' => ($locked->description ? $locked->description . ' | ' : '') . 'دلیل رد: ' . $reason,
+            ]);
 
-        return back()->with('success', "فیش واریزی فاکتور {$payment->invoice_no} رد شد.");
+            AuditLog::create([
+                'id'          => 'rej-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
+                'actor'       => Auth::user()->name ?? 'مدیر سامانه',
+                'action'      => 'payment_receipt_rejected',
+                'entity_type' => 'payment',
+                'entity_id'   => (string) $locked->id,
+                'payload'     => [
+                    'user'   => $locked->user?->name,
+                    'reason' => $reason,
+                ],
+                'created_at'  => now(),
+            ]);
+
+            return ['ok' => true, 'invoice_no' => $locked->invoice_no];
+        });
+
+        if (empty($outcome['ok'])) {
+            return back()->with('error', $outcome['message'] ?? 'امکان رد این فاکتور وجود ندارد.');
+        }
+
+        return back()->with('success', "فیش واریزی فاکتور {$outcome['invoice_no']} رد شد.");
     }
 
     /**

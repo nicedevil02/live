@@ -178,7 +178,7 @@ class SmsService
                 'action'      => $type,
                 'entity_type' => 'sms_notification',
                 'entity_id'   => $target,
-                'payload'     => json_encode($payload, JSON_UNESCAPED_UNICODE),
+                'payload'     => $payload,
                 'created_at'  => now(),
             ]);
         } catch (\Throwable $e) {

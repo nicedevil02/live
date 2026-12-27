@@ -23,10 +23,33 @@ class AdminMiddleware
             return redirect()->route('admin.login')->withErrors(['email' => 'حساب کاربری شما در انتظار تایید مدیریت است.']);
         }
 
-        // بررسی تاریخ انقضای اعتبار حساب (در حالت ورود با هویت کاربر، سوپرادمین مستثنی است)
+        // بررسی تاریخ انقضای اعتبار حساب: کاربر منقضی‌شده فقط به بخش خرید/تمدید اشتراک، فاکتور، رسید و خروج دسترسی دارد
         if ($user->expires_at && $user->expires_at->isPast() && !$user->is_super_admin && !$isImpersonating) {
-            Auth::logout();
-            return redirect()->route('admin.login')->withErrors(['email' => 'اعتبار حساب کاربری شما به پایان رسیده است. جهت تمدید اعتبار با مدیریت تماس بگیرید.']);
+            $allowedExpiredRoutes = [
+                'admin.subscription.index',
+                'admin.subscription.review',
+                'admin.subscription.apply-coupon',
+                'admin.subscription.submit-receipt',
+                'admin.subscription.checkout',
+                'admin.subscription.invoice',
+                'admin.subscription.receipt',
+                'admin.logout',
+                'admin.impersonate.leave',
+                'impersonate.leave',
+            ];
+
+            if (!$request->routeIs(...$allowedExpiredRoutes)) {
+                $expiredMsg = 'اعتبار اشتراک حساب کاربری شما به پایان رسیده است. لطفاً برای فعال‌سازی مجدد، بسته اشتراک خود را تمدید کنید.';
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'success'   => false,
+                        'expired'   => true,
+                        'message'   => $expiredMsg,
+                        'renew_url' => route('admin.subscription.index'),
+                    ], 402);
+                }
+                return redirect()->route('admin.subscription.index')->with('error', $expiredMsg);
+            }
         }
 
         return $next($request);
