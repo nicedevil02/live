@@ -367,152 +367,381 @@
         @php
             $hasReal = !empty($hasRealRates);
             $g18 = (float) ($rates['gold18'] ?? 0);
-            $coinEmami = (float) ($rates['coin_emami'] ?? 0);
-            $mesghalVal = (float) ($rates['mesghal'] ?? 0);
-            $onsVal = (float) ($rates['ons'] ?? 0);
             $sp = $goldSparkline ?? ['available' => false, 'hasDelta' => false];
             $spDir = $sp['deltaDir'] ?? 'flat';
-            $spClass = $spDir === 'up' ? 'is-up' : ($spDir === 'down' ? 'is-down' : '');
             $spColorClass = $spDir === 'up' ? 'tl-wc-emerald' : ($spDir === 'down' ? 'tl-wc-rose' : 'tl-wc-muted');
-            $spStopStyle = $spDir === 'up'
-                ? 'stop-color: var(--wc-emerald);'
-                : ($spDir === 'down' ? 'stop-color: var(--wc-rose);' : 'stop-color: var(--wc-ink);');
-            $timeBadge = (!empty($apiTime) && $apiTime !== '---')
-                ? 'ساعت ' . $apiTime
-                : ($hasReal && !empty($lastUpdated) ? $lastUpdated : 'در حال دریافت');
+            $velaSlots = [
+                ['word' => 'نرخ لحظه‌ای', 'icon' => asset('images/hero-icons/icon-coin.webp'), 'tint' => 'var(--vela-tint-0)'],
+                ['word' => 'ویترین عکس', 'icon' => asset('images/hero-icons/icon-ring.webp'), 'tint' => 'var(--vela-tint-1)'],
+                ['word' => 'فرمول سود', 'icon' => asset('images/hero-icons/icon-percent.webp'), 'tint' => 'var(--vela-tint-2)'],
+                ['word' => 'بدون کیس', 'icon' => asset('images/hero-icons/icon-tv.webp'), 'tint' => 'var(--vela-tint-3)'],
+            ];
         @endphp
 
-        {{-- بخش ۱: هیرو تمام‌صفحه ۱۶:۹ با عکاسی روشن گالری و برد زنده روی دیوار --}}
-        <section class="tl-wc-hero-stage tl-wc-border-b">
-            {{-- تصویر تمام‌عرض ۱۶:۹: در دسکتاپ پس‌زمینه کامل، در موبایل قاب واضح ۱۶:۹ بدون زوم‌برش --}}
-            <div class="relative w-full aspect-[16/9] lg:aspect-auto lg:absolute lg:inset-0 lg:h-full overflow-hidden">
-                <img src="{{ asset('images/hero-alabaster-16x9.webp') }}"
-                     alt="فضای روشن و مدرن گالری طلافروشی با ویترین طلا و نمایشگر ابری طلالایو"
-                     width="1344" height="756"
-                     loading="eager" fetchpriority="high" decoding="async"
-                     class="w-full h-full object-cover"
-                     style="object-position: left 82%;">
-                <div class="hidden lg:block absolute inset-0 tl-wc-hero-scrim pointer-events-none" aria-hidden="true"></div>
-            </div>
+        {{-- بخش ۱: هیرو پاستلی چهارحالته با آیکون‌های سه‌بعدی هم‌رنگ و نوار کرم منحنی S-Curve --}}
+        <section class="tl-vela-hero" id="velaHeroRoot">
+            <div class="tl-vela-panel flex flex-col justify-between">
+                {{-- لایه‌های چهارگانه گرادیان پاستلی + بافت نویز آنالوگ --}}
+                <div class="tl-vela-layers" aria-hidden="true">
+                    <div class="tl-vela-layer tl-vela-layer-0" data-vela-layer="0"></div>
+                    <div class="tl-vela-layer tl-vela-layer-1" data-vela-layer="1"></div>
+                    <div class="tl-vela-layer tl-vela-layer-2" data-vela-layer="2"></div>
+                    <div class="tl-vela-layer tl-vela-layer-3" data-vela-layer="3"></div>
+                </div>
+                <div class="tl-vela-grain" aria-hidden="true"></div>
 
-            {{-- لایه محتوای روی عکس --}}
-            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-11 lg:h-full">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 lg:h-full items-start">
-
-                    {{-- ستون راست: تیتر، ارزش پیشنهادی و فرم شروع سریع روی فضای خلوت روشن --}}
-                    <div class="lg:col-span-6 xl:col-span-6 lg:self-center text-right space-y-5 sm:space-y-6">
-                        <h1 class="text-3xl sm:text-4xl lg:text-[2.95rem] xl:text-[3.25rem] font-bold tl-wc-ink leading-[1.24] tracking-tight">
-                            <span class="block text-sm sm:text-base font-semibold tl-wc-gold mb-2.5 tracking-normal">
+                {{-- محتوای اصلی هیرو --}}
+                <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 lg:pt-16 pb-20 sm:pb-24 lg:pb-24 flex-1 flex flex-col justify-between gap-10">
+                    <div class="space-y-6 sm:space-y-8 my-auto">
+                        <div class="space-y-1 text-right">
+                            <span class="block text-sm sm:text-base font-semibold tl-vela-secondary mb-3">
                                 طلالایو (طلا لایو)
                             </span>
-                            مدیریت ابری تابلو و نرخ لحظه‌ای روی تلویزیون مغازه طلافروشی
-                        </h1>
-
-                        <p class="tl-wc-secondary text-sm sm:text-base leading-[1.85] max-w-lg">
-                            جایگزین تابلوهای قدیمی LED بدون نیاز به مینی‌کیس، کامپیوتر یا کابل‌کشی. نرخ لحظه‌ای طلا، سکه و ویترین جواهرات گالری شما مستقیماً در مرورگر تلویزیون نمایش داده می‌شود.
-                        </p>
-
-                        <form action="{{ route('admin.register') }}" method="GET" class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-lg">
-                            <div class="flex-1" dir="ltr">
-                                <label for="heroPhoneInput" class="sr-only">شماره موبایل طلافروش</label>
-                                <input id="heroPhoneInput" type="tel" name="phone" maxlength="11" inputmode="numeric" placeholder="09xxxxxxxxx" required
-                                       class="w-full min-h-12 tl-wc-input px-4 py-2.5 text-base text-center font-bold tracking-wider tabular-nums">
-                            </div>
-                            <button type="submit"
-                                    class="min-h-12 px-6 py-2.5 tl-wc-btn-primary text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0">
-                                <span>شروع تست رایگان ۱۴ روزه</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-4 h-4'])
-                            </button>
-                        </form>
-
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <a href="{{ url('/demo') }}"
-                               class="min-h-11 px-5 py-2 tl-wc-btn-ghost text-xs sm:text-sm font-semibold inline-flex items-center gap-2"
-                               style="background-color: var(--wc-glass-bg);">
-                                <span>مشاهده دموی زنده</span>
-                            </a>
-                            <a href="{{ route('display.tv') }}"
-                               class="min-h-11 px-5 py-2 tl-wc-btn-ghost text-xs sm:text-sm font-semibold inline-flex items-center gap-2"
-                               style="background-color: var(--wc-glass-bg);">
-                                @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4 tl-wc-gold'])
-                                <span>راه‌اندازی روی تلویزیون (/tv)</span>
-                            </a>
+                            <h1 class="tl-vela-headline">
+                                <span class="sr-only">مدیریت ابری تابلو و نرخ لحظه‌ای طلا و سکه روی تلویزیون مغازه طلافروشی</span>
+                                <span class="block tl-vela-slot-stage" aria-hidden="true">
+                                    @foreach($velaSlots as $idx => $slot)
+                                        <span class="tl-vela-slot {{ $idx === 0 ? 'is-active' : '' }}" data-vela-slot="{{ $idx }}">
+                                            <span class="tl-vela-icon-wrap"
+                                                  data-vela-icon="{{ $idx }}"
+                                                  style="--icon-tint: {{ $slot['tint'] }}; --icon-mask: url('{{ $slot['icon'] }}');">
+                                                <img src="{{ $slot['icon'] }}"
+                                                     alt=""
+                                                     width="320" height="320"
+                                                     loading="eager" decoding="async"
+                                                     class="tl-vela-icon-img">
+                                                <span class="tl-vela-icon-tint"></span>
+                                            </span>
+                                            <span>{{ $slot['word'] }}</span>
+                                        </span>
+                                    @endforeach
+                                </span>
+                                <span class="block mt-1" aria-hidden="true">روی تلویزیون مغازه</span>
+                            </h1>
                         </div>
 
-                        <p class="text-xs tl-wc-muted">
-                            بدون نیاز به کارت بانکی · نصب در کمتر از ۳ دقیقه · ادامه نمایش در قطعی موقت اینترنت
-                        </p>
+                        {{-- ردیف دکمه‌ها و توضیح دوخطی --}}
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                            <div class="lg:col-span-7 space-y-3">
+                                <form action="{{ route('admin.register') }}" method="GET" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-xl">
+                                    <div class="flex-1" dir="ltr">
+                                        <label for="heroPhoneInput" class="sr-only">شماره موبایل طلافروش</label>
+                                        <input id="heroPhoneInput" type="tel" name="phone" maxlength="11" inputmode="numeric" placeholder="09xxxxxxxxx" required
+                                               class="w-full min-h-12 tl-vela-input px-4 py-2.5 text-base text-center font-bold tracking-wider tabular-nums">
+                                    </div>
+                                    <button type="submit"
+                                            class="min-h-12 px-6 py-2.5 tl-vela-btn-primary text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0">
+                                        <span>شروع تست رایگان ۱۴ روزه</span>
+                                        @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-4 h-4'])
+                                    </button>
+                                </form>
+
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <a id="velaTvBtn" href="{{ route('display.tv') }}"
+                                       class="min-h-11 px-5 py-2 tl-vela-btn-outline text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
+                                        @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4 tl-vela-btn-icon'])
+                                        <span>راه‌اندازی روی تلویزیون (/tv)</span>
+                                    </a>
+                                    <a href="{{ url('/demo') }}"
+                                       class="min-h-11 px-5 py-2 tl-vela-btn-outline text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
+                                        <span>مشاهده دموی زنده</span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <p class="lg:col-span-5 text-sm sm:text-base tl-vela-secondary leading-[1.85] max-w-md lg:mr-auto">
+                                طلالایو سامانه ابری نمایش آنلاین نرخ طلا، سکه و ویترین جواهرات است که بدون مینی‌کیس و کابل‌کشی در مرورگر تلویزیون مغازه اجرا می‌شود.
+                            </p>
+                        </div>
                     </div>
 
-                    {{-- ستون چپ: برد شیشه‌ای فشرده روی بخش بالایی دیوار (ویترین طلا پایین آن کاملاً آزاد می‌ماند) --}}
-                    <div class="lg:col-span-6 xl:col-span-6 flex lg:justify-end">
-                        <div class="tl-wc-hero-board w-full lg:max-w-[440px] p-4 sm:p-5 space-y-3.5 lg:mt-2">
-                            <div class="flex items-center justify-between gap-2 text-xs">
-                                <span class="font-semibold tl-wc-secondary">طلای ۱۸ عیار (هر گرم)</span>
-                                <div class="flex items-center gap-2.5 shrink-0">
-                                    @if(!empty($sp['available']) && !empty($sp['hasDelta']))
-                                        <span class="inline-flex items-center gap-1 font-bold tabular-nums {{ $spColorClass }}" dir="ltr">
-                                            <span>{{ $spDir === 'up' ? '▲' : ($spDir === 'down' ? '▼' : '·') }}</span>
-                                            <span>{{ number_format(abs((float) $sp['deltaPercent']), 2) }}%</span>
-                                        </span>
-                                    @endif
-                                    <span class="tl-wc-muted tabular-nums">{{ $timeBadge }}</span>
-                                </div>
-                            </div>
-
-                            <div class="flex items-center justify-between gap-4">
-                                <div class="min-w-0">
-                                    <div class="text-2xl sm:text-[1.85rem] font-bold tl-wc-ink tabular-nums tracking-tight whitespace-nowrap" dir="ltr">
-                                        {{ $g18 > 0 ? number_format($g18) : '---' }}
-                                    </div>
-                                    <div class="text-[11px] tl-wc-muted mt-0.5">
-                                        @if(!empty($sp['available']) && !empty($sp['periodLabel']))
-                                            تومان · {{ $sp['periodLabel'] }}
-                                        @else
-                                            تومان
-                                        @endif
-                                    </div>
-                                </div>
-
-                                @if(!empty($sp['available']) && !empty($sp['linePath']))
-                                    <div class="w-32 sm:w-36 shrink-0">
-                                        <svg viewBox="0 0 320 76" class="w-full aspect-[320/76] overflow-visible" role="img" aria-label="نمودار روند واقعی طلای ۱۸ عیار در {{ $sp['periodLabel'] }}">
-                                            <defs>
-                                                <linearGradient id="wcSparkGrad" x1="0" y1="0" x2="0" y2="1">
-                                                    <stop offset="0%" style="{{ $spStopStyle }} stop-opacity: 0.24;" />
-                                                    <stop offset="100%" style="{{ $spStopStyle }} stop-opacity: 0;" />
-                                                </linearGradient>
-                                            </defs>
-                                            <path d="{{ $sp['areaPath'] }}" fill="url(#wcSparkGrad)" />
-                                            <path d="{{ $sp['linePath'] }}" class="tl-wc-spark-line {{ $spClass }}" />
-                                            <circle cx="{{ $sp['lastX'] }}" cy="{{ $sp['lastY'] }}" r="4" class="tl-wc-spark-dot {{ $spClass }}" />
-                                        </svg>
-                                    </div>
-                                @endif
-                            </div>
-
-                            <div class="grid grid-cols-3 gap-2 pt-3 tl-wc-border-t text-xs">
-                                <div class="min-w-0 text-right">
-                                    <div class="text-[11px] tl-wc-muted truncate">سکه امامی</div>
-                                    <div class="font-bold tl-wc-ink tabular-nums whitespace-nowrap mt-0.5 text-[11px] sm:text-xs" dir="ltr">{{ $coinEmami > 0 ? number_format($coinEmami) : '---' }}</div>
-                                </div>
-                                <div class="min-w-0 text-right pr-2" style="border-right: 1px solid var(--wc-border);">
-                                    <div class="text-[11px] tl-wc-muted truncate">مظنه آبشده</div>
-                                    <div class="font-bold tl-wc-ink tabular-nums whitespace-nowrap mt-0.5 text-[11px] sm:text-xs" dir="ltr">{{ $mesghalVal > 0 ? number_format($mesghalVal) : '---' }}</div>
-                                </div>
-                                <div class="min-w-0 text-right pr-2" style="border-right: 1px solid var(--wc-border);">
-                                    <div class="text-[11px] tl-wc-muted truncate">انس جهانی</div>
-                                    <div class="font-bold tl-wc-ink tabular-nums whitespace-nowrap mt-0.5 text-[11px] sm:text-xs" dir="ltr">{{ $onsVal > 0 ? '$ ' . number_format($onsVal, 1) : '---' }}</div>
-                                </div>
-                            </div>
+                    {{-- کلیدهای انتخاب مستقیم چهار حالت هیرو --}}
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold" role="tablist" aria-label="حالت‌های کلیدی طلالایو">
+                            @foreach($velaSlots as $idx => $slot)
+                                <button type="button"
+                                        class="tl-vela-tab py-1 cursor-pointer {{ $idx === 0 ? 'is-active' : '' }}"
+                                        data-vela-tab="{{ $idx }}"
+                                        aria-selected="{{ $idx === 0 ? 'true' : 'false' }}">
+                                    {{ $slot['word'] }}
+                                </button>
+                            @endforeach
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- بریدگی منحنی S-Curve قرینه RTL --}}
+            <div class="tl-vela-notch-wrap">
+                <svg class="tl-vela-notch-svg" viewBox="0 0 1440 62" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 62 H1062 C1092 62 1098 54 1116 34 C1138 9 1146 1 1178 1 H1440 V62 Z" fill="currentColor" />
+                </svg>
+                <a href="#kpi-anchor" class="tl-vela-scroll-hint text-xs font-semibold inline-flex items-center gap-1.5">
+                    <span aria-hidden="true">↓</span>
+                    <span>برای جزئیات بیشتر</span>
+                </a>
+            </div>
+
+            {{-- نوار کرم آمار واقعی طلالایو زیر هیرو --}}
+            <div class="tl-vela-strip tl-wc-border-b px-4 sm:px-6 lg:px-8 pt-6 pb-9 sm:pt-7 sm:pb-11">
+                <div class="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                    <div class="col-span-2 lg:col-span-3 text-right">
+                        <div class="text-xl sm:text-2xl font-bold tl-vela-ink leading-snug">
+                            ویترین هوشمند،<br>بدون پیچیدگی
+                        </div>
+                    </div>
+
+                    <div class="col-span-2 sm:col-span-1 lg:col-span-3 text-right space-y-1">
+                        <div class="flex items-baseline gap-2 flex-wrap">
+                            <span class="text-3xl sm:text-4xl font-bold tl-vela-ink tabular-nums tracking-tight" dir="ltr">
+                                {{ $g18 > 0 ? number_format($g18) : '---' }}
+                            </span>
+                            @if(!empty($sp['available']) && !empty($sp['hasDelta']))
+                                <span class="text-xs font-bold tabular-nums {{ $spColorClass }}" dir="ltr">
+                                    {{ $spDir === 'up' ? '▲' : ($spDir === 'down' ? '▼' : '·') }} {{ number_format(abs((float) $sp['deltaPercent']), 2) }}%
+                                </span>
+                            @endif
+                        </div>
+                        <div class="text-xs sm:text-sm tl-vela-secondary">
+                            طلای ۱۸ عیار (تومان)@if(!empty($sp['available']) && !empty($sp['periodLabel'])) · {{ $sp['periodLabel'] }}@endif
+                        </div>
+                    </div>
+
+                    <div class="col-span-1 lg:col-span-2 text-right space-y-1">
+                        <div class="text-3xl sm:text-4xl font-bold tl-vela-ink tabular-nums tracking-tight">۰ تومان</div>
+                        <div class="text-xs sm:text-sm tl-vela-secondary">هزینه سخت‌افزار</div>
+                    </div>
+
+                    <div class="col-span-1 lg:col-span-2 text-right space-y-1">
+                        <div class="text-3xl sm:text-4xl font-bold tl-vela-ink tabular-nums tracking-tight">۱۴ روز</div>
+                        <div class="text-xs sm:text-sm tl-vela-secondary">تست رایگان</div>
+                    </div>
+
+                    {{-- نشان خطی مینیمال تلویزیون و شمش طلا --}}
+                    <div class="hidden lg:flex lg:col-span-2 justify-end tl-vela-secondary" aria-hidden="true">
+                        <svg width="78" height="58" viewBox="0 0 78 58" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.72;">
+                            <rect x="6" y="6" width="66" height="40" rx="5" />
+                            <path d="M29 52h20" />
+                            <path d="M39 46v6" />
+                            <path d="M22 31l10-9 8 7 15-14" />
+                            <circle cx="55" cy="15" r="2.2" />
+                        </svg>
                     </div>
                 </div>
             </div>
         </section>
 
+        {{-- اسکریپت تک‌کلاک انیمیشن هیرو Vela (ES5 سازگار با مرورگر تلویزیون و موبایل) --}}
+        <script>
+            (function () {
+                var root = document.getElementById('velaHeroRoot');
+                if (!root) return;
+
+                var layers = root.querySelectorAll('[data-vela-layer]');
+                var slots = root.querySelectorAll('[data-vela-slot]');
+                var icons = root.querySelectorAll('[data-vela-icon]');
+                var tabs = root.querySelectorAll('[data-vela-tab]');
+                var tvBtn = document.getElementById('velaTvBtn');
+                var count = slots.length;
+                if (!count) return;
+
+                var slotMs = 2200;
+                var totalMs = slotMs * count;
+                var enterMs = 520;
+                var iconDelayMs = 60;
+                var leaveMs = 420;
+                var crossMs = 780;
+
+                var reduceMotion = false;
+                try {
+                    reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                } catch (e) {}
+
+                var isLowPower = /SmartTV|SMART-TV|Tizen|Web0S|webOS|NetCast|Android TV|S905|rk3[0-9]{3}|Allwinner/i.test(navigator.userAgent || '');
+
+                function easeOutCubic(t) {
+                    var inv = 1 - t;
+                    return 1 - inv * inv * inv;
+                }
+                function easeInCubic(t) {
+                    return t * t * t;
+                }
+                function clamp01(v) {
+                    return v < 0 ? 0 : (v > 1 ? 1 : v);
+                }
+
+                function setStatic(idx) {
+                    var i;
+                    for (i = 0; i < count; i++) {
+                        layers[i].style.opacity = (i === idx) ? '1' : '0';
+                        layers[i].style.transform = 'scale(1.06)';
+                        slots[i].style.opacity = (i === idx) ? '1' : '0';
+                        slots[i].style.transform = 'translate3d(0,0,0) scale(1)';
+                        slots[i].style.filter = 'none';
+                        if (i === idx) {
+                            slots[i].classList.add('is-active');
+                        } else {
+                            slots[i].classList.remove('is-active');
+                        }
+                        if (icons[i]) {
+                            icons[i].style.transform = 'translate3d(0,0,0) scale(1) rotate(0deg)';
+                        }
+                        if (tabs[i]) {
+                            if (i === idx) {
+                                tabs[i].classList.add('is-active');
+                                tabs[i].setAttribute('aria-selected', 'true');
+                            } else {
+                                tabs[i].classList.remove('is-active');
+                                tabs[i].setAttribute('aria-selected', 'false');
+                            }
+                        }
+                    }
+                    if (tvBtn) {
+                        if (idx === 3) tvBtn.classList.add('is-tv-highlight');
+                        else tvBtn.classList.remove('is-tv-highlight');
+                    }
+                }
+
+                var elapsed = 0;
+                var lastTs = 0;
+                var rafId = null;
+
+                function applyFrame(tMs) {
+                    var mod = ((tMs % totalMs) + totalMs) % totalMs;
+                    var activeIdx = Math.floor(mod / slotMs);
+                    var prevIdx = (activeIdx - 1 + count) % count;
+                    var local = mod - activeIdx * slotMs;
+                    var i;
+
+                    // Seamless 2-layer crossfade: previous stays 1 underneath while active fades 0->1
+                    var inCross = (local < crossMs) && (tMs >= crossMs);
+                    for (i = 0; i < count; i++) {
+                        if (i === activeIdx) {
+                            layers[i].style.zIndex = '1';
+                            layers[i].style.opacity = (inCross ? easeOutCubic(clamp01(local / crossMs)) : 1).toFixed(3);
+                        } else if (i === prevIdx && inCross) {
+                            layers[i].style.zIndex = '0';
+                            layers[i].style.opacity = '1';
+                        } else {
+                            layers[i].style.zIndex = '0';
+                            layers[i].style.opacity = '0';
+                        }
+                        var driftX = Math.sin((tMs / 6500) + i * 1.4) * 2.0;
+                        var driftY = Math.cos((tMs / 7800) + i * 1.1) * 1.4;
+                        layers[i].style.transform = 'translate3d(' + driftX.toFixed(2) + '%, ' + driftY.toFixed(2) + '%, 0) scale(1.08)';
+                    }
+
+                    // Active slot enter / hold / leave + delayed glossy icon pop & idle bob
+                    for (i = 0; i < count; i++) {
+                        var sEl = slots[i];
+                        var icEl = icons[i];
+                        if (i !== activeIdx) {
+                            sEl.style.opacity = '0';
+                            sEl.style.pointerEvents = 'none';
+                            sEl.classList.remove('is-active');
+                        } else {
+                            sEl.classList.add('is-active');
+                            sEl.style.pointerEvents = 'auto';
+                            var op = 1;
+                            var tyEm = 0;
+                            var sc = 1;
+                            var bl = 0;
+
+                            if (local < enterMs) {
+                                var pIn = easeOutCubic(clamp01(local / enterMs));
+                                op = pIn;
+                                tyEm = (1 - pIn) * 0.28;
+                                sc = 0.96 + pIn * 0.04;
+                                bl = (1 - pIn) * 8;
+                            } else if (local > slotMs - leaveMs) {
+                                var pOut = easeInCubic(clamp01((local - (slotMs - leaveMs)) / leaveMs));
+                                op = 1 - pOut;
+                                tyEm = -0.16 * pOut;
+                                sc = 1 - pOut * 0.02;
+                                bl = pOut * 6;
+                            }
+
+                            sEl.style.opacity = op.toFixed(3);
+                            sEl.style.transform = 'translate3d(0, ' + tyEm.toFixed(3) + 'em, 0) scale(' + sc.toFixed(3) + ')';
+                            sEl.style.filter = (!isLowPower && bl > 0.15) ? ('blur(' + bl.toFixed(1) + 'px)') : 'none';
+
+                            if (icEl) {
+                                var icLocal = Math.max(0, local - iconDelayMs);
+                                var icScale = 1;
+                                var icRot = Math.sin(tMs / 820) * 2.4;
+                                var icBob = Math.sin(tMs / 680) * 0.024;
+                                if (icLocal < 420) {
+                                    var ip = easeOutCubic(clamp01(icLocal / 420));
+                                    icScale = 0.72 + ip * 0.28;
+                                    icRot = (1 - ip) * -13 + icRot * ip;
+                                }
+                                icEl.style.transform = 'translate3d(0, ' + icBob.toFixed(3) + 'em, 0) scale(' + icScale.toFixed(3) + ') rotate(' + icRot.toFixed(2) + 'deg)';
+                            }
+                        }
+
+                        if (tabs[i]) {
+                            if (i === activeIdx) {
+                                tabs[i].classList.add('is-active');
+                                tabs[i].setAttribute('aria-selected', 'true');
+                            } else {
+                                tabs[i].classList.remove('is-active');
+                                tabs[i].setAttribute('aria-selected', 'false');
+                            }
+                        }
+                    }
+
+                    // Contextual highlight for /tv button while "بدون کیس" holds
+                    if (tvBtn) {
+                        if (activeIdx === 3 && local > 180 && local < slotMs - 260) {
+                            tvBtn.classList.add('is-tv-highlight');
+                        } else {
+                            tvBtn.classList.remove('is-tv-highlight');
+                        }
+                    }
+                }
+
+                // Wire clickable mood tabs
+                var t;
+                for (t = 0; t < tabs.length; t++) {
+                    (function (tabIdx) {
+                        tabs[tabIdx].addEventListener('click', function () {
+                            elapsed = tabIdx * slotMs + 220;
+                            if (reduceMotion) {
+                                setStatic(tabIdx);
+                            } else {
+                                applyFrame(elapsed);
+                            }
+                        });
+                    })(t);
+                }
+
+                if (reduceMotion) {
+                    setStatic(0);
+                    return;
+                }
+
+                function tick(ts) {
+                    if (!lastTs) lastTs = ts;
+                    if (!document.hidden) {
+                        elapsed += Math.min(80, ts - lastTs);
+                        applyFrame(elapsed);
+                    }
+                    lastTs = ts;
+                    rafId = window.requestAnimationFrame(tick);
+                }
+
+                document.addEventListener('visibilitychange', function () {
+                    lastTs = 0;
+                });
+
+                applyFrame(0);
+                rafId = window.requestAnimationFrame(tick);
+            })();
+        </script>
+
         {{-- نوار باریک سازگاری، اینماد و کد اتصال مستقیم تلویزیون زیر هیرو --}}
-        <section class="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <section id="kpi-anchor" class="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
             <div class="max-w-7xl mx-auto space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">

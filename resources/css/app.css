@@ -1699,3 +1699,350 @@ html.dark body.tl-public:has(.tl-wc-home) {
         transform: none !important;
     }
 }
+
+/* ==========================================================================
+   Vela Persian Hero (Pastel Grainy 4-Mood Cycling Panel + Mirrored S-Curve Strip)
+   Light mode default with velvety dark obsidian equivalents
+   ========================================================================== */
+.tl-vela-hero {
+    --vela-ink: #0d0d0c;
+    --vela-ink-secondary: rgba(13, 13, 12, 0.64);
+    --vela-ink-muted: rgba(13, 13, 12, 0.50);
+    --vela-strip-bg: #fbf6ef;
+    --vela-btn-border: rgba(13, 13, 12, 0.24);
+    --vela-btn-hover-bg: #0d0d0c;
+    --vela-btn-hover-ink: #fbf6ef;
+    --vela-tint-0: #d9a71a;
+    --vela-tint-1: #e4742d;
+    --vela-tint-2: #3aa068;
+    --vela-tint-3: #b35a99;
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--vela-strip-bg);
+    color: var(--vela-ink);
+}
+
+.dark .tl-vela-hero {
+    --vela-ink: #f6f3ed;
+    --vela-ink-secondary: rgba(246, 243, 237, 0.72);
+    --vela-ink-muted: rgba(246, 243, 237, 0.52);
+    --vela-strip-bg: #121110;
+    --vela-btn-border: rgba(246, 243, 237, 0.28);
+    --vela-btn-hover-bg: #f6f3ed;
+    --vela-btn-hover-ink: #121110;
+    --vela-tint-0: #eec24c;
+    --vela-tint-1: #f2965a;
+    --vela-tint-2: #58c98a;
+    --vela-tint-3: #d982bd;
+}
+
+.tl-vela-panel {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    min-height: 490px;
+}
+
+@media (min-width: 1024px) {
+    .tl-vela-panel {
+        min-height: clamp(500px, calc(100svh - 290px), 650px);
+    }
+}
+
+/* Four stacked grainy gradient mood layers */
+.tl-vela-layers {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.tl-vela-layer {
+    position: absolute;
+    inset: -4%;
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1.06);
+    will-change: opacity, transform;
+}
+
+.tl-vela-layer-0 {
+    opacity: 1;
+    background:
+        radial-gradient(ellipse 68% 72% at 14% 78%, rgba(246, 222, 104, 0.85) 0%, rgba(246, 222, 104, 0) 64%),
+        radial-gradient(ellipse 60% 56% at 68% 104%, rgba(246, 222, 104, 0.48) 0%, rgba(246, 222, 104, 0) 68%),
+        linear-gradient(180deg, #f2ecdf 0%, #f4ebc6 100%);
+}
+.tl-vela-layer-1 {
+    background:
+        radial-gradient(ellipse 68% 72% at 14% 78%, rgba(249, 150, 84, 0.78) 0%, rgba(249, 150, 84, 0) 64%),
+        radial-gradient(ellipse 60% 56% at 68% 104%, rgba(249, 150, 84, 0.44) 0%, rgba(249, 150, 84, 0) 68%),
+        linear-gradient(180deg, #f8dcc7 0%, #f9cba9 100%);
+}
+.tl-vela-layer-2 {
+    background:
+        radial-gradient(ellipse 68% 72% at 14% 78%, rgba(150, 206, 150, 0.80) 0%, rgba(150, 206, 150, 0) 64%),
+        radial-gradient(ellipse 60% 56% at 68% 104%, rgba(150, 206, 150, 0.45) 0%, rgba(150, 206, 150, 0) 68%),
+        linear-gradient(180deg, #e9ebe0 0%, #dfe9d4 100%);
+}
+.tl-vela-layer-3 {
+    background:
+        radial-gradient(ellipse 68% 72% at 14% 78%, rgba(222, 150, 200, 0.78) 0%, rgba(222, 150, 200, 0) 64%),
+        radial-gradient(ellipse 60% 56% at 68% 104%, rgba(222, 150, 200, 0.45) 0%, rgba(222, 150, 200, 0) 68%),
+        linear-gradient(180deg, #f0e4e6 0%, #ecd6e2 100%);
+}
+
+.dark .tl-vela-layer-0 {
+    background:
+        radial-gradient(ellipse 68% 72% at 14% 78%, rgba(217, 165, 48, 0.28) 0%, transparent 64%),
+        radial-gradient(ellipse 60% 56% at 68% 104%, rgba(217, 165, 48, 0.16) 0%, transparent 68%),
+        linear-gradient(180deg, #1d1911 0%, #15120c 100%);
+}
+.dark .tl-vela-layer-1 {
+    background:
+        radial-gradient(ellipse 68% 72% at 14% 78%, rgba(226, 128, 66, 0.28) 0%, transparent 64%),
+        radial-gradient(ellipse 60% 56% at 68% 104%, rgba(226, 128, 66, 0.16) 0%, transparent 68%),
+        linear-gradient(180deg, #211712 0%, #16100d 100%);
+}
+.dark .tl-vela-layer-2 {
+    background:
+        radial-gradient(ellipse 68% 72% at 14% 78%, rgba(74, 173, 114, 0.26) 0%, transparent 64%),
+        radial-gradient(ellipse 60% 56% at 68% 104%, rgba(74, 173, 114, 0.14) 0%, transparent 68%),
+        linear-gradient(180deg, #121c15 0%, #0d1410 100%);
+}
+.dark .tl-vela-layer-3 {
+    background:
+        radial-gradient(ellipse 68% 72% at 14% 78%, rgba(186, 108, 152, 0.26) 0%, transparent 64%),
+        radial-gradient(ellipse 60% 56% at 68% 104%, rgba(186, 108, 152, 0.15) 0%, transparent 68%),
+        linear-gradient(180deg, #1d141a 0%, #150f13 100%);
+}
+
+/* Soft analog grain overlay */
+.tl-vela-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.16;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='vg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23vg)'/%3E%3C/svg%3E");
+}
+.dark .tl-vela-grain {
+    opacity: 0.14;
+    mix-blend-mode: soft-light;
+}
+
+/* Headline & cycling 3D icon slot */
+.tl-vela-headline {
+    font-size: clamp(2.5rem, 6.8vw, 5.45rem);
+    line-height: 1.16;
+    letter-spacing: -0.028em;
+    font-weight: 800;
+    color: var(--vela-ink);
+}
+
+.tl-vela-slot-stage {
+    position: relative;
+    height: 1.32em;
+    min-height: 1.32em;
+}
+
+.tl-vela-slot {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: center right;
+    will-change: opacity, transform, filter;
+}
+
+.tl-vela-slot.is-active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Glossy 3D icon dynamic hue-tint wrapper */
+.tl-vela-icon-wrap {
+    position: relative;
+    display: inline-block;
+    width: 1.02em;
+    height: 1.02em;
+    isolation: isolate;
+    flex-shrink: 0;
+    transform-origin: center;
+    will-change: transform;
+}
+
+.tl-vela-icon-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    filter: grayscale(1) brightness(1.08) contrast(1.1);
+}
+
+.tl-vela-icon-tint {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-color: var(--icon-tint);
+    mix-blend-mode: color;
+    -webkit-mask-image: var(--icon-mask);
+    mask-image: var(--icon-mask);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+}
+
+/* Outlined CTA that can highlight solidly during "بدون کیس" slot */
+.tl-vela-btn-primary {
+    background-color: var(--vela-ink);
+    color: var(--vela-strip-bg);
+    border: 1.5px solid var(--vela-ink);
+    border-radius: 10px;
+    transition: opacity 180ms ease, transform 180ms ease;
+}
+.tl-vela-btn-primary:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.tl-vela-btn-outline {
+    background-color: rgba(255, 255, 255, 0.28);
+    color: var(--vela-ink);
+    border: 1.5px solid var(--vela-btn-border);
+    border-radius: 10px;
+    transition: background-color 280ms ease, color 280ms ease, border-color 280ms ease;
+}
+.dark .tl-vela-btn-outline {
+    background-color: rgba(18, 17, 16, 0.36);
+}
+.tl-vela-btn-outline:hover,
+.tl-vela-btn-outline.is-tv-highlight {
+    background-color: var(--vela-btn-hover-bg);
+    color: var(--vela-btn-hover-ink);
+    border-color: var(--vela-btn-hover-bg);
+}
+.tl-vela-btn-outline.is-tv-highlight .tl-vela-btn-icon,
+.tl-vela-btn-outline:hover .tl-vela-btn-icon {
+    color: currentColor !important;
+}
+
+.tl-vela-hero input.tl-vela-input {
+    background-color: rgba(255, 255, 255, 0.72) !important;
+    background-image: none !important;
+    border: 1.5px solid var(--vela-btn-border) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    color: var(--vela-ink) !important;
+    -webkit-text-fill-color: var(--vela-ink) !important;
+}
+.tl-vela-hero input.tl-vela-input::placeholder {
+    color: var(--vela-ink-muted) !important;
+    -webkit-text-fill-color: var(--vela-ink-muted) !important;
+}
+.tl-vela-hero input.tl-vela-input:focus {
+    border-color: var(--vela-ink) !important;
+    box-shadow: 0 0 0 3px rgba(13, 13, 12, 0.12) !important;
+    outline: none !important;
+}
+.dark .tl-vela-hero input.tl-vela-input {
+    background-color: rgba(18, 17, 16, 0.72) !important;
+    color: #f6f3ed !important;
+    -webkit-text-fill-color: #f6f3ed !important;
+}
+.dark .tl-vela-hero input.tl-vela-input:focus {
+    border-color: #f6f3ed !important;
+    box-shadow: 0 0 0 3px rgba(246, 243, 237, 0.16) !important;
+}
+
+/* Interactive mood switcher text links inside hero */
+.tl-vela-tab {
+    color: var(--vela-ink-muted);
+    border-bottom: 1.5px solid transparent;
+    transition: color 200ms ease, border-color 200ms ease;
+}
+.tl-vela-tab:hover,
+.tl-vela-tab.is-active {
+    color: var(--vela-ink);
+    border-bottom-color: var(--vela-ink);
+}
+
+/* Cream bottom stats strip with mirrored S-curve notch rising on left (RTL) */
+.tl-vela-notch-wrap {
+    position: relative;
+    margin-top: -61px;
+    z-index: 4;
+    pointer-events: none;
+    line-height: 0;
+}
+
+.tl-vela-notch-svg {
+    width: 100%;
+    height: 62px;
+    display: block;
+    transform: scaleX(-1);
+    color: var(--vela-strip-bg);
+}
+
+.tl-vela-scroll-hint {
+    position: absolute;
+    left: clamp(1rem, 4.5vw, 3.5rem);
+    top: 18px;
+    z-index: 5;
+    pointer-events: auto;
+    color: var(--vela-ink-muted);
+    line-height: 1.2;
+    transition: color 180ms ease;
+}
+.tl-vela-scroll-hint:hover {
+    color: var(--vela-ink);
+}
+
+.tl-vela-strip {
+    position: relative;
+    z-index: 4;
+    background-color: var(--vela-strip-bg);
+    color: var(--vela-ink);
+}
+
+.tl-vela-ink { color: var(--vela-ink); }
+.tl-vela-secondary { color: var(--vela-ink-secondary); }
+.tl-vela-muted { color: var(--vela-ink-muted); }
+
+@media (max-width: 760px) {
+    .tl-vela-panel {
+        min-height: 0;
+    }
+    .tl-vela-headline {
+        font-size: clamp(2.15rem, 11.2vw, 3.35rem);
+        line-height: 1.2;
+    }
+    .tl-vela-notch-svg {
+        height: 44px;
+    }
+    .tl-vela-notch-wrap {
+        margin-top: -43px;
+    }
+    .tl-vela-scroll-hint {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tl-vela-layer,
+    .tl-vela-slot,
+    .tl-vela-icon-wrap {
+        transition: none !important;
+        animation: none !important;
+    }
+}

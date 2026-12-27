@@ -251,6 +251,10 @@ $criticalSyncFiles = [
     'public_html/images/demo-showcase/necklace.webp',
     'public_html/images/demo-showcase/bracelet.webp',
     'public_html/images/hero-alabaster-16x9.webp',
+    'public_html/images/hero-icons/icon-coin.webp',
+    'public_html/images/hero-icons/icon-ring.webp',
+    'public_html/images/hero-icons/icon-percent.webp',
+    'public_html/images/hero-icons/icon-tv.webp',
     'public_html/deploy-run.php',
 ];
 
