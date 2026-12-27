@@ -305,9 +305,6 @@
                             <span class="text-2xl font-black text-amber-500 tabular-nums" x-text="formatNumber(finalPrice)"></span>
                             <span class="text-xs font-bold text-slate-500">تومان</span>
                         </div>
-                        <div class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                            معادل در صفحه بانک: <strong class="font-bold text-slate-700 dark:text-slate-200" x-text="formatNumber(finalPrice * 10)"></strong> ریال
-                        </div>
                     </div>
 
                     <button type="submit"

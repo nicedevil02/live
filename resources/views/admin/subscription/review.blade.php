@@ -104,7 +104,6 @@
                 <span class="font-black text-slate-900 dark:text-white">مبلغ نهایی قابل پرداخت:</span>
                 <div class="text-left">
                     <div class="text-xl font-black text-amber-500 tabular-nums">{{ number_format($finalAmount) }} <span class="text-xs font-bold text-slate-500">تومان</span></div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">معادل در صفحه بانک: <strong class="text-slate-700 dark:text-slate-200">{{ number_format($finalAmountRials) }}</strong> ریال</div>
                 </div>
             </div>
         </div>
@@ -137,13 +136,12 @@
                 <h2 class="font-black text-slate-900 dark:text-white">قوانین و شرایط خرید اشتراک طلالایو</h2>
                 <a href="{{ route('public.terms') }}" target="_blank" rel="noopener" class="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline">متن کامل قوانین</a>
             </div>
-            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 p-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300 space-y-2">
-                <p>۱. اشتراک طلالایو به‌صورت زمانی فعال می‌شود و مدت بسته جدید به انتهای اعتبار باقی‌مانده حساب شما افزوده می‌گردد (روزهای قبلی نمی‌سوزند).</p>
-                <p>۲. پرداخت آنلاین از طریق درگاه بانکی زیبال (<span class="font-mono" dir="ltr">gateway.zibal.ir</span>) انجام می‌شود.</p>
-                <p>۳. مبلغ نمایش‌داده‌شده در صفحه بانک به <strong>ریال</strong> (۱۰ برابر مبلغ تومانی فاکتور) درج می‌شود.</p>
-                <p>۴. در صورت لغو یا خطای پرداخت، مبلغی کسر نمی‌شود؛ چنانچه مبلغی کسر شده اما اشتراک فعال نشود، مطابق روال بانکی برگشت داده می‌شود یا با شماره پشتیبانی <a href="tel:09001114025" dir="ltr" class="font-mono font-bold text-amber-600 dark:text-amber-400">0900 111 4025</a> قابل پیگیری است.</p>
-                <p>۵. نرخ‌های پایه از منابع مرجع دریافت می‌شوند و تنظیم فرمول خرید، فروش و سود نمایشی روی تابلوی فروشگاه بر عهده مالک گالری است.</p>
-                <p>۶. ضمانت بازگشت وجه تا ۳۰ روز پس از خرید در صورت عدم رضایت (مطابق صفحه تعرفه‌ها) برقرار است. همچنین مشاهده <a href="{{ route('public.privacy') }}" target="_blank" rel="noopener" class="font-bold text-amber-600 dark:text-amber-400 underline">حریم خصوصی</a> در دسترس شماست.</p>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 p-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300 space-y-2.5">
+                <p><strong>۱. ماهیت اشتراک و تمدید:</strong> اشتراک سامانه طلالایو به‌صورت دسترسی ابری و مدت‌دار ارائه می‌شود. در صورت تمدید پیش از پایان دوره جاری، مدت بسته جدید به انتهای اعتبار باقی‌مانده حساب افزوده می‌گردد.</p>
+                <p><strong>۲. پرداخت و فعال‌سازی:</strong> تسویه آنلاین از طریق درگاه پرداخت زیبال انجام می‌شود و پس از تأیید بانکی تراکنش، اشتراک به‌طور خودکار فعال و رسید دیجیتال در بخش سوابق پرداخت صادر می‌گردد. در صورت کسر وجه و عدم فعال‌سازی، تراکنش مطابق ضوابط بانکی تعیین تکلیف می‌شود و با شماره فاکتور از طریق پشتیبانی (<a href="tel:09001114025" dir="ltr" class="font-mono font-bold text-amber-600 dark:text-amber-400">0900 111 4025</a>) قابل پیگیری است.</p>
+                <p><strong>۳. داده‌های بازار و قیمت‌گذاری:</strong> نرخ‌های پایه از منابع مرجع دریافت می‌شوند. مسئولیت تعیین فرمول خرید، فروش، حاشیه سود و انطباق ارقام نمایش‌داده‌شده روی تابلوی فروشگاه با ضوابط صنفی بر عهده بهره‌بردار است.</p>
+                <p><strong>۴. ضمانت بازگشت وجه:</strong> تا ۳۰ روز پس از فعال‌سازی اولیه، در صورت عدم رضایت از عملکرد سرویس، بازگشت وجه مطابق شرایط مندرج در صفحه تعرفه‌ها و از طریق ثبت درخواست نزد پشتیبانی انجام می‌شود.</p>
+                <p><strong>۵. امنیت حساب و حریم خصوصی:</strong> حفاظت از اطلاعات ورود و نشانی اختصاصی تابلوی فروشگاه بر عهده کاربر است و نگهداری اطلاعات حساب تابع <a href="{{ route('public.privacy') }}" target="_blank" rel="noopener" class="font-bold text-amber-600 dark:text-amber-400 underline">سیاست حریم خصوصی</a> طلالایو است.</p>
             </div>
         </div>
 
