@@ -152,12 +152,12 @@
                 <div class="flex items-center gap-3">
                     <span class="text-2xl">⚡</span>
                     <div>
-                        <div class="text-xs font-black">پرداخت اینترنتی شتاب (زرین‌پال)</div>
+                        <div class="text-xs font-black">پرداخت اینترنتی شتاب (زیبال)</div>
                         <div class="text-[10px] opacity-80 mt-0.5">فعال‌سازی آنی، فاکتور دیجیتال رسمی</div>
                     </div>
                 </div>
                 <span class="text-[10px] px-2 py-0.5 rounded-full {{ $onlineGatewaysEnabled ? 'bg-emerald-500 text-white font-bold' : 'bg-slate-900 text-amber-400 font-bold' }}">
-                    {{ $onlineGatewaysEnabled ? 'فعال شاپرک ✓' : 'در انتظار شاپرک' }}
+                    {{ $onlineGatewaysEnabled ? 'فعال شاپرک ✓' : 'در حال فعال‌سازی' }}
                 </span>
             </button>
 
@@ -179,13 +179,13 @@
         </div>
     </div>
 
-    {{-- گزینه الف: پرداخت اینترنتی زرین‌پال --}}
+    {{-- گزینه الف: پرداخت اینترنتی زیبال --}}
     <div x-show="paymentMethod === 'online'" x-cloak class="space-y-4">
         @if($onlineGatewaysEnabled)
             <form action="{{ route('admin.subscription.checkout') }}" method="POST" class="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
                 @csrf
                 <input type="hidden" name="plan_id" :value="selectedPlanId">
-                <input type="hidden" name="gateway" value="zarinpal">
+                <input type="hidden" name="gateway" value="zibal">
                 <input type="hidden" name="coupon_code" :value="appliedCouponCode">
 
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -194,7 +194,7 @@
                             <i data-lucide="shield-check" class="w-4 h-4"></i>
                         </span>
                         <div>
-                            <h3 class="text-xs font-black text-slate-900 dark:text-white">درگاه پرداخت امن بانکی شاپرک (زرین‌پال)</h3>
+                            <h3 class="text-xs font-black text-slate-900 dark:text-white">درگاه پرداخت امن بانکی شاپرک (زیبال)</h3>
                             <p class="text-[10px] text-slate-400">اتصال مستقیم به کلیه کارت‌های عضو شبکه شتاب</p>
                         </div>
                     </div>
@@ -250,7 +250,7 @@
                     <button type="submit"
                             class="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-400 text-slate-950 font-black text-xs transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer">
                         <i data-lucide="zap" class="w-4 h-4 text-slate-950"></i>
-                        <span>پرداخت آنلاین و فعال‌سازی فوری در شاپرک &larr;</span>
+                        <span>پرداخت آنلاین از طریق زیبال و فعال‌سازی فوری &larr;</span>
                     </button>
                 </div>
             </form>
@@ -258,10 +258,10 @@
             <div class="rounded-2xl border border-amber-500/30 bg-amber-500/10 dark:bg-amber-950/20 p-5 space-y-3">
                 <div class="flex items-center gap-2.5 text-amber-700 dark:text-amber-400 font-black text-sm">
                     <i data-lucide="clock" class="w-5 h-5"></i>
-                    <span>درگاه پرداخت آنلاین شاپرک زرین‌پال در حال انجام مراحل اداری است</span>
+                    <span>درگاه پرداخت آنلاین زیبال در حال تکمیل فعال‌سازی است</span>
                 </div>
                 <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    درخواست فعال‌سازی درگاه پرداخت مستقیم شاپرک ارسال شده و به زودی به صورت ۱ کلیک فعال می‌شود. در حال حاضر می‌توانید از طریق <strong>«واریز کارت به کارت (بانک ملی)»</strong> اشتراک گالری خود را با تایید فوق‌سریع فعال نمایید.
+                    اتصال فنی درگاه پرداخت مستقیم زیبال آماده شده است و پس از فعال‌سازی کد پذیرنده، پرداخت آنلاین یک‌کلیک در دسترس خواهد بود. در حال حاضر می‌توانید از طریق <strong>«واریز کارت به کارت (بانک ملی)»</strong> اشتراک گالری خود را فعال نمایید.
                 </p>
                 <button type="button" @click="paymentMethod = 'card'" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs cursor-pointer shadow-md shadow-amber-500/20 flex items-center gap-1.5">
                     <span>انتقال به بخش واریز کارت به کارت</span>

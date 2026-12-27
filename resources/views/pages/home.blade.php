@@ -1395,7 +1395,7 @@
                 <div class="flex items-center gap-4 text-stone-600 dark:text-stone-400 shrink-0 flex-wrap">
                     <div class="flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span>اتصال شاپرک (زرین‌پال و زیبال)</span>
+                        <span>اتصال شاپرک (درگاه پرداخت زیبال)</span>
                     </div>
                     <div class="flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-amber-500"></span>

@@ -202,7 +202,10 @@ class SubscriptionController extends Controller
         $isSubscribed = $user->isSubscribed();
         $jalaliExpiry = User::toJalali($user->expires_at, false);
 
-        $onlineGatewaysEnabled = config('subscription.online_gateways_enabled', false);
+        $zibalMerchant = trim((string) config('services.zibal.merchant_id', ''));
+        $zibalConfigured = $zibalMerchant !== '' && $zibalMerchant !== 'zibal';
+        $onlineGatewaysEnabled = (bool) config('subscription.online_gateways_enabled', false)
+            && (!app()->environment('production') || $zibalConfigured);
         $bankInfo = config('subscription.bank', [
             'bank_name'             => 'بانک ملی ایران',
             'card_number'           => '6037997205693782',
@@ -337,16 +340,16 @@ class SubscriptionController extends Controller
 
         $request->validate([
             'plan_id'     => ['required', 'exists:subscription_plans,id'],
-            'gateway'     => ['required', 'in:zarinpal,zibal'],
+            'gateway'     => ['nullable', 'in:zibal'],
             'coupon_code' => ['nullable', 'string'],
         ], [
             'plan_id.required' => 'لطفاً پلن مورد نظر خود را انتخاب فرمایید.',
-            'gateway.required' => 'لطفاً درگاه پرداخت را مشخص نمایید.',
+            'gateway.in'       => 'درگاه پرداخت فعال سامانه فقط زیبال است.',
         ]);
 
         $user = Auth::user();
         $plan = SubscriptionPlan::where('is_active', true)->findOrFail($request->plan_id);
-        $gateway = $request->input('gateway', 'zarinpal');
+        $gateway = 'zibal';
 
         $baseAmount = (int) $plan->price;
         $discountAmount = 0;
@@ -393,20 +396,20 @@ class SubscriptionController extends Controller
      */
     public function callback(Request $request, string $gateway, PaymentService $paymentService, SmsService $smsService)
     {
-        // یافتن تراکنش مرتبط بر اساس Authority، TrackId یا پارامتر فاکتور
-        $authority = $request->input('Authority');
-        $trackId   = $request->input('trackId');
-        $invoiceNo = $request->input('invoice');
+        // یافتن تراکنش مرتبط بر اساس trackId، orderId یا شماره فاکتور
+        $trackId   = trim((string) $request->input('trackId', ''));
+        $orderId   = trim((string) $request->input('orderId', ''));
+        $invoiceNo = trim((string) $request->input('invoice', ''));
 
         $payment = null;
-        if ($authority) {
-            $payment = Payment::where('transaction_id', $authority)->first();
-        }
-        if (!$payment && $trackId) {
+        if ($trackId !== '') {
             $payment = Payment::where('transaction_id', $trackId)->first();
         }
-        if (!$payment && $invoiceNo) {
+        if (!$payment && $invoiceNo !== '') {
             $payment = Payment::where('invoice_no', $invoiceNo)->first();
+        }
+        if (!$payment && $orderId !== '') {
+            $payment = Payment::where('invoice_no', $orderId)->first();
         }
 
         if (!$payment) {
@@ -428,6 +431,12 @@ class SubscriptionController extends Controller
         $verifyResult = $paymentService->verifyPayment($payment, $request);
 
         if (!$verifyResult['success']) {
+            if (!empty($verifyResult['skip_fail_update'])) {
+                $failTarget = Auth::check() ? 'admin.subscription.index' : 'admin.login';
+                return redirect()->route($failTarget)
+                    ->with('error', $verifyResult['message'] ?? 'درخواست تأیید پرداخت معتبر نمی‌باشد.');
+            }
+
             $alreadyPaid = DB::transaction(function () use ($payment, $verifyResult) {
                 $lockedPayment = Payment::where('id', $payment->id)->lockForUpdate()->first();
                 if (!$lockedPayment) {
