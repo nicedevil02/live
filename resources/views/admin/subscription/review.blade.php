@@ -156,7 +156,7 @@
                    required
                    class="mt-0.5 w-4 h-4 accent-amber-500 shrink-0 cursor-pointer">
             <span class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-relaxed">
-                قوانین و شرایط بالا را مطالعه کرده و می‌پذیرم و آماده انتقال به درگاه بانکی زیبال برای پرداخت مبلغ <span class="text-amber-600 dark:text-amber-400 tabular-nums">{{ number_format($finalAmount) }}</span> تومان هستم.
+                قوانین و شرایط بالا را مطالعه کرده و می‌پذیرم.
             </span>
         </label>
 
