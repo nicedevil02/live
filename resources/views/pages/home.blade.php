@@ -815,9 +815,9 @@
         </section>
 
         {{-- بخش ۳: راهنمای سریع مرورگر تلویزیون --}}
-        <section class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 tl-wc-border-y tl-reveal">
+        <section class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 tl-wc-border-y">
             <div class="max-w-7xl mx-auto space-y-10">
-                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 tl-reveal">
                     <div class="space-y-2 max-w-2xl">
                         <h2 class="text-2xl sm:text-3xl font-bold tl-wc-ink tracking-tight">
                             مرورگر اینترنت تلویزیون مغازه کجاست؟
@@ -833,7 +833,7 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <a href="{{ route('public.guides.show', 'samsung-tizen-gold-board') }}" class="tl-wc-card-link p-5 flex flex-col justify-between gap-4 group">
+                    <a href="{{ route('public.guides.show', 'samsung-tizen-gold-board') }}" data-tl-tilt class="tl-wc-card-link tl-tilt-card tl-reveal tl-stagger-1 p-5 flex flex-col justify-between gap-4 group">
                         <div class="space-y-3">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-sm font-bold tl-wc-ink">سامسونگ (Samsung)</span>
@@ -849,7 +849,7 @@
                         </div>
                     </a>
 
-                    <a href="{{ route('public.guides.show', 'lg-webos-gold-board') }}" class="tl-wc-card-link p-5 flex flex-col justify-between gap-4 group">
+                    <a href="{{ route('public.guides.show', 'lg-webos-gold-board') }}" data-tl-tilt class="tl-wc-card-link tl-tilt-card tl-reveal tl-stagger-2 p-5 flex flex-col justify-between gap-4 group">
                         <div class="space-y-3">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-sm font-bold tl-wc-ink">ال‌جی (LG)</span>
@@ -865,7 +865,7 @@
                         </div>
                     </a>
 
-                    <a href="{{ route('public.android-tv-gold-board') }}" class="tl-wc-card-link p-5 flex flex-col justify-between gap-4 group">
+                    <a href="{{ route('public.android-tv-gold-board') }}" data-tl-tilt class="tl-wc-card-link tl-tilt-card tl-reveal tl-stagger-3 p-5 flex flex-col justify-between gap-4 group">
                         <div class="space-y-3">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-sm font-bold tl-wc-ink">سونی، اسنوا، دوو، شیائومی</span>
@@ -881,7 +881,7 @@
                         </div>
                     </a>
 
-                    <a href="{{ route('public.tv-setup-guide') }}" class="tl-wc-card-link p-5 flex flex-col justify-between gap-4 group">
+                    <a href="{{ route('public.tv-setup-guide') }}" data-tl-tilt class="tl-wc-card-link tl-tilt-card tl-reveal tl-stagger-4 p-5 flex flex-col justify-between gap-4 group">
                         <div class="space-y-3">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-sm font-bold tl-wc-ink">انواع تلویزیون و اندروید باکس</span>
@@ -927,9 +927,9 @@
         </section>
 
         {{-- بخش ۴: مزایای فنی با چیدمان نامتقارن ۴ به ۸ ستون --}}
-        <section id="features" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 tl-reveal">
+        <section id="features" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
             <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-                <div class="lg:col-span-4 space-y-4 lg:sticky lg:top-32">
+                <div class="lg:col-span-4 space-y-4 lg:sticky lg:top-32 tl-reveal">
                     <h2 class="text-2xl sm:text-3xl font-bold tl-wc-ink tracking-tight leading-snug">
                         چرا طلالایو جایگزین تابلوی سنتی در طلافروشی است؟
                     </h2>
@@ -945,7 +945,7 @@
                 </div>
 
                 <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="tl-wc-card p-6 space-y-3">
+                    <div data-tl-tilt class="tl-wc-card tl-tilt-card tl-reveal tl-stagger-1 p-6 space-y-3">
                         <div class="w-10 h-10 rounded-lg tl-wc-card-subtle flex items-center justify-center tl-wc-gold">
                             @include('partials.ui-icon', ['name' => 'bolt', 'class' => 'w-5 h-5'])
                         </div>
@@ -955,7 +955,7 @@
                         </p>
                     </div>
 
-                    <div class="tl-wc-card p-6 space-y-3">
+                    <div data-tl-tilt class="tl-wc-card tl-tilt-card tl-reveal tl-stagger-2 p-6 space-y-3">
                         <div class="w-10 h-10 rounded-lg tl-wc-card-subtle flex items-center justify-center tl-wc-emerald">
                             @include('partials.ui-icon', ['name' => 'shield', 'class' => 'w-5 h-5'])
                         </div>
@@ -965,7 +965,7 @@
                         </p>
                     </div>
 
-                    <div class="tl-wc-card p-6 space-y-3">
+                    <div data-tl-tilt class="tl-wc-card tl-tilt-card tl-reveal tl-stagger-3 p-6 space-y-3">
                         <div class="w-10 h-10 rounded-lg tl-wc-card-subtle flex items-center justify-center tl-wc-gold">
                             @include('partials.ui-icon', ['name' => 'sliders', 'class' => 'w-5 h-5'])
                         </div>
@@ -975,7 +975,7 @@
                         </p>
                     </div>
 
-                    <div class="tl-wc-card p-6 space-y-3">
+                    <div data-tl-tilt class="tl-wc-card tl-tilt-card tl-reveal tl-stagger-4 p-6 space-y-3">
                         <div class="w-10 h-10 rounded-lg tl-wc-card-subtle flex items-center justify-center tl-wc-ink">
                             @include('partials.ui-icon', ['name' => 'monitor', 'class' => 'w-5 h-5'])
                         </div>
@@ -1048,9 +1048,9 @@
         </section>
 
         {{-- بخش ۶: تعرفه‌ها و اشتراک‌ها با کارت سالانه متمایز تیره --}}
-        <section id="pricing" x-data="{ mobilePlan: '12m' }" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 tl-reveal">
+        <section id="pricing" x-data="{ mobilePlan: '12m', get segIdx() { return ({ '1m': 0, '3m': 1, '6m': 2, '12m': 3 })[this.mobilePlan] ?? 3; } }" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
             <div class="max-w-6xl mx-auto space-y-12">
-                <div class="text-center space-y-3 max-w-2xl mx-auto">
+                <div class="text-center space-y-3 max-w-2xl mx-auto tl-reveal">
                     <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tl-wc-ink tracking-tight">
                         پلن‌های اشتراک طلالایو
                     </h2>
@@ -1059,21 +1059,22 @@
                     </p>
                 </div>
 
-                {{-- نمای موبایل --}}
-                <div class="md:hidden space-y-5">
-                    <div class="tl-wc-seg-track flex items-center justify-between gap-1 max-w-md mx-auto select-none">
-                        <button type="button" @click="mobilePlan = '1m'"
-                                class="flex-1 min-h-11 py-2 px-1 text-xs font-semibold transition-colors text-center cursor-pointer"
-                                :class="mobilePlan === '1m' ? 'tl-wc-seg-active font-bold' : 'tl-wc-secondary'">۱ ماهه</button>
-                        <button type="button" @click="mobilePlan = '3m'"
-                                class="flex-1 min-h-11 py-2 px-1 text-xs font-semibold transition-colors text-center cursor-pointer"
-                                :class="mobilePlan === '3m' ? 'tl-wc-seg-active font-bold' : 'tl-wc-secondary'">۳ ماهه</button>
-                        <button type="button" @click="mobilePlan = '6m'"
-                                class="flex-1 min-h-11 py-2 px-1 text-xs font-semibold transition-colors text-center cursor-pointer"
-                                :class="mobilePlan === '6m' ? 'tl-wc-seg-active font-bold' : 'tl-wc-secondary'">۶ ماهه</button>
-                        <button type="button" @click="mobilePlan = '12m'"
-                                class="flex-1 min-h-11 py-2 px-1 text-xs font-bold transition-colors text-center cursor-pointer"
-                                :class="mobilePlan === '12m' ? 'tl-wc-seg-active' : 'tl-wc-gold'">۱ ساله</button>
+                {{-- نمای موبایل با نشانگر کشویی نرم (Morph Sliding Pill) --}}
+                <div class="md:hidden space-y-5 tl-reveal">
+                    <div class="tl-wc-seg-track max-w-md mx-auto select-none" role="tablist" aria-label="انتخاب دوره اشتراک">
+                        <span class="tl-wc-seg-pill" aria-hidden="true" :style="'transform: translateX(-' + (segIdx * 100) + '%)'"></span>
+                        <button type="button" role="tab" :aria-selected="mobilePlan === '1m'" @click="mobilePlan = '1m'"
+                                class="tl-wc-seg-tab min-h-11 py-2 px-1 text-xs font-semibold text-center cursor-pointer"
+                                :class="mobilePlan === '1m' ? 'is-active font-bold' : 'tl-wc-secondary'">۱ ماهه</button>
+                        <button type="button" role="tab" :aria-selected="mobilePlan === '3m'" @click="mobilePlan = '3m'"
+                                class="tl-wc-seg-tab min-h-11 py-2 px-1 text-xs font-semibold text-center cursor-pointer"
+                                :class="mobilePlan === '3m' ? 'is-active font-bold' : 'tl-wc-secondary'">۳ ماهه</button>
+                        <button type="button" role="tab" :aria-selected="mobilePlan === '6m'" @click="mobilePlan = '6m'"
+                                class="tl-wc-seg-tab min-h-11 py-2 px-1 text-xs font-semibold text-center cursor-pointer"
+                                :class="mobilePlan === '6m' ? 'is-active font-bold' : 'tl-wc-secondary'">۶ ماهه</button>
+                        <button type="button" role="tab" :aria-selected="mobilePlan === '12m'" @click="mobilePlan = '12m'"
+                                class="tl-wc-seg-tab min-h-11 py-2 px-1 text-xs font-bold text-center cursor-pointer"
+                                :class="mobilePlan === '12m' ? 'is-active' : 'tl-wc-gold'">۱ ساله</button>
                     </div>
 
                     <div class="max-w-md mx-auto">
@@ -1181,7 +1182,7 @@
 
                 {{-- نمای دسکتاپ --}}
                 <div class="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
-                    <div class="tl-wc-card p-6 flex flex-col justify-between gap-8">
+                    <div data-tl-tilt class="tl-wc-card tl-tilt-card tl-reveal tl-stagger-1 p-6 flex flex-col justify-between gap-8">
                         <div class="space-y-5">
                             <div class="flex items-center justify-between gap-2">
                                 <h3 class="text-base font-bold tl-wc-ink">اشتراک ۱ ماهه</h3>
@@ -1207,7 +1208,7 @@
                         </a>
                     </div>
 
-                    <div class="tl-wc-card p-6 flex flex-col justify-between gap-8">
+                    <div data-tl-tilt class="tl-wc-card tl-tilt-card tl-reveal tl-stagger-2 p-6 flex flex-col justify-between gap-8">
                         <div class="space-y-5">
                             <div class="flex items-center justify-between gap-2">
                                 <h3 class="text-base font-bold tl-wc-ink">اشتراک ۳ ماهه</h3>
@@ -1233,7 +1234,7 @@
                         </a>
                     </div>
 
-                    <div class="tl-wc-card p-6 flex flex-col justify-between gap-8">
+                    <div data-tl-tilt class="tl-wc-card tl-tilt-card tl-reveal tl-stagger-3 p-6 flex flex-col justify-between gap-8">
                         <div class="space-y-5">
                             <div class="flex items-center justify-between gap-2">
                                 <h3 class="text-base font-bold tl-wc-ink">اشتراک ۶ ماهه</h3>
@@ -1259,7 +1260,7 @@
                         </a>
                     </div>
 
-                    <div class="tl-wc-card-featured p-6 flex flex-col justify-between gap-8">
+                    <div data-tl-tilt class="tl-wc-card-featured tl-tilt-card tl-reveal tl-stagger-4 p-6 flex flex-col justify-between gap-8">
                         <div class="space-y-5">
                             <div class="flex items-center justify-between gap-2">
                                 <h3 class="text-base font-bold">اشتراک سالانه</h3>
@@ -1304,8 +1305,36 @@
             </div>
         </section>
 
-        {{-- بخش ۷: سوالات متداول --}}
-        <section id="faq" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 tl-wc-border-t tl-reveal">
+        {{-- بخش ۷: سوالات متداول با آکاردئون نرم (Morph Grid Accordion، کل متن در DOM برای سئو) --}}
+        @php
+            $homeFaqs = [
+                [
+                    'q' => 'سامانه طلا لایو (طلالایو) چیست و چه کاربردی برای مغازه طلافروشی دارد؟',
+                    'a' => 'سامانه طلا لایو (طلالایو - TalaLive) پلتفرم ابری هوشمند مدیریت و نمایش آنلاین نرخ لحظه‌ای طلا، سکه و ارز ویژه تلویزیون‌های مغازه طلافروشی است که بدون نیاز به خرید مینی‌کیس، کامپیوتر یا دانگل واسط، تابلوی نرخ رسمی، فرمول‌ساز سود قانونی و ویترین دیجیتال گالری را فعال می‌کند.',
+                ],
+                [
+                    'q' => 'آیا برای راه‌اندازی تابلوی طلالایو نیاز به خرید کامپیوتر یا دستگاه جداگانه در مغازه هست؟',
+                    'a' => 'خیر، هیچ نیازی به خرید مینی‌کیس، کامپیوتر یا دانگل اضافه نیست. شما می‌توانید تنها با استفاده از مرورگر وب داخلی هر نوع تلویزیون هوشمند (سامسونگ، ال‌جی، سونی، اسنوا، دوو یا اندروید تی‌وی) و اسکن یکبار QR کد، تابلوی اختصاصی طلافروشی خود را بدون سیم‌کشی راه‌اندازی کنید.',
+                ],
+                [
+                    'q' => 'نرخ‌های طلا، سکه و ارز از چه مراجعی بروزرسانی می‌شوند؟',
+                    'a' => 'نرخ‌ها به صورت خودکار و لحظه‌ای از مراجع معتبر و منتخب بازار طلا و جواهر کشور، اتحادیه‌های طلا و سکه و مراجع رسمی انس جهانی دریافت می‌شوند و به صورت بلادرنگ روی تابلوی شما آپدیت می‌گردند.',
+                ],
+                [
+                    'q' => 'در صورت قطعی موقت اینترنت در طلافروشی چه اتفاقی می‌افتد؟',
+                    'a' => 'طلالایو مجهز به فناوری کش هوشمند آفلاین است. در صورت قطعی اینترنت، تابلوی شما هرگز متوقف نمی‌شود؛ بلکه آخرین نرخ‌های دریافتی معتبر را با برچسب ساعت آخرین بروزرسانی همراه با ویترین محصولات به نمایش مداوم ادامه می‌دهد.',
+                ],
+                [
+                    'q' => 'چگونه می‌توان فرمول سود، اجرت یا مظنه را برای طلافروشی شخصی‌سازی کرد؟',
+                    'a' => 'از طریق پنل مدیریت موبایل یا کامپیوتر، بخش فرمول‌ساز هوشمند در اختیارتان قرار دارد که می‌توانید درصد سود فروش، حاشیه خرید، مالیات و تخفیف‌ها را به ازای هر گرم یا نوع سکه اختصاصی‌سازی کنید تا نرخ‌ها مطابق با سیاست مالی گالری شما محاسبه و نمایش یابند.',
+                ],
+                [
+                    'q' => 'آیا اتصال تلویزیون پس از هر بار خاموش و روشن شدن مغازه قطع می‌شود؟',
+                    'a' => 'خیر، اطلاعات اتصال تلویزیون شما در حافظه پایدار مرورگر تلویزیون به صورت خودکار ذخیره می‌شود و با روشن شدن تلویزیون، صفحه بدون نیاز به اسکن مجدد فوراً باز شده و به تابلوی زنده شما متصل می‌گردد.',
+                ],
+            ];
+        @endphp
+        <section id="faq" x-data="{ openFaq: null }" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 tl-wc-border-t tl-reveal">
             <div class="max-w-4xl mx-auto space-y-8">
                 <div class="space-y-2">
                     <h2 class="text-2xl sm:text-3xl font-bold tl-wc-ink tracking-tight">
@@ -1315,72 +1344,34 @@
                 </div>
 
                 <div class="tl-wc-card tl-wc-divide-y overflow-hidden">
-                    <details class="group p-5 sm:p-6">
-                        <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm tl-wc-ink list-none">
-                            <span>سامانه طلا لایو (طلالایو) چیست و چه کاربردی برای مغازه طلافروشی دارد؟</span>
-                            @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 tl-wc-muted transition-transform duration-150 group-open:rotate-180 shrink-0'])
-                        </summary>
-                        <p class="mt-3 text-xs sm:text-sm tl-wc-secondary leading-relaxed pt-3 tl-wc-border-t">
-                            سامانه طلا لایو (طلالایو - TalaLive) پلتفرم ابری هوشمند مدیریت و نمایش آنلاین نرخ لحظه‌ای طلا، سکه و ارز ویژه تلویزیون‌های مغازه طلافروشی است که بدون نیاز به خرید مینی‌کیس، کامپیوتر یا دانگل واسط، تابلوی نرخ رسمی، فرمول‌ساز سود قانونی و ویترین دیجیتال گالری را فعال می‌کند.
-                        </p>
-                    </details>
-
-                    <details class="group p-5 sm:p-6">
-                        <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm tl-wc-ink list-none">
-                            <span>آیا برای راه‌اندازی تابلوی طلالایو نیاز به خرید کامپیوتر یا دستگاه جداگانه در مغازه هست؟</span>
-                            @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 tl-wc-muted transition-transform duration-150 group-open:rotate-180 shrink-0'])
-                        </summary>
-                        <p class="mt-3 text-xs sm:text-sm tl-wc-secondary leading-relaxed pt-3 tl-wc-border-t">
-                            خیر، هیچ نیازی به خرید مینی‌کیس، کامپیوتر یا دانگل اضافه نیست. شما می‌توانید تنها با استفاده از مرورگر وب داخلی هر نوع تلویزیون هوشمند (سامسونگ، ال‌جی، سونی، اسنوا، دوو یا اندروید تی‌وی) و اسکن یکبار QR کد، تابلوی اختصاصی طلافروشی خود را بدون سیم‌کشی راه‌اندازی کنید.
-                        </p>
-                    </details>
-
-                    <details class="group p-5 sm:p-6">
-                        <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm tl-wc-ink list-none">
-                            <span>نرخ‌های طلا، سکه و ارز از چه مراجعی بروزرسانی می‌شوند؟</span>
-                            @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 tl-wc-muted transition-transform duration-150 group-open:rotate-180 shrink-0'])
-                        </summary>
-                        <p class="mt-3 text-xs sm:text-sm tl-wc-secondary leading-relaxed pt-3 tl-wc-border-t">
-                            نرخ‌ها به صورت خودکار و لحظه‌ای از مراجع معتبر و منتخب بازار طلا و جواهر کشور، اتحادیه‌های طلا و سکه و مراجع رسمی انس جهانی دریافت می‌شوند و به صورت بلادرنگ روی تابلوی شما آپدیت می‌گردند.
-                        </p>
-                    </details>
-
-                    <details class="group p-5 sm:p-6">
-                        <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm tl-wc-ink list-none">
-                            <span>در صورت قطعی موقت اینترنت در طلافروشی چه اتفاقی می‌افتد؟</span>
-                            @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 tl-wc-muted transition-transform duration-150 group-open:rotate-180 shrink-0'])
-                        </summary>
-                        <p class="mt-3 text-xs sm:text-sm tl-wc-secondary leading-relaxed pt-3 tl-wc-border-t">
-                            طلالایو مجهز به فناوری کش هوشمند آفلاین است. در صورت قطعی اینترنت، تابلوی شما هرگز متوقف نمی‌شود؛ بلکه آخرین نرخ‌های دریافتی معتبر را با برچسب ساعت آخرین بروزرسانی همراه با ویترین محصولات به نمایش مداوم ادامه می‌دهد.
-                        </p>
-                    </details>
-
-                    <details class="group p-5 sm:p-6">
-                        <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm tl-wc-ink list-none">
-                            <span>چگونه می‌توان فرمول سود، اجرت یا مظنه را برای طلافروشی شخصی‌سازی کرد؟</span>
-                            @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 tl-wc-muted transition-transform duration-150 group-open:rotate-180 shrink-0'])
-                        </summary>
-                        <p class="mt-3 text-xs sm:text-sm tl-wc-secondary leading-relaxed pt-3 tl-wc-border-t">
-                            از طریق پنل مدیریت موبایل یا کامپیوتر، بخش فرمول‌ساز هوشمند در اختیارتان قرار دارد که می‌توانید درصد سود فروش، حاشیه خرید، مالیات و تخفیف‌ها را به ازای هر گرم یا نوع سکه اختصاصی‌سازی کنید تا نرخ‌ها مطابق با سیاست مالی گالری شما محاسبه و نمایش یابند.
-                        </p>
-                    </details>
-
-                    <details class="group p-5 sm:p-6">
-                        <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm tl-wc-ink list-none">
-                            <span>آیا اتصال تلویزیون پس از هر بار خاموش و روشن شدن مغازه قطع می‌شود؟</span>
-                            @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 tl-wc-muted transition-transform duration-150 group-open:rotate-180 shrink-0'])
-                        </summary>
-                        <p class="mt-3 text-xs sm:text-sm tl-wc-secondary leading-relaxed pt-3 tl-wc-border-t">
-                            خیر، اطلاعات اتصال تلویزیون شما در حافظه پایدار مرورگر تلویزیون به صورت خودکار ذخیره می‌شود و با روشن شدن تلویزیون، صفحه بدون نیاز به اسکن مجدد فوراً باز شده و به تابلوی زنده شما متصل می‌گردد.
-                        </p>
-                    </details>
+                    @foreach($homeFaqs as $fIdx => $faqItem)
+                        <div>
+                            <button type="button"
+                                    @click="openFaq = (openFaq === {{ $fIdx }} ? null : {{ $fIdx }})"
+                                    :aria-expanded="openFaq === {{ $fIdx }} ? 'true' : 'false'"
+                                    aria-controls="faq-panel-{{ $fIdx }}"
+                                    class="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-right font-bold text-sm tl-wc-ink cursor-pointer hover:opacity-85 transition-opacity">
+                                <span>{{ $faqItem['q'] }}</span>
+                                <span class="tl-faq-chevron shrink-0 tl-wc-muted" :class="{ 'is-open': openFaq === {{ $fIdx }} }">
+                                    @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5'])
+                                </span>
+                            </button>
+                            <div id="faq-panel-{{ $fIdx }}" class="tl-faq-body" :class="{ 'is-open': openFaq === {{ $fIdx }} }">
+                                <div class="tl-faq-inner">
+                                    <p class="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 text-xs sm:text-sm tl-wc-secondary leading-relaxed tl-wc-border-t">
+                                        {{ $faqItem['a'] }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </section>
 
         {{-- بخش ۸: پایگاه دانش و راهنماهای تخصصی --}}
-        <section class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto tl-reveal">
-            <div class="flex items-end justify-between flex-wrap gap-4 mb-8">
+        <section class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="flex items-end justify-between flex-wrap gap-4 mb-8 tl-reveal">
                 <div class="space-y-1">
                     <h2 class="text-xl sm:text-2xl font-bold tl-wc-ink tracking-tight">
                         دانشنامه و راهنماهای صنف طلا و جواهر
@@ -1396,7 +1387,7 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <a href="{{ route('public.guides.show', 'gold-price-formula-18k') }}" class="tl-wc-card-link p-5 space-y-3 block">
+                <a href="{{ route('public.guides.show', 'gold-price-formula-18k') }}" data-tl-tilt class="tl-wc-card-link tl-tilt-card tl-reveal tl-stagger-1 p-5 space-y-3 block">
                     <div class="w-9 h-9 rounded-lg tl-wc-card-subtle tl-wc-gold flex items-center justify-center">
                         @include('partials.ui-icon', ['name' => 'calculator', 'class' => 'w-4 h-4'])
                     </div>
@@ -1408,7 +1399,7 @@
                     </p>
                 </a>
 
-                <a href="{{ route('public.guides.show', 'how-to-calculate-coin-bubble') }}" class="tl-wc-card-link p-5 space-y-3 block">
+                <a href="{{ route('public.guides.show', 'how-to-calculate-coin-bubble') }}" data-tl-tilt class="tl-wc-card-link tl-tilt-card tl-reveal tl-stagger-2 p-5 space-y-3 block">
                     <div class="w-9 h-9 rounded-lg tl-wc-card-subtle tl-wc-gold flex items-center justify-center">
                         @include('partials.ui-icon', ['name' => 'coin', 'class' => 'w-4 h-4'])
                     </div>
@@ -1420,7 +1411,7 @@
                     </p>
                 </a>
 
-                <a href="{{ route('public.guides.show', 'best-tv-for-jewelry-shop') }}" class="tl-wc-card-link p-5 space-y-3 block">
+                <a href="{{ route('public.guides.show', 'best-tv-for-jewelry-shop') }}" data-tl-tilt class="tl-wc-card-link tl-tilt-card tl-reveal tl-stagger-3 p-5 space-y-3 block">
                     <div class="w-9 h-9 rounded-lg tl-wc-card-subtle tl-wc-gold flex items-center justify-center">
                         @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4'])
                     </div>
@@ -1432,7 +1423,7 @@
                     </p>
                 </a>
 
-                <a href="{{ route('public.guides.show', 'gold-tax-regulations') }}" class="tl-wc-card-link p-5 space-y-3 block">
+                <a href="{{ route('public.guides.show', 'gold-tax-regulations') }}" data-tl-tilt class="tl-wc-card-link tl-tilt-card tl-reveal tl-stagger-4 p-5 space-y-3 block">
                     <div class="w-9 h-9 rounded-lg tl-wc-card-subtle tl-wc-gold flex items-center justify-center">
                         @include('partials.ui-icon', ['name' => 'book', 'class' => 'w-4 h-4'])
                     </div>
@@ -1445,6 +1436,68 @@
                 </a>
             </div>
         </section>
+
+        {{-- اسکریپت سبک ES5 برای افکت 3D Tilt ملایم (فقط دسکتاپ با موس دقیق) --}}
+        <script>
+            (function () {
+                var canHover = false;
+                var reduceMotion = false;
+                try {
+                    canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+                    reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                } catch (e) {}
+                var isTv = /SmartTV|SMART-TV|Tizen|Web0S|webOS|NetCast|Android TV|S905|rk3[0-9]{3}|Allwinner/i.test(navigator.userAgent || '');
+                if (!canHover || reduceMotion || isTv) return;
+
+                var cards = document.querySelectorAll('[data-tl-tilt]');
+                var maxDeg = 4.2;
+
+                for (var i = 0; i < cards.length; i++) {
+                    (function (card) {
+                        var rect = null;
+                        var raf = 0;
+                        var nextRx = 0, nextRy = 0, gx = 50, gy = 50;
+
+                        function flush() {
+                            raf = 0;
+                            card.style.setProperty('--tilt-gx', gx.toFixed(1) + '%');
+                            card.style.setProperty('--tilt-gy', gy.toFixed(1) + '%');
+                            card.style.transform = 'perspective(920px) rotateX(' + nextRx.toFixed(2) + 'deg) rotateY(' + nextRy.toFixed(2) + 'deg) translateY(-2px)';
+                        }
+
+                        card.addEventListener('pointerenter', function () {
+                            rect = card.getBoundingClientRect();
+                            card.style.transitionDelay = '0ms';
+                            card.classList.add('is-tilting');
+                        });
+
+                        card.addEventListener('pointermove', function (ev) {
+                            if (!rect) rect = card.getBoundingClientRect();
+                            if (!rect || rect.width <= 0 || rect.height <= 0) return;
+                            var px = (ev.clientX - rect.left) / rect.width;
+                            var py = (ev.clientY - rect.top) / rect.height;
+                            if (px < 0) px = 0; else if (px > 1) px = 1;
+                            if (py < 0) py = 0; else if (py > 1) py = 1;
+                            gx = px * 100;
+                            gy = py * 100;
+                            nextRy = (px - 0.5) * 2 * maxDeg;
+                            nextRx = (0.5 - py) * 2 * maxDeg;
+                            if (!raf) raf = window.requestAnimationFrame(flush);
+                        });
+
+                        card.addEventListener('pointerleave', function () {
+                            rect = null;
+                            if (raf) {
+                                window.cancelAnimationFrame(raf);
+                                raf = 0;
+                            }
+                            card.classList.remove('is-tilting');
+                            card.style.transform = '';
+                        });
+                    })(cards[i]);
+                }
+            })();
+        </script>
     </div>
 
     {{-- اسکریپت ES5 کد اتصال صفحه اصلی: فقط در نمایشگرهای بزرگ (>= 1024px) فعال می‌شود تا موبایل درخواست اضافه ندهد --}}

@@ -599,11 +599,11 @@ input:-webkit-autofill:active {
     transform: scale(1) translateY(0);
 }
 
-/* تاخیر آبشاری (Stagger Delays) */
-.tl-stagger-1 { transition-delay: 80ms; }
-.tl-stagger-2 { transition-delay: 160ms; }
-.tl-stagger-3 { transition-delay: 240ms; }
-.tl-stagger-4 { transition-delay: 320ms; }
+/* تاخیر آبشاری سریع و هماهنگ (Stagger Delays) */
+.tl-stagger-1 { transition-delay: 55ms; }
+.tl-stagger-2 { transition-delay: 120ms; }
+.tl-stagger-3 { transition-delay: 185ms; }
+.tl-stagger-4 { transition-delay: 250ms; }
 
 /* نبض ملایم نشانگر وضعیت زنده (Live Status Indicator Breathing) */
 @keyframes tl-pulse-ring {
@@ -2206,5 +2206,179 @@ html.dark body.tl-public:has(.tl-wc-home) {
     .tl-ticker-mask {
         -webkit-mask-image: linear-gradient(to left, #000 84%, transparent 100%);
         mask-image: linear-gradient(to left, #000 84%, transparent 100%);
+    }
+}
+
+/* ==========================================================================
+   Refined Motion System: Spring, 3D Tilt & Morph
+   GPU-only (transform & opacity), zero lag on touch / Smart TV / reduced-motion
+   ========================================================================== */
+:root {
+    --tl-spring-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --tl-spring-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 1. Spring physics on primary & secondary interactive buttons */
+.tl-vela-btn-primary,
+.tl-vela-btn-outline,
+.tl-wc-btn-primary,
+.tl-wc-btn-ghost,
+.tl-wc-feat-btn,
+.tl-header-cta {
+    transition:
+        transform 320ms var(--tl-spring-bouncy),
+        background-color 220ms ease,
+        color 220ms ease,
+        border-color 220ms ease,
+        opacity 180ms ease;
+    will-change: transform;
+}
+.tl-vela-btn-primary:hover,
+.tl-wc-btn-primary:hover,
+.tl-wc-feat-btn:hover {
+    transform: translateY(-2px) scale(1.015);
+}
+.tl-vela-btn-outline:hover,
+.tl-wc-btn-ghost:hover {
+    transform: translateY(-1.5px) scale(1.01);
+}
+.tl-vela-btn-primary:active,
+.tl-vela-btn-outline:active,
+.tl-wc-btn-primary:active,
+.tl-wc-btn-ghost:active,
+.tl-wc-feat-btn:active,
+.tl-header-cta:active {
+    transform: translateY(0.5px) scale(0.965);
+    transition-duration: 95ms;
+}
+
+/* 2. Tactile 3D Tilt with subtle specular highlight (desktop pointer: fine only) */
+.tl-tilt-card {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+}
+.tl-tilt-card.is-revealed {
+    transition:
+        transform 360ms var(--tl-spring-smooth),
+        border-color 200ms ease,
+        box-shadow 260ms ease;
+}
+.tl-tilt-card.is-tilting {
+    transition:
+        transform 70ms linear,
+        border-color 200ms ease,
+        box-shadow 260ms ease;
+    box-shadow: 0 20px 38px -22px rgba(20, 20, 19, 0.22);
+}
+.dark .tl-tilt-card.is-tilting {
+    box-shadow: 0 22px 42px -20px rgba(0, 0, 0, 0.65);
+}
+.tl-tilt-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+        260px circle at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
+        rgba(180, 130, 45, 0.11),
+        transparent 68%
+    );
+    transition: opacity 240ms ease;
+    z-index: 1;
+}
+.dark .tl-tilt-card::before {
+    background: radial-gradient(
+        260px circle at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
+        rgba(245, 224, 178, 0.10),
+        transparent 68%
+    );
+}
+.tl-tilt-card.tl-wc-card-featured::before {
+    background: radial-gradient(
+        280px circle at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
+        rgba(229, 182, 84, 0.16),
+        transparent 65%
+    );
+}
+.tl-tilt-card.is-tilting::before {
+    opacity: 1;
+}
+.tl-tilt-card > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* 3. Morph: Sliding pill indicator inside mobile pricing switcher (RTL) */
+.tl-wc-seg-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 4px;
+    border-radius: 12px;
+}
+.tl-wc-seg-pill {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    right: 4px;
+    width: calc((100% - 8px) / 4);
+    border-radius: 8px;
+    background-color: var(--wc-ink);
+    pointer-events: none;
+    transition: transform 340ms var(--tl-spring-bouncy);
+    will-change: transform;
+    z-index: 0;
+}
+.tl-wc-seg-tab {
+    position: relative;
+    z-index: 1;
+    transition: color 220ms ease;
+}
+.tl-wc-seg-tab.is-active {
+    color: var(--wc-bg);
+}
+
+/* 4. Morph: Smooth CSS-grid FAQ accordion (SEO SSR-safe, zero snap jump) */
+.tl-faq-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+        grid-template-rows 300ms var(--tl-spring-smooth),
+        opacity 220ms ease;
+}
+.tl-faq-body.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+.tl-faq-inner {
+    overflow: hidden;
+}
+.tl-faq-chevron {
+    transition: transform 280ms var(--tl-spring-bouncy);
+}
+.tl-faq-chevron.is-open {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tl-vela-btn-primary,
+    .tl-vela-btn-outline,
+    .tl-wc-btn-primary,
+    .tl-wc-btn-ghost,
+    .tl-wc-feat-btn,
+    .tl-header-cta,
+    .tl-tilt-card,
+    .tl-wc-seg-pill,
+    .tl-faq-body,
+    .tl-faq-chevron {
+        transition: none !important;
+        transform: none !important;
+    }
+    .tl-tilt-card::before {
+        display: none !important;
     }
 }
