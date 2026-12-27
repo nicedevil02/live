@@ -363,1192 +363,875 @@
         })();
     </script>
 
-    {{-- بخش ۱: هیرو سکشن لندینگ تجاری طلالایو با متریال شیشه‌ای اپل و ویترین سخت‌افزاری --}}
-    <section class="relative min-h-[calc(100vh-116px)] flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-8 lg:py-14 overflow-hidden">
-        {{-- هاله نوری استودیویی ۱۸ عیار پس‌زمینه جهت شکست نور طبیعی در شیشه اپل --}}
-        <div class="tl-ambient-gold absolute top-8 right-1/4 w-[26rem] h-[20rem] rounded-full opacity-65" aria-hidden="true"></div>
+    <div class="tl-wc-home">
+        {{-- بخش ۱: هیرو نامتقارن با الگوی روشن Wealthcore و دو کارت داده واقعی --}}
+        <section class="px-4 sm:px-6 lg:px-8 pt-6 pb-12 sm:pt-10 sm:pb-16 lg:pt-12 lg:pb-20">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
 
-        <div class="w-full max-w-7xl mx-auto flex flex-col z-10">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center w-full">
-                
-                {{-- ستون سمت راست: ارزش محصول، تیتر و پنل شیشه‌ای تبدیل یکپارچه (۷ ستون) --}}
-                <div class="lg:col-span-7 text-right space-y-6 w-full">
-                    
-                    {{-- برچسب شیشه‌ای دسته‌بندی محصول --}}
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full tl-glass-badge text-amber-900 dark:text-amber-300 text-xs font-semibold">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span>سامانه ابری نمایش نرخ لحظه‌ای و ویترین طلا</span>
+                    {{-- ستون راست: تیتر، ارزش پیشنهادی و ثبت‌نام سریع --}}
+                    <div class="lg:col-span-7 flex flex-col justify-between gap-10 py-2 lg:py-8">
+                        <div class="space-y-6 my-auto text-right">
+                            <h1 class="text-3xl sm:text-4xl lg:text-[3.15rem] font-bold tl-wc-ink leading-[1.24] tracking-tight">
+                                <span class="block text-sm sm:text-base font-semibold tl-wc-gold mb-3 tracking-normal">
+                                    طلالایو (طلا لایو)
+                                </span>
+                                مدیریت ابری تابلو و نرخ لحظه‌ای روی تلویزیون مغازه طلافروشی
+                            </h1>
+
+                            <p class="tl-wc-secondary text-sm sm:text-base lg:text-[1.0625rem] leading-[1.85] max-w-xl">
+                                جایگزین تابلوهای قدیمی LED بدون نیاز به مینی‌کیس، کامپیوتر یا کابل‌کشی. نرخ لحظه‌ای طلا، سکه و ویترین جواهرات گالری شما مستقیماً در مرورگر تلویزیون نمایش داده می‌شود.
+                            </p>
+
+                            <form action="{{ route('admin.register') }}" method="GET" class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-lg">
+                                <div class="flex-1" dir="ltr">
+                                    <label for="heroPhoneInput" class="sr-only">شماره موبایل طلافروش</label>
+                                    <input id="heroPhoneInput" type="tel" name="phone" maxlength="11" inputmode="numeric" placeholder="09xxxxxxxxx" required
+                                           class="w-full min-h-12 tl-wc-input px-4 py-2.5 text-base text-center font-bold tracking-wider tabular-nums">
+                                </div>
+                                <button type="submit"
+                                        class="min-h-12 px-6 py-2.5 tl-wc-btn-primary text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0">
+                                    <span>شروع تست رایگان ۱۴ روزه</span>
+                                    @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-4 h-4'])
+                                </button>
+                            </form>
+
+                            <div class="flex flex-wrap items-center gap-3 pt-1">
+                                <a href="{{ url('/demo') }}"
+                                   class="min-h-11 px-5 py-2.5 tl-wc-btn-ghost text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
+                                    <span>مشاهده دموی زنده</span>
+                                </a>
+                                <a href="{{ route('display.tv') }}"
+                                   class="min-h-11 px-5 py-2.5 tl-wc-btn-ghost text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
+                                    @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4 tl-wc-gold'])
+                                    <span>راه‌اندازی روی تلویزیون (/tv)</span>
+                                </a>
+                            </div>
+
+                            <p class="text-xs tl-wc-muted pt-1">
+                                بدون نیاز به کارت بانکی · نصب در کمتر از ۳ دقیقه · ادامه نمایش در قطعی موقت اینترنت
+                            </p>
+                        </div>
+
+                        <div class="pt-6 tl-wc-border-t flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+                            <div class="space-y-1.5">
+                                <div class="tl-wc-muted font-medium">سازگار با تلویزیون‌های هوشمند و اندروید باکس</div>
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-semibold tl-wc-secondary">
+                                    <span>Samsung Tizen</span>
+                                    <span>LG webOS</span>
+                                    <span>Android TV</span>
+                                    <span>اسنوا</span>
+                                    <span>دوو</span>
+                                    <span>شیائومی</span>
+                                </div>
+                            </div>
+                            <a href="#enamad-seal" class="min-h-11 inline-flex items-center gap-1.5 font-semibold tl-wc-secondary hover:opacity-80 transition-opacity shrink-0">
+                                @include('partials.ui-icon', ['name' => 'shield', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])
+                                <span>دارای اینماد و درگاه زیبال</span>
+                            </a>
+                        </div>
                     </div>
 
-                    {{-- تیتر اصلی و توضیح صنفی --}}
-                    <div class="space-y-4">
-                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-stone-900 dark:text-stone-50 leading-tight tracking-tight">
-                            <span class="block text-base sm:text-xl lg:text-2xl text-amber-700 dark:text-amber-400 font-semibold mb-2 leading-snug">
-                                سامانه هوشمند طلالایو (طلا لایو)
-                            </span>
-                            مدیریت ابری تابلو و نرخ لحظه‌ای <br>
-                            <span class="text-stone-900 dark:text-stone-50">
-                                روی تلویزیون مغازه طلافروشی
-                            </span>
-                        </h1>
-                        <p class="text-stone-700 dark:text-stone-300 text-sm sm:text-base lg:text-lg leading-relaxed max-w-2xl">
-                            جایگزین مدرن و اقتصادی تابلوهای سنتی روان LED. با سامانه طلالایو بدون نیاز به مینی‌کیس، کامپیوتر یا کابل‌کشی؛ تابلوی اختصاصی نرخ لحظه‌ای طلا، سکه و ویترین دیجیتال جواهرات خود را تنها در چند ثانیه با ریموت تلویزیون مغازه روشن کنید.
+                    {{-- ستون چپ: پنل متالیک روشن با دو کارت شیشه‌ای متصل به نرخ واقعی --}}
+                    <div class="lg:col-span-5 flex flex-col">
+                        @php
+                            $hasReal = !empty($hasRealRates);
+                            $g18 = (float) ($rates['gold18'] ?? 0);
+                            $coinEmami = (float) ($rates['coin_emami'] ?? 0);
+                            $mesghalVal = (float) ($rates['mesghal'] ?? 0);
+                            $onsVal = (float) ($rates['ons'] ?? 0);
+                            $usdtVal = (float) ($rates['usdt'] ?? 0);
+                            $sp = $goldSparkline ?? ['available' => false, 'hasDelta' => false];
+                            $spDir = $sp['deltaDir'] ?? 'flat';
+                            $spClass = $spDir === 'up' ? 'is-up' : ($spDir === 'down' ? 'is-down' : '');
+                            $spColorClass = $spDir === 'up' ? 'tl-wc-emerald' : ($spDir === 'down' ? 'tl-wc-rose' : 'tl-wc-muted');
+                            $spStopStyle = $spDir === 'up'
+                                ? 'stop-color: var(--wc-emerald);'
+                                : ($spDir === 'down' ? 'stop-color: var(--wc-rose);' : 'stop-color: var(--wc-ink);');
+                            $timeBadge = (!empty($apiTime) && $apiTime !== '---')
+                                ? 'ساعت ' . $apiTime
+                                : ($hasReal && !empty($lastUpdated) ? $lastUpdated : 'در حال دریافت');
+                        @endphp
+
+                        <div class="tl-wc-panel p-4 sm:p-7 flex flex-col justify-between gap-6 flex-1 min-h-[420px] lg:min-h-[540px]">
+                            <div class="relative z-10 flex flex-col gap-4 my-auto">
+                                {{-- کارت اول: نرخ‌های مرجع تابلوی زنده --}}
+                                <div class="tl-wc-glass-card p-4 sm:p-5 space-y-4">
+                                    <div class="flex items-center justify-between gap-2 text-xs">
+                                        <span class="font-semibold tl-wc-secondary">نرخ‌های مرجع تابلو</span>
+                                        <span class="tl-wc-muted tabular-nums">{{ $timeBadge }}</span>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-3 sm:gap-4 items-start">
+                                        <div class="space-y-1 text-right min-w-0">
+                                            <div class="text-xs tl-wc-muted">سکه امامی</div>
+                                            <div class="text-base sm:text-xl font-bold tl-wc-ink tabular-nums tracking-tight whitespace-nowrap" dir="ltr">
+                                                {{ $coinEmami > 0 ? number_format($coinEmami) : '---' }}
+                                            </div>
+                                            <div class="text-[11px] tl-wc-muted">تومان</div>
+                                        </div>
+                                        <div class="space-y-1 text-right pr-3 sm:pr-4 min-w-0" style="border-right: 1px solid var(--wc-border);">
+                                            <div class="text-xs tl-wc-muted">مظنه آبشده</div>
+                                            <div class="text-base sm:text-xl font-bold tl-wc-ink tabular-nums tracking-tight whitespace-nowrap" dir="ltr">
+                                                {{ $mesghalVal > 0 ? number_format($mesghalVal) : '---' }}
+                                            </div>
+                                            <div class="text-[11px] tl-wc-muted">تومان</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-3 pt-3 tl-wc-border-t text-xs">
+                                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 min-w-0">
+                                            <span class="tl-wc-muted">انس جهانی</span>
+                                            <span class="font-semibold tl-wc-ink tabular-nums whitespace-nowrap" dir="ltr">{{ $onsVal > 0 ? '$ ' . number_format($onsVal, 1) : '---' }}</span>
+                                        </div>
+                                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 pr-3 min-w-0" style="border-right: 1px solid var(--wc-border);">
+                                            <span class="tl-wc-muted">تتر</span>
+                                            <span class="font-semibold tl-wc-ink tabular-nums whitespace-nowrap" dir="ltr">{{ $usdtVal > 0 ? number_format($usdtVal) : '---' }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- کارت دوم: قیمت طلای ۱۸ عیار به همراه اسپارک‌لاین واقعی --}}
+                                <div class="tl-wc-glass-card p-4 sm:p-5 space-y-3">
+                                    <div class="flex items-center justify-between gap-2 text-xs">
+                                        <span class="font-semibold tl-wc-secondary">طلای ۱۸ عیار (هر گرم)</span>
+                                        @if(!empty($sp['available']) && !empty($sp['hasDelta']))
+                                            <span class="inline-flex items-center gap-1 font-bold tabular-nums {{ $spColorClass }}" dir="ltr">
+                                                <span>{{ $spDir === 'up' ? '▲' : ($spDir === 'down' ? '▼' : '·') }}</span>
+                                                <span>{{ number_format(abs((float) $sp['deltaPercent']), 2) }}%</span>
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    <div class="flex items-baseline justify-between gap-3">
+                                        <div class="text-2xl sm:text-[1.95rem] font-bold tl-wc-ink tabular-nums tracking-tight" dir="ltr">
+                                            {{ $g18 > 0 ? number_format($g18) : '---' }}
+                                        </div>
+                                        <span class="text-xs font-medium tl-wc-muted shrink-0">
+                                            @if(!empty($sp['available']) && !empty($sp['periodLabel']))
+                                                تومان · {{ $sp['periodLabel'] }}
+                                            @else
+                                                تومان
+                                            @endif
+                                        </span>
+                                    </div>
+
+                                    @if(!empty($sp['available']) && !empty($sp['linePath']))
+                                        <div class="pt-1">
+                                            <svg viewBox="0 0 320 76" class="w-full aspect-[320/76] overflow-visible" role="img" aria-label="نمودار روند واقعی طلای ۱۸ عیار در {{ $sp['periodLabel'] }}">
+                                                <defs>
+                                                    <linearGradient id="wcSparkGrad" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="0%" style="{{ $spStopStyle }} stop-opacity: 0.22;" />
+                                                        <stop offset="100%" style="{{ $spStopStyle }} stop-opacity: 0;" />
+                                                    </linearGradient>
+                                                </defs>
+                                                <path d="{{ $sp['areaPath'] }}" fill="url(#wcSparkGrad)" />
+                                                <path d="{{ $sp['linePath'] }}" class="tl-wc-spark-line {{ $spClass }}" />
+                                                <circle cx="{{ $sp['lastX'] }}" cy="{{ $sp['lastY'] }}" r="3.2" class="tl-wc-spark-dot {{ $spClass }}" />
+                                            </svg>
+                                        </div>
+                                    @else
+                                        <p class="text-[11px] tl-wc-muted pt-1 leading-relaxed">
+                                            نمودار کوتاه‌مدت همگام با ثبت نقاط نرخ واقعی روی تابلو نمایش داده می‌شود.
+                                        </p>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="relative z-10 text-center space-y-1 pt-2">
+                                <div class="text-sm font-bold tl-wc-panel-caption">پایش زنده نرخ‌های بازار</div>
+                                <p class="text-xs tl-wc-panel-caption-sub">نمایش خودکار روی تلویزیون مغازه با امکان تنظیم سود و ویترین اختصاصی</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- ویجت کد اتصال تلویزیون (فقط نمایشگرهای بزرگ دسکتاپ/تلویزیون) --}}
+                <div id="homeTvCodeWidget" class="hidden lg:flex items-center justify-between gap-6 mt-8 px-6 py-4 tl-wc-card">
+                    <div class="flex items-center gap-3 min-w-0">
+                        @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-5 h-5 tl-wc-gold shrink-0'])
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold tl-wc-ink">با تلویزیون مغازه وارد شده‌اید؟ کد اتصال نمایشگر</div>
+                            <p id="homeTvCodeHint" class="text-xs tl-wc-muted mt-0.5 leading-relaxed">
+                                این کد ۶ رقمی را در پنل گوشی وارد کنید تا همین صفحه به تابلوی گالری شما تبدیل شود.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <a href="{{ route('display.tv') }}"
+                           class="min-h-10 px-3.5 py-2 tl-wc-btn-ghost text-xs font-semibold inline-flex items-center">
+                            نمای تمام‌صفحه (/tv)
+                        </a>
+                        <div class="flex items-center gap-1.5" dir="ltr">
+                            <span id="homeTvActivationCode" class="px-3.5 py-1.5 tl-wc-tv-code text-base font-bold tabular-nums select-all">--- ---</span>
+                            <button type="button" id="homeTvRefreshBtn" title="دریافت کد جدید" aria-label="دریافت کد جدید"
+                                    class="min-h-10 min-w-10 inline-flex items-center justify-center tl-wc-btn-ghost cursor-pointer">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- بخش ۲: شاخص‌های معماری سامانه در نوار خطی تمیز --}}
+        <section class="px-4 sm:px-6 lg:px-8 pb-14 sm:pb-18 tl-reveal">
+            <div class="max-w-7xl mx-auto tl-wc-kpi-grid grid-cols-2 md:grid-cols-4 text-right">
+                <div class="tl-wc-kpi-cell space-y-1.5">
+                    <div class="text-2xl lg:text-3xl font-bold tl-wc-ink tabular-nums">۰ تومان</div>
+                    <div class="text-xs font-bold tl-wc-secondary">هزینه سخت‌افزار یا مینی‌کیس</div>
+                    <div class="text-xs tl-wc-muted">اجرا روی مرورگر انواع تلویزیون</div>
+                </div>
+                <div class="tl-wc-kpi-cell space-y-1.5">
+                    <div class="text-2xl lg:text-3xl font-bold tl-wc-ink tabular-nums">۳ دقیقه</div>
+                    <div class="text-xs font-bold tl-wc-secondary">زمان نصب و راه‌اندازی</div>
+                    <div class="text-xs tl-wc-muted">اتصال بی‌سیم با کد ۶ رقمی یا QR</div>
+                </div>
+                <div class="tl-wc-kpi-cell space-y-1.5">
+                    <div class="text-2xl lg:text-3xl font-bold tl-wc-ink tabular-nums">آفلاین</div>
+                    <div class="text-xs font-bold tl-wc-secondary">حافظه هوشمند ضد قطعی</div>
+                    <div class="text-xs tl-wc-muted">ادامه نمایش آخرین نرخ در قطعی نت</div>
+                </div>
+                <div class="tl-wc-kpi-cell space-y-1.5">
+                    <div class="text-2xl lg:text-3xl font-bold tl-wc-ink tabular-nums">تا ۲ نمایشگر</div>
+                    <div class="text-xs font-bold tl-wc-secondary">اتصال هم‌زمان در هر اشتراک</div>
+                    <div class="text-xs tl-wc-muted">مدیریت یکپارچه از موبایل و دسکتاپ</div>
+                </div>
+            </div>
+        </section>
+
+        {{-- بخش ۳: راهنمای سریع مرورگر تلویزیون --}}
+        <section class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 tl-wc-border-y tl-reveal">
+            <div class="max-w-7xl mx-auto space-y-10">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div class="space-y-2 max-w-2xl">
+                        <h2 class="text-2xl sm:text-3xl font-bold tl-wc-ink tracking-tight">
+                            مرورگر اینترنت تلویزیون مغازه کجاست؟
+                        </h2>
+                        <p class="text-sm tl-wc-secondary leading-relaxed">
+                            کافی است با کنترل تلویزیون مرورگر را باز کنید و آدرس <span class="font-bold tl-wc-gold" dir="ltr">talalive.ir/tv</span> را وارد کنید.
                         </p>
                     </div>
+                    <a href="{{ route('public.tv-setup-guide') }}" class="min-h-11 px-4 py-2 tl-wc-btn-ghost text-xs font-semibold inline-flex items-center gap-2 shrink-0 self-start md:self-auto">
+                        <span>راهنمای کامل اتصال</span>
+                        @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
+                    </a>
+                </div>
 
-                    {{-- دک شیشه‌ای تبدیل و ثبت‌نام سریع (Apple Liquid Glass Deck + Neumorphic Inset Well) --}}
-                    <div class="tl-glass-deck rounded-3xl p-5 sm:p-7 space-y-4">
-                        <div class="flex items-center justify-between flex-wrap gap-2">
-                            <div class="flex items-center gap-2.5">
-                                <span class="tl-neu-icon-orb w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
-                                    @include('partials.ui-icon', ['name' => 'gift', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400'])
-                                </span>
-                                <span class="text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100">
-                                    شروع تست رایگان ۱۴ روزه طلالایو (ویژه طلافروشان)
-                                </span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <a href="{{ route('public.guides.show', 'samsung-tizen-gold-board') }}" class="tl-wc-card-link p-5 flex flex-col justify-between gap-4 group">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-sm font-bold tl-wc-ink">سامسونگ (Samsung)</span>
+                                <span class="text-[11px] px-2 py-0.5 tl-wc-tag font-medium">Tizen</span>
                             </div>
-                            <span class="text-xs font-semibold px-3 py-1 rounded-xl tl-neu-inset text-stone-700 dark:text-stone-300">
-                                بدون نیاز به کارت بانکی یا پیش‌پرداخت
-                            </span>
+                            <p class="text-xs tl-wc-secondary leading-relaxed">
+                                دکمه Home روی ریموت را بزنید و برنامه Internet را باز کنید.
+                            </p>
                         </div>
+                        <div class="text-xs font-semibold tl-wc-gold inline-flex items-center gap-1">
+                            <span>راهنمای سامسونگ</span>
+                            @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
+                        </div>
+                    </a>
 
-                        {{-- فرم ورود شماره همراه با شیار حکاکی‌شده نئومورفیک --}}
-                        <form action="{{ route('admin.register') }}" method="GET" class="flex flex-col sm:flex-row items-center gap-3 w-full">
-                            <div class="relative flex-1 w-full" dir="ltr">
-                                <label for="heroPhoneInput" class="sr-only">شماره موبایل طلافروش</label>
-                                <input id="heroPhoneInput" type="tel" name="phone" maxlength="11" placeholder="شماره موبایل: 09xxxxxxxxx" required
-                                       class="w-full min-h-12 tl-neu-inset rounded-xl px-4 py-2.5 text-base text-center font-mono font-bold tracking-wider text-stone-900 dark:text-stone-50 placeholder:font-sans placeholder:text-xs placeholder:text-stone-500 dark:placeholder:text-stone-400 focus:outline-none">
+                    <a href="{{ route('public.guides.show', 'lg-webos-gold-board') }}" class="tl-wc-card-link p-5 flex flex-col justify-between gap-4 group">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-sm font-bold tl-wc-ink">ال‌جی (LG)</span>
+                                <span class="text-[11px] px-2 py-0.5 tl-wc-tag font-medium">webOS</span>
                             </div>
-                            <button type="submit" 
-                                    class="w-full sm:w-auto min-h-12 px-7 py-2.5 rounded-xl tl-btn-bullion font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shrink-0">
-                                <span>دریافت کد و شروع رایگان</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-4 h-4'])
-                            </button>
-                        </form>
+                            <p class="text-xs tl-wc-secondary leading-relaxed">
+                                دکمه Home کنترل جادویی را بزنید و Web Browser را باز کنید.
+                            </p>
+                        </div>
+                        <div class="text-xs font-semibold tl-wc-gold inline-flex items-center gap-1">
+                            <span>راهنمای ال‌جی</span>
+                            @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
+                        </div>
+                    </a>
 
-                        {{-- نوار هدایت مستقیم تلویزیون و دموی زنده تابلو --}}
-                        <div class="pt-3.5 border-t border-stone-300/60 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                            <div class="flex items-center gap-2 text-stone-700 dark:text-stone-300 font-semibold">
-                                @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
-                                <span>پای تلویزیون مغازه هستید؟</span>
+                    <a href="{{ route('public.android-tv-gold-board') }}" class="tl-wc-card-link p-5 flex flex-col justify-between gap-4 group">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-sm font-bold tl-wc-ink">سونی، اسنوا، دوو، شیائومی</span>
+                                <span class="text-[11px] px-2 py-0.5 tl-wc-tag font-medium">Android TV</span>
                             </div>
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <a href="{{ route('display.tv') }}"
-                                   class="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 text-amber-400 dark:text-stone-950 hover:bg-stone-800 dark:hover:bg-white font-bold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 shrink-0">
-                                    @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4'])
-                                    <span>راه‌اندازی روی این تلویزیون (/tv)</span>
-                                </a>
-                                <a href="{{ url('/demo') }}"
-                                   class="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 shrink-0">
-                                    <span>مشاهده دموی زنده (/demo)</span>
-                                </a>
+                            <p class="text-xs tl-wc-secondary leading-relaxed">
+                                در منوی برنامه‌ها، مرورگر Chrome یا Browser اختصاصی را باز کنید.
+                            </p>
+                        </div>
+                        <div class="text-xs font-semibold tl-wc-gold inline-flex items-center gap-1">
+                            <span>راهنمای اندروید تی‌وی</span>
+                            @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
+                        </div>
+                    </a>
+
+                    <a href="{{ route('public.tv-setup-guide') }}" class="tl-wc-card-link p-5 flex flex-col justify-between gap-4 group">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-sm font-bold tl-wc-ink">انواع تلویزیون و اندروید باکس</span>
+                                <span class="text-[11px] px-2 py-0.5 tl-wc-tag font-medium">HDMI</span>
                             </div>
+                            <p class="text-xs tl-wc-secondary leading-relaxed">
+                                با اتصال اندروید باکس یا باز کردن مرورگر، هر تلویزیونی آماده پخش است.
+                            </p>
+                        </div>
+                        <div class="text-xs font-semibold tl-wc-gold inline-flex items-center gap-1">
+                            <span>آموزش گام‌به‌گام</span>
+                            @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
+                        </div>
+                    </a>
+                </div>
+
+                {{-- نوار پشتیبانی فنی تلفنی و پیام‌رسان‌ها --}}
+                <div class="tl-wc-card-subtle p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-1.5 text-right max-w-2xl">
+                        <h3 class="text-base font-bold tl-wc-ink">
+                            به راهنمایی برای تنظیم تلویزیون مغازه نیاز دارید؟
+                        </h3>
+                        <p class="text-xs sm:text-sm tl-wc-secondary leading-relaxed">
+                            کارشناسان پشتیبانی فنی طلالایو به صورت تلفنی در کمتر از ۳ دقیقه تلویزیون گالری شما را به تابلوی زنده متصل می‌کنند.
+                        </p>
+                        <div class="pt-1 flex flex-wrap items-center gap-2">
+                            <span class="text-xs tl-wc-muted">پشتیبانی در پیام‌رسان‌ها:</span>
+                            @include('partials.messenger-links')
                         </div>
                     </div>
 
-                    {{-- نوار شاخص‌های اعتماد صنفی نئومورفیک --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs text-stone-800 dark:text-stone-200 font-semibold">
-                        <div class="flex items-center gap-2.5 tl-neu-card px-3.5 py-2.5 rounded-2xl">
-                            @include('partials.ui-icon', ['name' => 'bolt', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
-                            <span class="truncate">راه‌اندازی در کمتر از ۳ دقیقه</span>
-                        </div>
-                        <div class="flex items-center gap-2.5 tl-neu-card px-3.5 py-2.5 rounded-2xl">
-                            @include('partials.ui-icon', ['name' => 'shield', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                            <span class="truncate">پایداری کامل در حالت آفلاین</span>
-                        </div>
-                        <div class="flex items-center gap-2.5 tl-neu-card px-3.5 py-2.5 rounded-2xl">
-                            @include('partials.ui-icon', ['name' => 'sliders', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
-                            <span class="truncate">فرمول سود و اجرت دلخواه</span>
-                        </div>
+                    <div class="flex flex-wrap items-center gap-3 shrink-0">
+                        <a href="tel:09001114025" class="min-h-11 px-5 py-2.5 tl-wc-btn-primary text-xs sm:text-sm font-bold inline-flex items-center gap-2 tabular-nums" dir="ltr">
+                            @include('partials.ui-icon', ['name' => 'phone', 'class' => 'w-4 h-4'])
+                            <span>0900 111 4025</span>
+                        </a>
+                        <a href="tel:08135229063" class="min-h-11 px-4 py-2.5 tl-wc-btn-ghost text-xs sm:text-sm font-semibold inline-flex items-center tabular-nums" dir="ltr">
+                            081 3522 9063
+                        </a>
                     </div>
+                </div>
+            </div>
+        </section>
 
-                    <div class="flex items-center pt-0.5">
-                        <a href="#enamad-seal" class="min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-400 transition-colors">
-                            @include('partials.ui-icon', ['name' => 'shield', 'class' => 'w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                            <span>دارای نماد اعتماد الکترونیکی (اینماد)</span>
-                            @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3 h-3 opacity-70'])
+        {{-- بخش ۴: مزایای فنی با چیدمان نامتقارن ۴ به ۸ ستون --}}
+        <section id="features" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 tl-reveal">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+                <div class="lg:col-span-4 space-y-4 lg:sticky lg:top-32">
+                    <h2 class="text-2xl sm:text-3xl font-bold tl-wc-ink tracking-tight leading-snug">
+                        چرا طلالایو جایگزین تابلوی سنتی در طلافروشی است؟
+                    </h2>
+                    <p class="text-sm tl-wc-secondary leading-relaxed">
+                        فناوری ابری پایدار همراه با کنترل دقیق سود و ویترین دیجیتال، بدون خرید و تعمیر سخت‌افزارهای اضافی.
+                    </p>
+                    <div class="pt-2">
+                        <a href="/silver-bullion-board" class="min-h-11 px-4 py-2 tl-wc-btn-ghost text-xs font-semibold inline-flex items-center gap-2">
+                            <span>تابلو نقره و شمش</span>
+                            @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
                         </a>
                     </div>
                 </div>
 
-                {{-- ستون سمت چپ: شاسی تیتانیومی تلویزیون هوشمند با نور مخفی استودیویی ۱۸ عیار (۵ ستون) --}}
-                <div class="lg:col-span-5 flex flex-col gap-4 w-full max-w-[460px] mx-auto lg:mr-auto lg:ml-0" style="max-width: 460px; width: 100%;">
-                    <div class="relative w-full">
-                        {{-- نور مخفی طلایی پشت تلویزیون (Studio Bias Backlight) --}}
-                        <div class="tl-ambient-gold absolute -inset-5 rounded-[40px]" aria-hidden="true"></div>
-
-                        {{-- قاب تیتانیومی برس‌خورده تلویزیون هوشمند --}}
-                        <div class="relative rounded-[26px] p-2.5 sm:p-3 tl-tv-titanium">
-                            @php
-                                $previewImage = null;
-                                $potentialPreviewPaths = [
-                                    'images/tv-preview.png',
-                                    'images/tv-preview.jpg',
-                                    'images/tv-preview.webp',
-                                    'images/preview.png',
-                                    'images/preview.jpg',
-                                    'images/tv.png',
-                                    'images/tv.jpg',
-                                    'images/board.png',
-                                    'images/board.jpg',
-                                ];
-                                foreach ($potentialPreviewPaths as $path) {
-                                    if (file_exists(public_path($path)) || file_exists(base_path('public_html/' . $path))) {
-                                        $previewImage = $path;
-                                        break;
-                                    }
-                                }
-                            @endphp
-
-                            @if($previewImage)
-                                <div class="relative rounded-2xl bg-stone-950 overflow-hidden border border-white/10 aspect-[16/10] flex items-center justify-center select-none">
-                                    <div class="tl-screen-glare absolute inset-0 z-10" aria-hidden="true"></div>
-                                    <img src="{{ asset($previewImage) }}" 
-                                         alt="اسکرین‌شات تابلوی هوشمند نرخ لحظه‌ای طلا و سکه طلالایو روی تلویزیون مغازه" 
-                                         width="1600" height="1000"
-                                         loading="eager" fetchpriority="high" decoding="async"
-                                         class="w-full h-full object-cover object-center">
-                                </div>
-                            @else
-                                <div class="relative rounded-2xl bg-stone-950 overflow-hidden border border-white/10 text-stone-50 aspect-[16/10] flex flex-col justify-between p-3 sm:p-4 select-none">
-                                    <div class="tl-screen-glare absolute inset-0 z-10" aria-hidden="true"></div>
-                                    {{-- هدر تابلوی تلویزیون --}}
-                                    <div class="relative z-20 flex items-center justify-between border-b border-stone-800 pb-2">
-                                        <div class="flex items-center gap-2">
-                                            <div class="w-7 h-7 rounded-lg bg-amber-500 text-stone-950 font-bold text-xs flex items-center justify-center">
-                                                زر
-                                            </div>
-                                            <div class="text-right">
-                                                <div class="font-bold text-xs text-amber-300">گالری طلا و جواهر زرین</div>
-                                                <div class="text-[9px] text-stone-400">تابلوی رسمی نرخ لحظه‌ای و مسکوکات</div>
-                                            </div>
-                                        </div>
-
-                                        <div class="flex items-center gap-2">
-                                            <div class="flex items-center gap-1.5 bg-stone-900 border border-emerald-500/30 px-2 py-0.5 rounded-full text-emerald-400 text-[10px] font-semibold">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                                                <span>نرخ زنده</span>
-                                            </div>
-                                            <div class="text-left font-mono text-xs text-amber-400 font-bold tabular-nums" dir="ltr">
-                                                {{ date('H:i') }}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {{-- ۴ کارت نرخ در صفحه نمایشگر --}}
-                                    <div class="relative z-20 grid grid-cols-2 gap-2 my-auto">
-                                        <div class="bg-stone-900/95 border border-amber-500/40 rounded-xl p-2 text-right space-y-0.5">
-                                            <div class="flex items-center justify-between">
-                                                <span class="text-[10px] text-amber-300 font-semibold">طلای ۱۸ عیار (گرم)</span>
-                                                <span class="text-[8px] px-1 rounded bg-amber-500/20 text-amber-300 font-semibold">شاخص</span>
-                                            </div>
-                                            <div class="text-sm sm:text-base font-bold text-amber-400 font-mono tracking-wider tabular-nums" dir="ltr">
-                                                {{ !empty($rates['gold18']) && $rates['gold18'] > 0 ? number_format($rates['gold18']) : '۴,۶۵۰,۰۰۰' }}
-                                            </div>
-                                            <div class="text-[9px] text-stone-400 flex items-center justify-between">
-                                                <span>تومان</span>
-                                                <span class="font-mono text-[8px] text-stone-400">۱۸K</span>
-                                            </div>
-                                        </div>
-
-                                        <div class="bg-stone-900/95 border border-stone-800 rounded-xl p-2 text-right space-y-0.5">
-                                            <div class="text-[10px] text-stone-300 font-semibold">سکه بهار آزادی (امامی)</div>
-                                            <div class="text-sm sm:text-base font-bold text-stone-100 font-mono tracking-wider tabular-nums" dir="ltr">
-                                                {{ !empty($rates['coin_emami']) && $rates['coin_emami'] > 0 ? number_format($rates['coin_emami']) : '۵۲,۸۰۰,۰۰۰' }}
-                                            </div>
-                                            <div class="text-[9px] text-stone-400">تومان</div>
-                                        </div>
-
-                                        <div class="bg-stone-900/95 border border-stone-800 rounded-xl p-2 text-right space-y-0.5">
-                                            <div class="text-[10px] text-stone-300 font-semibold">نیم سکه بهار آزادی</div>
-                                            <div class="text-xs sm:text-sm font-bold text-stone-100 font-mono tracking-wider tabular-nums" dir="ltr">
-                                                {{ !empty($rates['coin_nim']) && $rates['coin_nim'] > 0 ? number_format($rates['coin_nim']) : '۲۸,۴۰۰,۰۰۰' }}
-                                            </div>
-                                            <div class="text-[9px] text-stone-400">تومان</div>
-                                        </div>
-
-                                        <div class="bg-stone-900/95 border border-stone-800 rounded-xl p-2 text-right space-y-0.5">
-                                            <div class="text-[10px] text-stone-300 font-semibold">انس جهانی طلا</div>
-                                            <div class="text-xs sm:text-sm font-bold text-stone-100 font-mono tracking-wider tabular-nums" dir="ltr">
-                                                {{ !empty($rates['ons']) && $rates['ons'] > 0 ? '$ ' . number_format($rates['ons'], 1) : '$ ۲,۷۳۵.۵' }}
-                                            </div>
-                                            <div class="text-[9px] text-stone-400">دلار</div>
-                                        </div>
-                                    </div>
-
-                                    {{-- نوار متحرک ویترین در زیر صفحه --}}
-                                    <div class="relative z-20 border-t border-stone-800 pt-1.5 flex items-center justify-between text-[9px] text-stone-400">
-                                        <span class="truncate text-stone-300">جدیدترین کالکشن النگو و سرویس‌های طلا</span>
-                                        <span class="font-mono text-amber-400 shrink-0 font-semibold">TalaLive.ir</span>
-                                    </div>
-                                </div>
-                            @endif
-
-                            {{-- نشانگر استندبای تلویزیون --}}
-                            <div class="flex items-center justify-center gap-1.5 mt-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]"></span>
-                                <span class="text-[9px] font-mono text-stone-300 tracking-widest">OLED 4K STUDIO DISPLAY</span>
-                            </div>
+                <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="tl-wc-card p-6 space-y-3">
+                        <div class="w-10 h-10 rounded-lg tl-wc-card-subtle flex items-center justify-center tl-wc-gold">
+                            @include('partials.ui-icon', ['name' => 'bolt', 'class' => 'w-5 h-5'])
                         </div>
+                        <h3 class="text-base font-bold tl-wc-ink">اتصال فوری بدون کیس و سیم‌کشی</h3>
+                        <p class="text-xs sm:text-sm tl-wc-secondary leading-relaxed">
+                            دیگر نیازی به خرید مینی‌کیس، فن‌های پرسروصدا یا کابل‌کشی پشت دکور نیست. مرورگر تلویزیون هوشمند مغازه به تنهایی کافی است.
+                        </p>
                     </div>
 
-                    {{-- ویجت کد اتصال تلویزیون (فقط نمایشگرهای بزرگ دسکتاپ/تلویزیون، مخفی در موبایل) --}}
-                    <div id="homeTvCodeWidget" class="hidden lg:block relative z-10 w-full rounded-2xl p-3.5 bg-stone-950 text-stone-100 border border-amber-500/40 shadow-lg">
-                        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
-                            <div class="flex items-center gap-2 min-w-0">
-                                @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4 text-amber-400 shrink-0'])
-                                <span class="text-xs font-bold text-amber-300 truncate">با تلویزیون وارد شده‌اید؟ کد اتصال نمایشگر</span>
+                    <div class="tl-wc-card p-6 space-y-3">
+                        <div class="w-10 h-10 rounded-lg tl-wc-card-subtle flex items-center justify-center tl-wc-emerald">
+                            @include('partials.ui-icon', ['name' => 'shield', 'class' => 'w-5 h-5'])
+                        </div>
+                        <h3 class="text-base font-bold tl-wc-ink">فناوری ضد قطعی اینترنت (آفلاین)</h3>
+                        <p class="text-xs sm:text-sm tl-wc-secondary leading-relaxed">
+                            در صورت قطعی مقطعی اینترنت، صفحه متوقف نمی‌شود؛ آخرین نرخ معتبر با ساعت بروزرسانی همراه ویترین محصولات به نمایش ادامه می‌دهد.
+                        </p>
+                    </div>
+
+                    <div class="tl-wc-card p-6 space-y-3">
+                        <div class="w-10 h-10 rounded-lg tl-wc-card-subtle flex items-center justify-center tl-wc-gold">
+                            @include('partials.ui-icon', ['name' => 'sliders', 'class' => 'w-5 h-5'])
+                        </div>
+                        <h3 class="text-base font-bold tl-wc-ink">فرمول‌ساز سود و اجرت شخصی</h3>
+                        <p class="text-xs sm:text-sm tl-wc-secondary leading-relaxed">
+                            از پنل موبایل، درصد سود فروش، حاشیه خرید، مالیات و نرخ‌های اختصاصی هر گرم طلا یا سکه را مطابق سیاست مالی گالری تنظیم کنید.
+                        </p>
+                    </div>
+
+                    <div class="tl-wc-card p-6 space-y-3">
+                        <div class="w-10 h-10 rounded-lg tl-wc-card-subtle flex items-center justify-center tl-wc-ink">
+                            @include('partials.ui-icon', ['name' => 'monitor', 'class' => 'w-5 h-5'])
+                        </div>
+                        <h3 class="text-base font-bold tl-wc-ink">پوشش تتر، نفت برنت، نقره و مظنه جهانی</h3>
+                        <p class="text-xs sm:text-sm tl-wc-secondary leading-relaxed">
+                            در کنار طلا و مسکوکات، ردیف‌های تتر، نفت برنت، انس نقره و مظنه جهانی با امکان فعال یا مخفی‌سازی مستقل در اختیار شماست.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- بخش ۵: مقایسه تابلوی هوشمند با تابلوهای روان LED --}}
+        <section id="comparison" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 tl-wc-border-y tl-reveal">
+            <div class="max-w-5xl mx-auto space-y-10">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div class="space-y-2">
+                        <h2 class="text-2xl sm:text-3xl font-bold tl-wc-ink tracking-tight">
+                            مقایسه طلالایو با تابلوهای سنتی روان LED
+                        </h2>
+                        <p class="text-sm tl-wc-secondary">
+                            تفاوت کیفیت نمایش، نگهداری و هزینه اولیه در یک نگاه.
+                        </p>
+                    </div>
+                    <a href="{{ route('public.led-vs-smart-board') }}" class="min-h-11 px-4 py-2 tl-wc-btn-ghost text-xs font-semibold inline-flex items-center gap-2 shrink-0 self-start sm:self-auto">
+                        <span>بررسی کامل مقایسه</span>
+                        @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
+                    </a>
+                </div>
+
+                <div class="tl-wc-table-wrap">
+                    <table class="tl-wc-table w-full text-right text-xs sm:text-sm">
+                        <thead class="tl-wc-ink font-bold">
+                            <tr>
+                                <th class="p-4 sm:p-5">ویژگی و امکانات</th>
+                                <th class="p-4 sm:p-5 tl-wc-gold">سامانه ابری طلالایو (تلویزیون هوشمند)</th>
+                                <th class="p-4 sm:p-5 tl-wc-muted">تابلوهای سنتی روان LED</th>
+                            </tr>
+                        </thead>
+                        <tbody class="tl-wc-secondary">
+                            <tr>
+                                <td class="p-4 sm:p-5 font-bold tl-wc-ink">کیفیت و جذابیت بصری</td>
+                                <td class="p-4 sm:p-5 tl-wc-emerald font-semibold">وضوح بالا 4K و خوانایی عالی در نور ویترین</td>
+                                <td class="p-4 sm:p-5 tl-wc-muted">پیکسل‌های درشت و ظاهر قدیمی</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 sm:p-5 font-bold tl-wc-ink">اسلایدشو و ویترین جواهرات</td>
+                                <td class="p-4 sm:p-5 tl-wc-emerald font-semibold">پخش تصاویر باکیفیت و QR اختصاصی گالری</td>
+                                <td class="p-4 sm:p-5 tl-wc-muted">غیرممکن (فقط متن تک‌رنگ)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 sm:p-5 font-bold tl-wc-ink">بروزرسانی خودکار نرخ‌ها</td>
+                                <td class="p-4 sm:p-5 tl-wc-emerald font-semibold">خودکار و لحظه‌ای بدون دخالت دست</td>
+                                <td class="p-4 sm:p-5 tl-wc-muted">وارد کردن دستی با کیبورد یا فلش</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 sm:p-5 font-bold tl-wc-ink">هزینه اولیه سخت‌افزار</td>
+                                <td class="p-4 sm:p-5 tl-wc-emerald font-semibold">۰ تومان (تلویزیون موجود مغازه)</td>
+                                <td class="p-4 sm:p-5 tl-wc-muted">خرید ماژول LED و قاب اختصاصی</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 sm:p-5 font-bold tl-wc-ink">هزینه تعمیر و نگهداری</td>
+                                <td class="p-4 sm:p-5 tl-wc-emerald font-semibold">صفر؛ بروزرسانی ابری خودکار</td>
+                                <td class="p-4 sm:p-5 tl-wc-muted">خرابی پاور، ماژول و لامپ‌های LED</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        {{-- بخش ۶: تعرفه‌ها و اشتراک‌ها با کارت سالانه متمایز تیره --}}
+        <section id="pricing" x-data="{ mobilePlan: '12m' }" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 tl-reveal">
+            <div class="max-w-6xl mx-auto space-y-12">
+                <div class="text-center space-y-3 max-w-2xl mx-auto">
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tl-wc-ink tracking-tight">
+                        پلن‌های اشتراک طلالایو
+                    </h2>
+                    <p class="tl-wc-secondary text-sm leading-relaxed px-2">
+                        پرداخت آنلاین از طریق درگاه زیبال با فعال‌سازی خودکار. همه گالری‌ها از <strong class="tl-wc-ink font-bold">۱۴ روز تست رایگان</strong> بدون پیش‌پرداخت برخوردارند.
+                    </p>
+                </div>
+
+                {{-- نمای موبایل --}}
+                <div class="md:hidden space-y-5">
+                    <div class="tl-wc-seg-track flex items-center justify-between gap-1 max-w-md mx-auto select-none">
+                        <button type="button" @click="mobilePlan = '1m'"
+                                class="flex-1 min-h-11 py-2 px-1 text-xs font-semibold transition-colors text-center cursor-pointer"
+                                :class="mobilePlan === '1m' ? 'tl-wc-seg-active font-bold' : 'tl-wc-secondary'">۱ ماهه</button>
+                        <button type="button" @click="mobilePlan = '3m'"
+                                class="flex-1 min-h-11 py-2 px-1 text-xs font-semibold transition-colors text-center cursor-pointer"
+                                :class="mobilePlan === '3m' ? 'tl-wc-seg-active font-bold' : 'tl-wc-secondary'">۳ ماهه</button>
+                        <button type="button" @click="mobilePlan = '6m'"
+                                class="flex-1 min-h-11 py-2 px-1 text-xs font-semibold transition-colors text-center cursor-pointer"
+                                :class="mobilePlan === '6m' ? 'tl-wc-seg-active font-bold' : 'tl-wc-secondary'">۶ ماهه</button>
+                        <button type="button" @click="mobilePlan = '12m'"
+                                class="flex-1 min-h-11 py-2 px-1 text-xs font-bold transition-colors text-center cursor-pointer"
+                                :class="mobilePlan === '12m' ? 'tl-wc-seg-active' : 'tl-wc-gold'">۱ ساله</button>
+                    </div>
+
+                    <div class="max-w-md mx-auto">
+                        <div x-show="mobilePlan === '1m'" x-cloak x-transition.opacity.duration.150ms class="tl-wc-card p-6 space-y-5">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-lg font-bold tl-wc-ink">اشتراک ۱ ماهه</h3>
+                                    <p class="text-xs tl-wc-muted mt-0.5">بررسی اولیه امکانات</p>
+                                </div>
+                                <span class="px-2.5 py-1 text-[11px] font-semibold tl-wc-tag">۳۰ روز</span>
                             </div>
-                            <a href="{{ route('display.tv') }}"
-                               class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-bold text-stone-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 shrink-0">
-                                نمای تمام‌صفحه (/tv)
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-3xl font-bold tl-wc-ink tabular-nums">۶۹۰,۰۰۰</span>
+                                <span class="text-xs font-semibold tl-wc-muted">تومان</span>
+                            </div>
+                            <ul class="space-y-2.5 text-xs tl-wc-secondary tl-wc-border-t pt-4">
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>پخش زنده تلویزیون 4K</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>فرمول‌ساز حاشیه سود و مظنه</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>اسلایدشوی ویترین محصولات</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>پشتیبانی تلفنی و تلگرام</span></li>
+                            </ul>
+                            <a href="{{ auth()->check() ? route('admin.subscription.index') : route('admin.register') }}" class="w-full min-h-11 py-3 px-4 tl-wc-btn-ghost text-xs font-bold flex items-center justify-center">
+                                {{ auth()->check() ? 'انتخاب و خرید آنلاین' : 'شروع ۱۴ روز تست رایگان' }}
                             </a>
                         </div>
-                        <div class="pt-2.5 flex items-center justify-between gap-3">
-                            <p id="homeTvCodeHint" class="text-[11px] text-stone-300 leading-relaxed">
-                                این کد ۶ رقمی را در پنل گوشی وارد کنید تا همین صفحه به تابلوی گالری شما تبدیل شود.
-                            </p>
-                            <div class="flex items-center gap-1.5 shrink-0" dir="ltr">
-                                <span id="homeTvActivationCode" class="px-3 py-1.5 rounded-xl bg-black border border-amber-500/50 font-mono text-base font-black tracking-[0.18em] text-amber-400 tabular-nums select-all">--- ---</span>
-                                <button type="button" id="homeTvRefreshBtn" title="دریافت کد جدید" aria-label="دریافت کد جدید"
-                                        class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-stone-300 hover:text-amber-300 border border-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-                                </button>
+
+                        <div x-show="mobilePlan === '3m'" x-cloak x-transition.opacity.duration.150ms class="tl-wc-card p-6 space-y-5">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-lg font-bold tl-wc-ink">اشتراک ۳ ماهه</h3>
+                                    <p class="text-xs tl-wc-muted mt-0.5">پلن فصلی با ثبات نرخ</p>
+                                </div>
+                                <span class="px-2.5 py-1 text-[11px] font-semibold tl-wc-tag">۹۰ روز</span>
                             </div>
+                            <div>
+                                <div class="flex items-baseline gap-1.5">
+                                    <span class="text-3xl font-bold tl-wc-ink tabular-nums">۱,۷۹۰,۰۰۰</span>
+                                    <span class="text-xs font-semibold tl-wc-muted">تومان</span>
+                                </div>
+                                <div class="text-xs tl-wc-muted mt-1 tabular-nums">ماهیانه ۵۹۶,۰۰۰ تومان</div>
+                            </div>
+                            <ul class="space-y-2.5 text-xs tl-wc-secondary tl-wc-border-t pt-4">
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>کلیه امکانات تابلو و فرمول‌ساز</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>پخش آفلاین در قطعی اینترنت</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>پشتیبانی مستقیم و بروزرسانی</span></li>
+                            </ul>
+                            <a href="{{ auth()->check() ? route('admin.subscription.index') : route('admin.register') }}" class="w-full min-h-11 py-3 px-4 tl-wc-btn-ghost text-xs font-bold flex items-center justify-center">
+                                {{ auth()->check() ? 'انتخاب و خرید آنلاین' : 'شروع ۱۴ روز تست رایگان' }}
+                            </a>
+                        </div>
+
+                        <div x-show="mobilePlan === '6m'" x-cloak x-transition.opacity.duration.150ms class="tl-wc-card p-6 space-y-5">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-lg font-bold tl-wc-ink">اشتراک ۶ ماهه</h3>
+                                    <p class="text-xs tl-wc-muted mt-0.5">پلن نیم‌سال با تخفیف</p>
+                                </div>
+                                <span class="px-2.5 py-1 text-[11px] font-semibold tl-wc-tag">۱۸۰ روز</span>
+                            </div>
+                            <div>
+                                <div class="flex items-baseline gap-1.5">
+                                    <span class="text-3xl font-bold tl-wc-ink tabular-nums">۲,۸۹۰,۰۰۰</span>
+                                    <span class="text-xs font-semibold tl-wc-muted">تومان</span>
+                                </div>
+                                <div class="text-xs tl-wc-muted mt-1 tabular-nums">ماهیانه ۴۸۱,۰۰۰ تومان</div>
+                            </div>
+                            <ul class="space-y-2.5 text-xs tl-wc-secondary tl-wc-border-t pt-4">
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>کلیه قابلیت‌های حرفه‌ای</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>ثبات کامل قیمت برای ۶ ماه</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>پشتیبانی و پاسخگویی سریع</span></li>
+                            </ul>
+                            <a href="{{ auth()->check() ? route('admin.subscription.index') : route('admin.register') }}" class="w-full min-h-11 py-3 px-4 tl-wc-btn-ghost text-xs font-bold flex items-center justify-center">
+                                {{ auth()->check() ? 'انتخاب و خرید آنلاین' : 'شروع ۱۴ روز تست رایگان' }}
+                            </a>
+                        </div>
+
+                        <div x-show="mobilePlan === '12m'" x-transition.opacity.duration.150ms class="tl-wc-card-featured p-6 space-y-5">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-xl font-bold">اشتراک سالانه</h3>
+                                    <p class="text-xs tl-wc-feat-gold font-semibold mt-0.5">بیشترین صرفه‌جویی اقتصادی</p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-md text-[11px] font-bold border tl-wc-feat-divider">۳۶۵ روز</span>
+                            </div>
+                            <div>
+                                <div class="flex items-baseline gap-1.5">
+                                    <span class="text-3xl font-bold tl-wc-feat-gold tabular-nums">۴,۷۰۰,۰۰۰</span>
+                                    <span class="text-xs font-semibold tl-wc-feat-muted">تومان</span>
+                                </div>
+                                <div class="text-xs tl-wc-feat-muted mt-1 tabular-nums">تخفیف ۷۲ ساعت اول: ۳,۹۶۰,۰۰۰ تومان</div>
+                            </div>
+                            <ul class="space-y-2.5 text-xs border-t tl-wc-feat-divider pt-4">
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span>پخش زنده 4K بدون محدودیت</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span>فرمول‌ساز سود و مالیات</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span>ویترین و اسلایدر محصولات</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span>کارکرد هوشمند آفلاین</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span class="font-bold">اولویت پشتیبانی اختصاصی</span></li>
+                            </ul>
+                            <a href="{{ auth()->check() ? route('admin.subscription.index') : route('admin.register') }}" class="w-full min-h-11 py-3 px-4 tl-wc-feat-btn text-xs font-bold flex items-center justify-center">
+                                {{ auth()->check() ? 'خرید سالانه و فعال‌سازی آنی' : 'ثبت‌نام و ۱۴ روز تست رایگان' }}
+                            </a>
                         </div>
                     </div>
+                </div>
 
-                    {{-- برچسب سازگاری تلویزیون --}}
-                    <div class="text-center space-y-1 relative z-10">
-                        <p class="text-xs font-semibold text-stone-800 dark:text-stone-200">
-                            سازگار با انواع تلویزیون هوشمند
-                        </p>
-                        <p class="text-[11px] text-stone-600 dark:text-stone-400">
-                            سامسونگ، ال‌جی، سونی، اسنوا، دوو، شیائومی و انواع اندروید باکس
-                        </p>
+                {{-- نمای دسکتاپ --}}
+                <div class="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+                    <div class="tl-wc-card p-6 flex flex-col justify-between gap-8">
+                        <div class="space-y-5">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-base font-bold tl-wc-ink">اشتراک ۱ ماهه</h3>
+                                <span class="px-2 py-0.5 text-[11px] font-medium tl-wc-tag">۳۰ روز</span>
+                            </div>
+                            <div>
+                                <div class="flex items-baseline gap-1.5">
+                                    <span class="text-3xl font-bold tl-wc-ink tabular-nums">۶۹۰,۰۰۰</span>
+                                    <span class="text-xs font-semibold tl-wc-muted">تومان</span>
+                                </div>
+                                <div class="text-xs tl-wc-muted mt-1 tabular-nums">ماهیانه ۶۹۰,۰۰۰ تومان</div>
+                            </div>
+                            <p class="text-xs tl-wc-secondary leading-relaxed">مناسب جهت بررسی اولیه و تست امکانات تابلوی هوشمند.</p>
+                            <ul class="space-y-2.5 text-xs tl-wc-secondary tl-wc-border-t pt-4">
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>پخش زنده تلویزیون 4K</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>فرمول‌ساز سود و مظنه</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>ویترین و اسلایدر محصولات</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>پشتیبانی تلگرام و تلفنی</span></li>
+                            </ul>
+                        </div>
+                        <a href="{{ auth()->check() ? route('admin.subscription.index') : route('admin.register') }}" class="w-full min-h-11 py-2.5 px-4 tl-wc-btn-ghost text-xs font-bold flex items-center justify-center">
+                            {{ auth()->check() ? 'انتخاب و تمدید آنلاین' : 'شروع با تست رایگان' }}
+                        </a>
                     </div>
 
-                    {{-- کادر شیشه‌ای ارتباط با پشتیبانی فنی --}}
-                    <div class="relative z-10 w-full tl-glass-deck rounded-2xl p-4 text-center text-xs space-y-2">
-                        <p class="text-stone-700 dark:text-stone-300 font-semibold text-[11px]">پشتیبانی و راه‌اندازی فوری تابلوی طلافروشی:</p>
-                        <p class="text-amber-800 dark:text-amber-400 font-bold text-sm tracking-wider font-mono tabular-nums" dir="ltr">
-                            <a href="tel:09001114025" class="hover:underline">0900 111 4025</a>
-                            &nbsp;&middot;&nbsp;
-                            <a href="tel:08135229063" class="hover:underline">081 3522 9063</a>
-                        </p>
-                        <div class="pt-1 flex items-center justify-center gap-2 flex-wrap">
-                            <span class="text-stone-700 dark:text-stone-300 font-semibold text-[11px]">پشتیبانی در تلگرام، روبیکا و بله:</span>
-                            @include('partials.messenger-links')
+                    <div class="tl-wc-card p-6 flex flex-col justify-between gap-8">
+                        <div class="space-y-5">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-base font-bold tl-wc-ink">اشتراک ۳ ماهه</h3>
+                                <span class="px-2 py-0.5 text-[11px] font-medium tl-wc-tag">۱۵٪ صرفه‌جویی</span>
+                            </div>
+                            <div>
+                                <div class="flex items-baseline gap-1.5">
+                                    <span class="text-3xl font-bold tl-wc-ink tabular-nums">۱,۷۹۰,۰۰۰</span>
+                                    <span class="text-xs font-semibold tl-wc-muted">تومان</span>
+                                </div>
+                                <div class="text-xs tl-wc-muted mt-1 tabular-nums">معادل ۵۹۶,۰۰۰ تومان / ماه</div>
+                            </div>
+                            <p class="text-xs tl-wc-secondary leading-relaxed">انتخاب فصلی با ثبات نرخ و دسترسی کامل به همه قابلیت‌ها.</p>
+                            <ul class="space-y-2.5 text-xs tl-wc-secondary tl-wc-border-t pt-4">
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>پخش زنده تلویزیون 4K</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>فرمول‌ساز سود و مظنه</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>ویترین و اسلایدر محصولات</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>پشتیبانی تلگرام و تلفنی</span></li>
+                            </ul>
+                        </div>
+                        <a href="{{ auth()->check() ? route('admin.subscription.index') : route('admin.register') }}" class="w-full min-h-11 py-2.5 px-4 tl-wc-btn-ghost text-xs font-bold flex items-center justify-center">
+                            {{ auth()->check() ? 'انتخاب و تمدید آنلاین' : 'شروع با تست رایگان' }}
+                        </a>
+                    </div>
+
+                    <div class="tl-wc-card p-6 flex flex-col justify-between gap-8">
+                        <div class="space-y-5">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-base font-bold tl-wc-ink">اشتراک ۶ ماهه</h3>
+                                <span class="px-2 py-0.5 text-[11px] font-medium tl-wc-tag">۳۰٪ صرفه‌جویی</span>
+                            </div>
+                            <div>
+                                <div class="flex items-baseline gap-1.5">
+                                    <span class="text-3xl font-bold tl-wc-ink tabular-nums">۲,۸۹۰,۰۰۰</span>
+                                    <span class="text-xs font-semibold tl-wc-muted">تومان</span>
+                                </div>
+                                <div class="text-xs tl-wc-muted mt-1 tabular-nums">معادل ۴۸۱,۰۰۰ تومان / ماه</div>
+                            </div>
+                            <p class="text-xs tl-wc-secondary leading-relaxed">پلن نیم‌سال با تخفیف ویژه و ثبات کامل قیمت اشتراک.</p>
+                            <ul class="space-y-2.5 text-xs tl-wc-secondary tl-wc-border-t pt-4">
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>پخش زنده تلویزیون 4K</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>فرمول‌ساز سود و مظنه</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>ویترین و اسلایدر محصولات</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])<span>پشتیبانی تلگرام و تلفنی</span></li>
+                            </ul>
+                        </div>
+                        <a href="{{ auth()->check() ? route('admin.subscription.index') : route('admin.register') }}" class="w-full min-h-11 py-2.5 px-4 tl-wc-btn-ghost text-xs font-bold flex items-center justify-center">
+                            {{ auth()->check() ? 'انتخاب و تمدید آنلاین' : 'شروع با تست رایگان' }}
+                        </a>
+                    </div>
+
+                    <div class="tl-wc-card-featured p-6 flex flex-col justify-between gap-8">
+                        <div class="space-y-5">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-base font-bold">اشتراک سالانه</h3>
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border tl-wc-feat-divider">پیشنهاد سالانه</span>
+                            </div>
+                            <div>
+                                <div class="flex items-baseline gap-1.5">
+                                    <span class="text-3xl font-bold tl-wc-feat-gold tabular-nums">۴,۷۰۰,۰۰۰</span>
+                                    <span class="text-xs font-semibold tl-wc-feat-muted">تومان</span>
+                                </div>
+                                <div class="text-xs tl-wc-feat-muted mt-1 tabular-nums">تخفیف ۷۲ ساعت اول: ۳,۹۶۰,۰۰۰ تومان</div>
+                            </div>
+                            <p class="text-xs tl-wc-feat-muted leading-relaxed">بیشترین صرفه اقتصادی برای یک سال کامل همراه اولویت پشتیبانی.</p>
+                            <ul class="space-y-2.5 text-xs border-t tl-wc-feat-divider pt-4">
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span>پخش زنده 4K نامحدود</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span>فرمول‌ساز سود و مظنه</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span>ویترین و اسلایدر نامحدود</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span>کارکرد هوشمند آفلاین</span></li>
+                                <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span class="font-bold">اولویت پشتیبانی اختصاصی</span></li>
+                            </ul>
+                        </div>
+                        <a href="{{ auth()->check() ? route('admin.subscription.index') : route('admin.register') }}" class="w-full min-h-11 py-2.5 px-4 tl-wc-feat-btn text-xs font-bold flex items-center justify-center">
+                            {{ auth()->check() ? 'خرید سالانه و فعال‌سازی آنی' : 'ثبت‌نام و ۱۴ روز تست رایگان' }}
+                        </a>
+                    </div>
+                </div>
+
+                {{-- نوار تضمین حفظ روزها و پرداخت امن --}}
+                <div class="tl-wc-card-subtle p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs">
+                    <div class="flex items-start gap-3">
+                        @include('partials.ui-icon', ['name' => 'shield', 'class' => 'w-5 h-5 tl-wc-emerald shrink-0 mt-0.5'])
+                        <div>
+                            <div class="font-bold tl-wc-ink">تضمین حفظ روزهای باقیمانده اشتراک</div>
+                            <p class="tl-wc-secondary mt-0.5">در صورت تمدید پیش از موعد، تمام روزهای باقیمانده حفظ شده و دوره جدید به پایان آن اضافه می‌شود.</p>
                         </div>
                     </div>
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 tl-wc-secondary font-medium shrink-0">
+                        <span>پرداخت امن با زیبال</span>
+                        <span>صدور فاکتور دیجیتال</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- بخش ۷: سوالات متداول --}}
+        <section id="faq" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 tl-wc-border-t tl-reveal">
+            <div class="max-w-4xl mx-auto space-y-8">
+                <div class="space-y-2">
+                    <h2 class="text-2xl sm:text-3xl font-bold tl-wc-ink tracking-tight">
+                        سوالات متداول طلافروشان
+                    </h2>
+                    <p class="text-sm tl-wc-secondary">پاسخ کوتاه و روشن به پرسش‌های رایج پیش از راه‌اندازی.</p>
                 </div>
 
-            </div>
-        </div>
-    </section>
+                <div class="tl-wc-card tl-wc-divide-y overflow-hidden">
+                    <details class="group p-5 sm:p-6">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm tl-wc-ink list-none">
+                            <span>سامانه طلا لایو (طلالایو) چیست و چه کاربردی برای مغازه طلافروشی دارد؟</span>
+                            @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 tl-wc-muted transition-transform duration-150 group-open:rotate-180 shrink-0'])
+                        </summary>
+                        <p class="mt-3 text-xs sm:text-sm tl-wc-secondary leading-relaxed pt-3 tl-wc-border-t">
+                            سامانه طلا لایو (طلالایو - TalaLive) پلتفرم ابری هوشمند مدیریت و نمایش آنلاین نرخ لحظه‌ای طلا، سکه و ارز ویژه تلویزیون‌های مغازه طلافروشی است که بدون نیاز به خرید مینی‌کیس، کامپیوتر یا دانگل واسط، تابلوی نرخ رسمی، فرمول‌ساز سود قانونی و ویترین دیجیتال گالری را فعال می‌کند.
+                        </p>
+                    </details>
 
-    {{-- بخش ۲: نوار شاخص‌های ارزش و اعتماد نئومورفیک با انیمیشن اسکرول --}}
-    <section class="py-8 px-4 sm:px-6 lg:px-8 tl-reveal">
-        <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-center">
-            <div class="tl-neu-card rounded-2xl p-5 space-y-1">
-                <div class="text-2xl lg:text-3xl font-bold text-amber-700 dark:text-amber-400 font-mono tabular-nums">۰ تومان</div>
-                <div class="text-xs font-semibold text-stone-900 dark:text-stone-100">هزینه سخت‌افزار یا مینی‌کیس</div>
-                <div class="text-[11px] text-stone-600 dark:text-stone-400">راه‌اندازی با مرورگر انواع تلویزیون</div>
-            </div>
-            <div class="tl-neu-card rounded-2xl p-5 space-y-1">
-                <div class="text-2xl lg:text-3xl font-bold text-amber-700 dark:text-amber-400 font-mono tabular-nums">۶۰ ثانیه</div>
-                <div class="text-xs font-semibold text-stone-900 dark:text-stone-100">سرعت نصب و راه‌اندازی</div>
-                <div class="text-[11px] text-stone-600 dark:text-stone-400">فقط با یکبار اسکن بارکد QR</div>
-            </div>
-            <div class="tl-neu-card rounded-2xl p-5 space-y-1">
-                <div class="text-2xl lg:text-3xl font-bold text-amber-700 dark:text-amber-400 font-mono tabular-nums">۱۰۰٪</div>
-                <div class="text-xs font-semibold text-stone-900 dark:text-stone-100">تاب‌آوری آفلاین هوشمند</div>
-                <div class="text-[11px] text-stone-600 dark:text-stone-400">حفظ نمایش تابلو در قطعی موقت اینترنت</div>
-            </div>
-            <div class="tl-neu-card rounded-2xl p-5 space-y-1">
-                <div class="text-2xl lg:text-3xl font-bold text-amber-700 dark:text-amber-400 font-mono">لحظه‌ای</div>
-                <div class="text-xs font-semibold text-stone-900 dark:text-stone-100">بروزرسانی خودکار نرخ‌ها</div>
-                <div class="text-[11px] text-stone-600 dark:text-stone-400">اتصال به مراجع معتبر بازار طلا</div>
-            </div>
-        </div>
-    </section>
+                    <details class="group p-5 sm:p-6">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm tl-wc-ink list-none">
+                            <span>آیا برای راه‌اندازی تابلوی طلالایو نیاز به خرید کامپیوتر یا دستگاه جداگانه در مغازه هست؟</span>
+                            @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 tl-wc-muted transition-transform duration-150 group-open:rotate-180 shrink-0'])
+                        </summary>
+                        <p class="mt-3 text-xs sm:text-sm tl-wc-secondary leading-relaxed pt-3 tl-wc-border-t">
+                            خیر، هیچ نیازی به خرید مینی‌کیس، کامپیوتر یا دانگل اضافه نیست. شما می‌توانید تنها با استفاده از مرورگر وب داخلی هر نوع تلویزیون هوشمند (سامسونگ، ال‌جی، سونی، اسنوا، دوو یا اندروید تی‌وی) و اسکن یکبار QR کد، تابلوی اختصاصی طلافروشی خود را بدون سیم‌کشی راه‌اندازی کنید.
+                        </p>
+                    </details>
 
-    {{-- بخش ۳: آموزش سریع پیدا کردن مرورگر تلویزیون با انیمیشن اسکرول --}}
-    <section class="py-14 px-4 sm:px-6 lg:px-8 border-b border-stone-300/60 dark:border-white/10 tl-reveal">
-        <div class="max-w-6xl mx-auto space-y-10">
-            <div class="text-center space-y-3">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full tl-glass-badge text-amber-900 dark:text-amber-300 text-xs font-semibold">
-                    @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400'])
-                    <span>راهنمای سریع ریموت کنترل تلویزیون</span>
+                    <details class="group p-5 sm:p-6">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm tl-wc-ink list-none">
+                            <span>نرخ‌های طلا، سکه و ارز از چه مراجعی بروزرسانی می‌شوند؟</span>
+                            @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 tl-wc-muted transition-transform duration-150 group-open:rotate-180 shrink-0'])
+                        </summary>
+                        <p class="mt-3 text-xs sm:text-sm tl-wc-secondary leading-relaxed pt-3 tl-wc-border-t">
+                            نرخ‌ها به صورت خودکار و لحظه‌ای از مراجع معتبر و منتخب بازار طلا و جواهر کشور، اتحادیه‌های طلا و سکه و مراجع رسمی انس جهانی دریافت می‌شوند و به صورت بلادرنگ روی تابلوی شما آپدیت می‌گردند.
+                        </p>
+                    </details>
+
+                    <details class="group p-5 sm:p-6">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm tl-wc-ink list-none">
+                            <span>در صورت قطعی موقت اینترنت در طلافروشی چه اتفاقی می‌افتد؟</span>
+                            @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 tl-wc-muted transition-transform duration-150 group-open:rotate-180 shrink-0'])
+                        </summary>
+                        <p class="mt-3 text-xs sm:text-sm tl-wc-secondary leading-relaxed pt-3 tl-wc-border-t">
+                            طلالایو مجهز به فناوری کش هوشمند آفلاین است. در صورت قطعی اینترنت، تابلوی شما هرگز متوقف نمی‌شود؛ بلکه آخرین نرخ‌های دریافتی معتبر را با برچسب ساعت آخرین بروزرسانی همراه با ویترین محصولات به نمایش مداوم ادامه می‌دهد.
+                        </p>
+                    </details>
+
+                    <details class="group p-5 sm:p-6">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm tl-wc-ink list-none">
+                            <span>چگونه می‌توان فرمول سود، اجرت یا مظنه را برای طلافروشی شخصی‌سازی کرد؟</span>
+                            @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 tl-wc-muted transition-transform duration-150 group-open:rotate-180 shrink-0'])
+                        </summary>
+                        <p class="mt-3 text-xs sm:text-sm tl-wc-secondary leading-relaxed pt-3 tl-wc-border-t">
+                            از طریق پنل مدیریت موبایل یا کامپیوتر، بخش فرمول‌ساز هوشمند در اختیارتان قرار دارد که می‌توانید درصد سود فروش، حاشیه خرید، مالیات و تخفیف‌ها را به ازای هر گرم یا نوع سکه اختصاصی‌سازی کنید تا نرخ‌ها مطابق با سیاست مالی گالری شما محاسبه و نمایش یابند.
+                        </p>
+                    </details>
+
+                    <details class="group p-5 sm:p-6">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm tl-wc-ink list-none">
+                            <span>آیا اتصال تلویزیون پس از هر بار خاموش و روشن شدن مغازه قطع می‌شود؟</span>
+                            @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 tl-wc-muted transition-transform duration-150 group-open:rotate-180 shrink-0'])
+                        </summary>
+                        <p class="mt-3 text-xs sm:text-sm tl-wc-secondary leading-relaxed pt-3 tl-wc-border-t">
+                            خیر، اطلاعات اتصال تلویزیون شما در حافظه پایدار مرورگر تلویزیون به صورت خودکار ذخیره می‌شود و با روشن شدن تلویزیون، صفحه بدون نیاز به اسکن مجدد فوراً باز شده و به تابلوی زنده شما متصل می‌گردد.
+                        </p>
+                    </details>
                 </div>
-                <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-50">
-                    مرورگر اینترنت تلویزیون مغازه کجاست؟
-                </h2>
-                <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-2xl mx-auto leading-relaxed">
-                    برای باز کردن تابلوی طلالایو، کافیست با کنترل تلویزیون خود وارد برنامه مرورگر اینترنت شوید و آدرس <span class="font-mono font-bold text-amber-700 dark:text-amber-400">talalive.ir/tv</span> را وارد نمایید. روی برند تلویزیون مغازه کلیک کنید:
-                </p>
             </div>
+        </section>
 
-            {{-- کارت‌های پیونددار برندهای تلویزیون --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {{-- سامسونگ --}}
-                <a href="{{ route('public.guides.show', 'samsung-tizen-gold-board') }}" class="tl-neu-card-interactive rounded-2xl p-5 space-y-3 block group">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">سامسونگ (Samsung)</span>
-                        <span class="text-[10px] px-2.5 py-0.5 rounded-lg tl-neu-inset text-stone-700 dark:text-stone-300 font-mono">Tizen</span>
-                    </div>
-                    <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
-                        دکمه Home روی ریموت را بزنید و برنامه Internet را باز کنید.
-                    </p>
-                    <div class="pt-2 text-xs font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1">
-                        <span>راهنمای راه‌اندازی سامسونگ</span>
-                        @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                    </div>
-                </a>
-
-                {{-- ال‌جی --}}
-                <a href="{{ route('public.guides.show', 'lg-webos-gold-board') }}" class="tl-neu-card-interactive rounded-2xl p-5 space-y-3 block group">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">ال‌جی (LG)</span>
-                        <span class="text-[10px] px-2.5 py-0.5 rounded-lg tl-neu-inset text-stone-700 dark:text-stone-300 font-mono">webOS</span>
-                    </div>
-                    <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
-                        دکمه Home کنترل جادویی را بزنید و برنامه Web Browser را باز کنید.
-                    </p>
-                    <div class="pt-2 text-xs font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1">
-                        <span>راهنمای راه‌اندازی ال‌جی</span>
-                        @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                    </div>
-                </a>
-
-                {{-- اندروید تی‌وی و سونی --}}
-                <a href="{{ route('public.android-tv-gold-board') }}" class="tl-neu-card-interactive rounded-2xl p-5 space-y-3 block group">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">سونی، اسنوا، دوو، شیائومی</span>
-                        <span class="text-[10px] px-2.5 py-0.5 rounded-lg tl-neu-inset text-stone-700 dark:text-stone-300 font-mono">Android TV</span>
-                    </div>
-                    <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
-                        در منوی برنامه‌ها، مرورگر Chrome یا Browser اختصاصی را باز کنید.
-                    </p>
-                    <div class="pt-2 text-xs font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1">
-                        <span>راهنمای اندروید تی‌وی</span>
-                        @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                    </div>
-                </a>
-
-                {{-- راهنمای عمومی اتصال --}}
-                <a href="{{ route('public.tv-setup-guide') }}" class="tl-neu-card-interactive rounded-2xl p-5 space-y-3 block group">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">انواع تلویزیون و اندروید باکس</span>
-                        <span class="text-[10px] px-2.5 py-0.5 rounded-lg tl-neu-inset text-stone-700 dark:text-stone-300 font-mono">HDMI / باکس</span>
-                    </div>
-                    <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
-                        با اتصال اندروید باکس یا باز کردن مرورگر، هر تلویزیونی آماده پخش است.
-                    </p>
-                    <div class="pt-2 text-xs font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1">
-                        <span>آموزش گام‌به‌گام اتصال</span>
-                        @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                    </div>
-                </a>
-            </div>
-
-            {{-- بنر پشتیبانی و راهنمایی تلفنی با کارت طلایی نئومورفیک --}}
-            <div class="rounded-3xl p-6 sm:p-8 tl-neu-card-gold flex flex-col md:flex-row items-center justify-between gap-6">
-                <div class="space-y-2 text-right">
-                    <div class="flex items-center gap-2.5">
-                        <span class="tl-neu-icon-orb w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
-                            @include('partials.ui-icon', ['name' => 'phone', 'class' => 'w-5 h-5 text-amber-700 dark:text-amber-400'])
-                        </span>
-                        <h3 class="text-sm sm:text-base font-bold text-stone-900 dark:text-stone-50">
-                            به راهنمایی برای تنظیم تلویزیون نیاز دارید؟
-                        </h3>
-                    </div>
-                    <p class="text-xs text-stone-700 dark:text-stone-300 max-w-2xl leading-relaxed">
-                        کارشناسان پشتیبانی فنی طلالایو در تمام ساعات کاری پشت خط هستند تا به صورت تلفنی در کمتر از ۳ دقیقه تلویزیون گالری شما را به تابلوی زنده متصل کنند.
+        {{-- بخش ۸: پایگاه دانش و راهنماهای تخصصی --}}
+        <section class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto tl-reveal">
+            <div class="flex items-end justify-between flex-wrap gap-4 mb-8">
+                <div class="space-y-1">
+                    <h2 class="text-xl sm:text-2xl font-bold tl-wc-ink tracking-tight">
+                        دانشنامه و راهنماهای صنف طلا و جواهر
+                    </h2>
+                    <p class="text-xs sm:text-sm tl-wc-secondary">
+                        مقالات محاسبه اجرت، عیار، حباب سکه و قوانین مالیاتی طلافروشان
                     </p>
                 </div>
-
-                <div class="flex items-center gap-3 shrink-0 flex-wrap justify-center">
-                    <a href="tel:09001114025" class="min-h-11 px-5 py-2.5 rounded-xl tl-btn-bullion font-bold text-xs flex items-center gap-2 cursor-pointer">
-                        <span>تماس مستقیم با پشتیبانی:</span>
-                        <span class="font-mono text-sm tabular-nums" dir="ltr">0900 111 4025</span>
-                    </a>
-                    <a href="https://t.me/talalive" target="_blank" rel="noopener noreferrer" class="min-h-11 px-4 py-2.5 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 font-semibold text-xs flex items-center gap-2 cursor-pointer">
-                        @include('partials.ui-icon', ['name' => 'send', 'class' => 'w-4 h-4 shrink-0'])
-                        <span>پشتیبانی در تلگرام</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- بخش ۴: امکانات و ویژگی‌های تخصصی طلالایو با کارت‌ها و گوی‌های نئومورفیک --}}
-    <section id="features" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto tl-reveal">
-        <div class="text-center space-y-3 mb-12">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full tl-glass-badge text-amber-900 dark:text-amber-300 text-xs font-semibold">
-                @include('partials.ui-icon', ['name' => 'gem', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400'])
-                <span>مزایای فنی تابلوی هوشمند طلالایو</span>
-            </div>
-            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-stone-900 dark:text-stone-50 tracking-tight">
-                چرا طلالایو انتخاب اول طلافروشان کشور است؟
-            </h2>
-            <p class="text-stone-600 dark:text-stone-400 text-xs sm:text-sm max-w-2xl mx-auto leading-relaxed">
-                ترکیب فناوری پایدار ابری، طراحی تمیز و اصیل ویترین طلا و حذف هزینه‌های سنگین کابل‌کشی و تعمیرات سخت‌افزاری.
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-            <div class="tl-neu-card rounded-3xl p-6 sm:p-7 space-y-4">
-                <div class="w-12 h-12 rounded-2xl tl-neu-icon-orb text-amber-700 dark:text-amber-400 flex items-center justify-center">
-                    @include('partials.ui-icon', ['name' => 'bolt', 'class' => 'w-5 h-5'])
-                </div>
-                <h3 class="text-lg font-bold text-stone-900 dark:text-stone-50">اتصال فوری بدون کیس و سیم‌کشی</h3>
-                <p class="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
-                    دیگر نیازی به خرید مینی‌کیس، فن‌های پرسروصدا یا سیم‌کشی‌های نامناسب در دکور مغازه نیست. تلویزیون هوشمند مغازه به تنهایی کافی است.
-                </p>
-            </div>
-
-            <div class="tl-neu-card rounded-3xl p-6 sm:p-7 space-y-4">
-                <div class="w-12 h-12 rounded-2xl tl-neu-icon-orb text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
-                    @include('partials.ui-icon', ['name' => 'shield', 'class' => 'w-5 h-5'])
-                </div>
-                <h3 class="text-lg font-bold text-stone-900 dark:text-stone-50">فناوری ضد قطعی اینترنت (آفلاین)</h3>
-                <p class="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
-                    در صورت قطعی مقطعی اینترنت، صفحه تلویزیون متوقف نمی‌شود؛ آخرین نرخ‌های دریافتی معتبر همراه با اسلایدشوی ویترین به نمایش پایدار ادامه می‌دهند.
-                </p>
-            </div>
-
-            <div class="tl-neu-card rounded-3xl p-6 sm:p-7 space-y-4">
-                <div class="w-12 h-12 rounded-2xl tl-neu-icon-orb text-amber-700 dark:text-amber-400 flex items-center justify-center">
-                    @include('partials.ui-icon', ['name' => 'sliders', 'class' => 'w-5 h-5'])
-                </div>
-                <h3 class="text-lg font-bold text-stone-900 dark:text-stone-50">فرمول‌ساز سود و اجرت شخصی</h3>
-                <p class="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
-                    در پنل مدیریت موبایل، درصد سود فروش، حاشیه خرید، مالیات و تخفیف‌ها را به ازای هر گرم طلا یا نوع سکه مطابق سیاست گالری خود تنظیم فرمایید.
-                </p>
-            </div>
-        </div>
-
-        {{-- پنل پشتیبانی از نرخ تتر، نفت برنت، شمش و نقره --}}
-        <div class="mt-8 p-6 sm:p-8 rounded-3xl tl-neu-card flex flex-col md:flex-row items-center justify-between gap-6">
-            <div class="space-y-2 text-right">
-                <div class="flex items-center gap-2.5">
-                    <span class="tl-neu-icon-orb w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
-                        @include('partials.ui-icon', ['name' => 'bolt', 'class' => 'w-5 h-5 text-amber-700 dark:text-amber-400'])
-                    </span>
-                    <h3 class="text-base font-bold text-stone-900 dark:text-stone-50">
-                        پوشش نرخ تتر دیجیتال، نفت برنت، نقره و بازارهای جهانی در کنار طلا و سکه
-                    </h3>
-                </div>
-                <p class="text-xs sm:text-sm text-stone-700 dark:text-stone-300 max-w-2xl leading-relaxed">
-                    علاوه بر طلا و مسکوکات، تابلوی طلالایو ردیف‌های تتر (دلار دیجیتال)، نفت برنت، انس جهانی نقره، مظنه جهانی طلا و نرخ‌های شمش و نقره (گرم ۹۹۹ و ۹۲۵) را با قابلیت فعال‌سازی یا مخفی‌سازی مستقل در اختیار گالری‌ها قرار می‌دهد.
-                </p>
-            </div>
-            <div class="flex items-center gap-3 shrink-0 flex-wrap">
-                <a href="/silver-bullion-board" class="min-h-11 px-4 py-2.5 rounded-xl tl-neu-btn text-stone-800 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 font-semibold text-xs inline-flex items-center gap-1.5">
-                    <span>تابلو نقره و شمش</span>
+                <a href="{{ route('public.guides') }}" class="min-h-11 px-4 py-2 tl-wc-btn-ghost inline-flex items-center gap-1.5 text-xs font-semibold">
+                    <span>مشاهده تمام مقالات</span>
                     @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
                 </a>
             </div>
-        </div>
-    </section>
 
-    {{-- بخش ۵: مقایسه جامع تابلوی هوشمند با تابلوهای سنتی روان LED --}}
-    <section id="comparison" class="py-16 px-4 sm:px-6 lg:px-8 border-y border-stone-300/60 dark:border-white/10 tl-reveal">
-        <div class="max-w-5xl mx-auto space-y-10">
-            <div class="text-center space-y-3">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full tl-glass-badge text-amber-900 dark:text-amber-300 text-xs font-semibold">
-                    <span>مقایسه فناوری و هزینه</span>
-                </div>
-                <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-50">
-                    مقایسه تابلوی هوشمند طلالایو با تابلوهای سنتی روان LED
-                </h2>
-                <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-xl mx-auto">
-                    چرا دوره تابلوهای LED تک‌رنگ و هزینه‌بر به پایان رسیده است؟
-                </p>
-            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <a href="{{ route('public.guides.show', 'gold-price-formula-18k') }}" class="tl-wc-card-link p-5 space-y-3 block">
+                    <div class="w-9 h-9 rounded-lg tl-wc-card-subtle tl-wc-gold flex items-center justify-center">
+                        @include('partials.ui-icon', ['name' => 'calculator', 'class' => 'w-4 h-4'])
+                    </div>
+                    <h3 class="text-sm font-bold tl-wc-ink leading-snug">
+                        فرمول دقیق محاسبه قیمت طلا ۱۸ عیار با اجرت و سود مغازه
+                    </h3>
+                    <p class="text-xs tl-wc-secondary leading-relaxed line-clamp-2">
+                        آموزش نحوه محاسبه فاکتور طلا، طلای دست دوم، کم اجرت و سود قانونی اتحادیه طلا.
+                    </p>
+                </a>
 
-            {{-- کانتینر اسکرول استاندارد موبایل برای جدول با سطح نئومورفیک --}}
-            <div class="overflow-x-auto rounded-3xl tl-neu-card">
-                <table class="w-full text-right text-xs sm:text-sm">
-                    <thead class="bg-stone-200/55 dark:bg-white/[0.04] border-b border-stone-300/60 dark:border-white/10 text-stone-900 dark:text-stone-50 font-bold">
-                        <tr>
-                            <th class="p-4 sm:p-5">ویژگی و امکانات</th>
-                            <th class="p-4 sm:p-5 text-amber-700 dark:text-amber-400">سامانه ابری طلالایو (تلویزیون هوشمند)</th>
-                            <th class="p-4 sm:p-5 text-stone-500">تابلوهای سنتی روان LED</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-stone-300/50 dark:divide-white/10 text-stone-700 dark:text-stone-300">
-                        <tr>
-                            <td class="p-4 sm:p-5 font-bold text-stone-900 dark:text-stone-100">کیفیت و جذابیت بصری</td>
-                            <td class="p-4 sm:p-5 text-emerald-700 dark:text-emerald-400 font-semibold">وضوح بالا با کیفیت 4K و خوانایی عالی در ویترین</td>
-                            <td class="p-4 sm:p-5 text-stone-500">پیکسل‌های درشت و ظاهر قدیمی</td>
-                        </tr>
-                        <tr>
-                            <td class="p-4 sm:p-5 font-bold text-stone-900 dark:text-stone-100">پخش اسلایدشو و ویترین جواهرات</td>
-                            <td class="p-4 sm:p-5 text-emerald-700 dark:text-emerald-400 font-semibold">پخش تصاویر باکیفیت و QR اختصاصی گالری</td>
-                            <td class="p-4 sm:p-5 text-stone-500">غیرممکن (فقط متن ساده تک‌رنگ)</td>
-                        </tr>
-                        <tr>
-                            <td class="p-4 sm:p-5 font-bold text-stone-900 dark:text-stone-100">بروزرسانی خودکار نرخ‌ها</td>
-                            <td class="p-4 sm:p-5 text-emerald-700 dark:text-emerald-400 font-semibold">خودکار و بلادرنگ بدون دخالت دست</td>
-                            <td class="p-4 sm:p-5 text-stone-500">نیاز به وارد کردن دستی قیمت با کیبورد یا فلش</td>
-                        </tr>
-                        <tr>
-                            <td class="p-4 sm:p-5 font-bold text-stone-900 dark:text-stone-100">هزینه اولیه سخت‌افزار</td>
-                            <td class="p-4 sm:p-5 text-emerald-700 dark:text-emerald-400 font-semibold">۰ تومان (استفاده از تلویزیون موجود مغازه)</td>
-                            <td class="p-4 sm:p-5 text-stone-500">هزینه سنگین خرید ماژول LED و قاب اختصاصی</td>
-                        </tr>
-                        <tr>
-                            <td class="p-4 sm:p-5 font-bold text-stone-900 dark:text-stone-100">هزینه تعمیر و نگهداری</td>
-                            <td class="p-4 sm:p-5 text-emerald-700 dark:text-emerald-400 font-semibold">صفر؛ بروزرسانی ابری خودکار</td>
-                            <td class="p-4 sm:p-5 text-stone-500">سوختن مداوم پاور، ماژول و لامپ‌های LED</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+                <a href="{{ route('public.guides.show', 'how-to-calculate-coin-bubble') }}" class="tl-wc-card-link p-5 space-y-3 block">
+                    <div class="w-9 h-9 rounded-lg tl-wc-card-subtle tl-wc-gold flex items-center justify-center">
+                        @include('partials.ui-icon', ['name' => 'coin', 'class' => 'w-4 h-4'])
+                    </div>
+                    <h3 class="text-sm font-bold tl-wc-ink leading-snug">
+                        فرمول محاسبه حباب سکه امامی، بهار آزادی، نیم و ربع سکه
+                    </h3>
+                    <p class="text-xs tl-wc-secondary leading-relaxed line-clamp-2">
+                        نحوه محاسبه ارزش ذاتی و حباب انواع سکه بر مبنای انس جهانی طلا.
+                    </p>
+                </a>
 
-            <div class="mt-8 text-center">
-                <a href="{{ route('public.led-vs-smart-board') }}" class="min-h-11 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl tl-neu-btn text-stone-800 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 font-semibold text-xs sm:text-sm">
-                    <span>مشاهده بررسی کامل و مقایسه جامع طلالایو با تابلوهای LED روان</span>
-                    @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-4 h-4'])
+                <a href="{{ route('public.guides.show', 'best-tv-for-jewelry-shop') }}" class="tl-wc-card-link p-5 space-y-3 block">
+                    <div class="w-9 h-9 rounded-lg tl-wc-card-subtle tl-wc-gold flex items-center justify-center">
+                        @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4'])
+                    </div>
+                    <h3 class="text-sm font-bold tl-wc-ink leading-snug">
+                        راهنمای انتخاب بهترین تلویزیون برای تابلو طلافروشی
+                    </h3>
+                    <p class="text-xs tl-wc-secondary leading-relaxed line-clamp-2">
+                        مقایسه تلویزیون‌های سامسونگ، ال‌جی و اسنوا از نظر طول عمر پنل و وضوح در نور ویترین.
+                    </p>
+                </a>
+
+                <a href="{{ route('public.guides.show', 'gold-tax-regulations') }}" class="tl-wc-card-link p-5 space-y-3 block">
+                    <div class="w-9 h-9 rounded-lg tl-wc-card-subtle tl-wc-gold flex items-center justify-center">
+                        @include('partials.ui-icon', ['name' => 'book', 'class' => 'w-4 h-4'])
+                    </div>
+                    <h3 class="text-sm font-bold tl-wc-ink leading-snug">
+                        قانون جدید مالیات طلا و اجرت در سامانه مودیان
+                    </h3>
+                    <p class="text-xs tl-wc-secondary leading-relaxed line-clamp-2">
+                        بررسی تکالیف مالیاتی طلافروشان، معافیت اصل طلا و محاسبه مالیات روی اجرت و سود.
+                    </p>
                 </a>
             </div>
-        </div>
-    </section>
-
-    {{-- بخش ۶: تعرفه‌ها و بسته‌های اشتراک با سگمنت اپل و کارت‌های نئومورفیک (Pricing Table) --}}
-    <section id="pricing" x-data="{ mobilePlan: '12m' }" class="py-16 px-4 sm:px-6 lg:px-8 tl-reveal">
-        <div class="max-w-6xl mx-auto space-y-12">
-            
-            <div class="text-center space-y-3 max-w-2xl mx-auto">
-                <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full tl-glass-badge text-amber-900 dark:text-amber-300 text-xs font-semibold">
-                    @include('partials.ui-icon', ['name' => 'receipt', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400'])
-                    <span>تعرفه‌های شفاف و بدون هزینه پنهان</span>
-                </div>
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-stone-900 dark:text-stone-50 tracking-tight">
-                    پلن‌های اشتراک تابلوی هوشمند طلافروشی طلالایو
-                </h2>
-                <p class="text-stone-600 dark:text-stone-400 text-xs sm:text-sm leading-relaxed px-2">
-                    اتصال آنی به درگاه‌های پرداخت امن شاپرک با فعال‌سازی لحظه‌ای. کلیه طلافروشان از <strong class="text-amber-700 dark:text-amber-400 font-bold">۱۴ روز مهلت تست رایگان</strong> بدون نیاز به پرداخت اولیه برخوردارند.
-                </p>
-            </div>
-
-            {{-- ۱. نمای موبایل: سوئیچر سگمنت نئومورفیک اپل --}}
-            <div class="md:hidden space-y-6">
-                <div class="tl-neu-track p-1.5 rounded-2xl flex items-center justify-between gap-1 max-w-md mx-auto select-none">
-                    <button type="button"
-                            @click="mobilePlan = '1m'"
-                            class="flex-1 min-h-11 py-2 px-1 rounded-xl text-xs font-semibold transition-all text-center cursor-pointer"
-                            :class="mobilePlan === '1m' ? 'tl-neu-pill-active text-stone-900 dark:text-stone-50 font-bold' : 'text-stone-600 dark:text-stone-400'">
-                        <span>۱ ماهه</span>
-                    </button>
-                    <button type="button"
-                            @click="mobilePlan = '3m'"
-                            class="flex-1 min-h-11 py-2 px-1 rounded-xl text-xs font-semibold transition-all text-center cursor-pointer"
-                            :class="mobilePlan === '3m' ? 'tl-neu-pill-active text-stone-900 dark:text-stone-50 font-bold' : 'text-stone-600 dark:text-stone-400'">
-                        <span>۳ ماهه</span>
-                    </button>
-                    <button type="button"
-                            @click="mobilePlan = '6m'"
-                            class="flex-1 min-h-11 py-2 px-1 rounded-xl text-xs font-semibold transition-all text-center cursor-pointer"
-                            :class="mobilePlan === '6m' ? 'tl-neu-pill-active text-stone-900 dark:text-stone-50 font-bold' : 'text-stone-600 dark:text-stone-400'">
-                        <span>۶ ماهه</span>
-                    </button>
-                    <button type="button"
-                            @click="mobilePlan = '12m'"
-                            class="flex-1 min-h-11 py-2 px-1 rounded-xl text-xs font-bold transition-all text-center cursor-pointer"
-                            :class="mobilePlan === '12m' ? 'tl-btn-bullion' : 'text-amber-700 dark:text-amber-400'">
-                        <span>۱ ساله ★</span>
-                    </button>
-                </div>
-
-                <div class="max-w-md mx-auto">
-                    {{-- تب ۱: ۱ ماهه --}}
-                    <div x-show="mobilePlan === '1m'" x-cloak x-transition.opacity.duration.150ms class="rounded-3xl p-6 tl-neu-card space-y-6">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="text-lg font-bold text-stone-900 dark:text-stone-50">اشتراک ۱ ماهه</h3>
-                                <p class="text-[11px] text-stone-600 dark:text-stone-400 mt-0.5">مناسب بررسی اولیه امکانات</p>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold tl-neu-inset text-stone-700 dark:text-stone-300">۳۰ روز</span>
-                        </div>
-                        <div class="tl-neu-inset p-4 rounded-2xl flex items-baseline justify-between">
-                            <span class="text-xs text-stone-600 dark:text-stone-400">هزینه دوره:</span>
-                            <div class="flex items-baseline gap-1.5">
-                                <span class="text-3xl font-bold text-stone-900 dark:text-stone-50 font-mono tabular-nums">۶۹۰,۰۰۰</span>
-                                <span class="text-xs font-semibold text-stone-600 dark:text-stone-400">تومان</span>
-                            </div>
-                        </div>
-                        <ul class="space-y-2.5 text-xs text-stone-700 dark:text-stone-300">
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>پخش زنده تلویزیون با کیفیت 4K</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>فرمول‌ساز پیشرفته حاشیه سود و مظنه</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>اسلایدشوی ویترین محصولات گالری</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>پشتیبانی فنی در تلگرام و تلفنی</span>
-                            </li>
-                        </ul>
-                        @auth
-                            <a href="{{ route('admin.subscription.index') }}" class="w-full min-h-11 py-3 px-4 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                                <span>انتخاب و خرید آنلاین</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @else
-                            <a href="{{ route('admin.register') }}" class="w-full min-h-11 py-3 px-4 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                                <span>شروع ۱۴ روز تست رایگان</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @endauth
-                    </div>
-
-                    {{-- تب ۲: ۳ ماهه --}}
-                    <div x-show="mobilePlan === '3m'" x-cloak x-transition.opacity.duration.150ms class="rounded-3xl p-6 tl-neu-card space-y-6">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="text-lg font-bold text-stone-900 dark:text-stone-50">اشتراک ۳ ماهه</h3>
-                                <p class="text-[11px] text-stone-600 dark:text-stone-400 mt-0.5">پلن فصلی با ثبات نرخ</p>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold tl-neu-inset text-stone-700 dark:text-stone-300">۹۰ روز</span>
-                        </div>
-                        <div class="tl-neu-inset p-4 rounded-2xl flex items-baseline justify-between">
-                            <span class="text-xs text-stone-600 dark:text-stone-400">مبلغ ۳ ماه:</span>
-                            <div class="text-left">
-                                <div class="flex items-baseline gap-1.5">
-                                    <span class="text-3xl font-bold text-stone-900 dark:text-stone-50 font-mono tabular-nums">۱,۷۹۰,۰۰۰</span>
-                                    <span class="text-xs font-semibold text-stone-600 dark:text-stone-400">تومان</span>
-                                </div>
-                                <div class="text-[11px] text-stone-600 dark:text-stone-400 mt-0.5 font-mono tabular-nums">ماهیانه ۵۹۶,۰۰۰ تومان</div>
-                            </div>
-                        </div>
-                        <ul class="space-y-2.5 text-xs text-stone-700 dark:text-stone-300">
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>کلیه امکانات تابلو و فرمول‌ساز پیشرفته</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>پخش مداوم آفلاین در قطعی اینترنت</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>پشتیبانی مستقیم و بروزرسانی خودکار</span>
-                            </li>
-                        </ul>
-                        @auth
-                            <a href="{{ route('admin.subscription.index') }}" class="w-full min-h-11 py-3 px-4 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                                <span>انتخاب و خرید آنلاین</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @else
-                            <a href="{{ route('admin.register') }}" class="w-full min-h-11 py-3 px-4 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                                <span>شروع ۱۴ روز تست رایگان</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @endauth
-                    </div>
-
-                    {{-- تب ۳: ۶ ماهه --}}
-                    <div x-show="mobilePlan === '6m'" x-cloak x-transition.opacity.duration.150ms class="rounded-3xl p-6 tl-neu-card space-y-6">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="text-lg font-bold text-stone-900 dark:text-stone-50">اشتراک ۶ ماهه</h3>
-                                <p class="text-[11px] text-stone-600 dark:text-stone-400 mt-0.5">پلن نیم‌سال با تخفیف ویژه</p>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold tl-neu-inset text-stone-700 dark:text-stone-300">۱۸۰ روز</span>
-                        </div>
-                        <div class="tl-neu-inset p-4 rounded-2xl flex items-baseline justify-between">
-                            <span class="text-xs text-stone-600 dark:text-stone-400">مبلغ ۶ ماه:</span>
-                            <div class="text-left">
-                                <div class="flex items-baseline gap-1.5">
-                                    <span class="text-3xl font-bold text-stone-900 dark:text-stone-50 font-mono tabular-nums">۲,۸۹۰,۰۰۰</span>
-                                    <span class="text-xs font-semibold text-stone-600 dark:text-stone-400">تومان</span>
-                                </div>
-                                <div class="text-[11px] text-stone-600 dark:text-stone-400 mt-0.5 font-mono tabular-nums">ماهیانه ۴۸۱,۰۰۰ تومان</div>
-                            </div>
-                        </div>
-                        <ul class="space-y-2.5 text-xs text-stone-700 dark:text-stone-300">
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>کلیه قابلیت‌های حرفه‌ای بدون محدودیت</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>ثبات کامل قیمت برای ۶ ماه</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>پشتیبانی و پاسخگویی سریع</span>
-                            </li>
-                        </ul>
-                        @auth
-                            <a href="{{ route('admin.subscription.index') }}" class="w-full min-h-11 py-3 px-4 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                                <span>انتخاب و خرید آنلاین</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @else
-                            <a href="{{ route('admin.register') }}" class="w-full min-h-11 py-3 px-4 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                                <span>شروع ۱۴ روز تست رایگان</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @endauth
-                    </div>
-
-                    {{-- تب ۴: ۱۲ ماهه (پیشنهاد برگزیده طلالایو) --}}
-                    <div x-show="mobilePlan === '12m'" x-transition.opacity.duration.150ms class="relative rounded-3xl p-6 tl-neu-card-gold space-y-6">
-                        <div class="absolute -top-3.5 right-6 px-3.5 py-0.5 rounded-full text-xs font-bold tl-btn-bullion">
-                            محبوب‌ترین انتخاب طلافروشان ★
-                        </div>
-                        <div class="flex items-center justify-between pt-1">
-                            <div>
-                                <h3 class="text-xl font-bold text-stone-900 dark:text-stone-50">اشتراک سالانه (۱۲ ماه)</h3>
-                                <p class="text-xs text-amber-700 dark:text-amber-400 font-semibold mt-0.5">بیشترین صرفه‌جویی اقتصادی</p>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold tl-glass-badge text-amber-900 dark:text-amber-300">۳۶۵ روز</span>
-                        </div>
-                        <div class="tl-neu-inset p-4 rounded-2xl flex items-baseline justify-between">
-                            <span class="text-xs text-stone-600 dark:text-stone-400">مبلغ یک سال کامل:</span>
-                            <div class="text-left">
-                                <div class="flex items-baseline gap-1.5">
-                                    <span class="text-3xl font-bold text-amber-700 dark:text-amber-400 font-mono tabular-nums">۴,۷۰۰,۰۰۰</span>
-                                    <span class="text-xs font-semibold text-stone-600 dark:text-stone-400">تومان</span>
-                                </div>
-                                <div class="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold mt-0.5 font-mono tabular-nums">تخفیف ۷۲ ساعت اول: ۳,۹۶۰,۰۰۰ ت</div>
-                            </div>
-                        </div>
-                        <ul class="space-y-2.5 text-xs text-stone-700 dark:text-stone-300 border-t border-stone-300/60 dark:border-white/10 pt-4">
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
-                                <span class="font-bold text-stone-900 dark:text-stone-100">پخش نامحدود 4K بدون قطعی در طول سال</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
-                                <span>فرمول‌ساز پیشرفته محاسبه سود و مالیات</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
-                                <span>ویترین آنلاین و اسلایدر نامحدود عکس طلا</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
-                                <span>کارکرد هوشمند در قطعی اینترنت (آفلاین)</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
-                                <span class="font-bold text-amber-700 dark:text-amber-400">اولویت پشتیبانی اختصاصی</span>
-                            </li>
-                        </ul>
-                        @auth
-                            <a href="{{ route('admin.subscription.index') }}" class="w-full min-h-11 py-3.5 px-4 rounded-xl tl-btn-bullion text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-                                <span>خرید سالانه و فعال‌سازی آنی</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @else
-                            <a href="{{ route('admin.register') }}" class="w-full min-h-11 py-3.5 px-4 rounded-xl tl-btn-bullion text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-                                <span>ثبت‌نام و شروع ۱۴ روز تست رایگان</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @endauth
-                    </div>
-                </div>
-            </div>
-
-            {{-- ۲. نمای دسکتاپ و تبلت: گرید ۴ پلن نئومورفیک هم‌تراز --}}
-            <div class="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch pt-2">
-                
-                {{-- پلن ۱: ۱ ماهه --}}
-                <div class="rounded-3xl p-6 sm:p-7 tl-neu-card flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-lg font-bold text-stone-900 dark:text-stone-50">اشتراک ۱ ماهه</h3>
-                            <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-semibold tl-neu-inset text-stone-700 dark:text-stone-300">کوتاه‌مدت</span>
-                        </div>
-                        <div class="mb-4">
-                            <div class="flex items-baseline gap-1.5">
-                                <span class="text-3xl font-bold text-stone-900 dark:text-stone-50 font-mono tabular-nums">۶۹۰,۰۰۰</span>
-                                <span class="text-xs font-semibold text-stone-600 dark:text-stone-400">تومان</span>
-                            </div>
-                            <div class="text-[11px] text-stone-500 dark:text-stone-400 mt-1 font-mono tabular-nums">ماهیانه ۶۹۰,۰۰۰ تومان</div>
-                        </div>
-                        <p class="text-xs text-stone-600 dark:text-stone-400 mb-6 leading-relaxed">
-                            مناسب جهت بررسی اولیه و تست امکانات تابلوی هوشمند مغازه.
-                        </p>
-                        <ul class="space-y-3 text-xs text-stone-700 dark:text-stone-300 border-t border-stone-300/60 dark:border-white/10 pt-5">
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>پخش زنده تلویزیون 4K</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>فرمول‌ساز سود و مظنه</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>ویترین و اسلایدر محصولات</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>پشتیبانی تلگرام و تلفنی</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="mt-8 pt-4">
-                        @auth
-                            <a href="{{ route('admin.subscription.index') }}" class="w-full min-h-11 py-3 px-4 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                                <span>انتخاب و تمدید آنلاین</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @else
-                            <a href="{{ route('admin.register') }}" class="w-full min-h-11 py-3 px-4 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                                <span>شروع با تست رایگان</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @endauth
-                    </div>
-                </div>
-
-                {{-- پلن ۲: ۳ ماهه --}}
-                <div class="rounded-3xl p-6 sm:p-7 tl-neu-card flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-lg font-bold text-stone-900 dark:text-stone-50">اشتراک ۳ ماهه</h3>
-                            <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-semibold tl-neu-inset text-stone-700 dark:text-stone-300">۱۵٪ صرفه‌جویی</span>
-                        </div>
-                        <div class="mb-4">
-                            <div class="flex items-baseline gap-1.5">
-                                <span class="text-3xl font-bold text-stone-900 dark:text-stone-50 font-mono tabular-nums">۱,۷۹۰,۰۰۰</span>
-                                <span class="text-xs font-semibold text-stone-600 dark:text-stone-400">تومان</span>
-                            </div>
-                            <div class="text-[11px] text-stone-500 dark:text-stone-400 mt-1 font-mono tabular-nums">معادل ۵۹۶,۰۰۰ تومان / ماه</div>
-                        </div>
-                        <p class="text-xs text-stone-600 dark:text-stone-400 mb-6 leading-relaxed">
-                            انتخاب فصلی با ثبات نرخ و دسترسی کامل به کلیه قابلیت‌ها.
-                        </p>
-                        <ul class="space-y-3 text-xs text-stone-700 dark:text-stone-300 border-t border-stone-300/60 dark:border-white/10 pt-5">
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>پخش زنده تلویزیون 4K</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>فرمول‌ساز سود و مظنه</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>ویترین و اسلایدر محصولات</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>پشتیبانی تلگرام و تلفنی</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="mt-8 pt-4">
-                        @auth
-                            <a href="{{ route('admin.subscription.index') }}" class="w-full min-h-11 py-3 px-4 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                                <span>انتخاب و تمدید آنلاین</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @else
-                            <a href="{{ route('admin.register') }}" class="w-full min-h-11 py-3 px-4 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                                <span>شروع با تست رایگان</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @endauth
-                    </div>
-                </div>
-
-                {{-- پلن ۳: ۶ ماهه --}}
-                <div class="rounded-3xl p-6 sm:p-7 tl-neu-card flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-lg font-bold text-stone-900 dark:text-stone-50">اشتراک ۶ ماهه</h3>
-                            <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-semibold tl-neu-inset text-stone-700 dark:text-stone-300">۳۰٪ صرفه‌جویی</span>
-                        </div>
-                        <div class="mb-4">
-                            <div class="flex items-baseline gap-1.5">
-                                <span class="text-3xl font-bold text-stone-900 dark:text-stone-50 font-mono tabular-nums">۲,۸۹۰,۰۰۰</span>
-                                <span class="text-xs font-semibold text-stone-600 dark:text-stone-400">تومان</span>
-                            </div>
-                            <div class="text-[11px] text-stone-500 dark:text-stone-400 mt-1 font-mono tabular-nums">معادل ۴۸۱,۰۰۰ تومان / ماه</div>
-                        </div>
-                        <p class="text-xs text-stone-600 dark:text-stone-400 mb-6 leading-relaxed">
-                            پلن نیم‌سال با تخفیف ویژه و پایداری تضمین‌شده سرورها.
-                        </p>
-                        <ul class="space-y-3 text-xs text-stone-700 dark:text-stone-300 border-t border-stone-300/60 dark:border-white/10 pt-5">
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>پخش زنده تلویزیون 4K</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>فرمول‌ساز سود و مظنه</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>ویترین و اسلایدر محصولات</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                                <span>پشتیبانی تلگرام و تلفنی</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="mt-8 pt-4">
-                        @auth
-                            <a href="{{ route('admin.subscription.index') }}" class="w-full min-h-11 py-3 px-4 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                                <span>انتخاب و تمدید آنلاین</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @else
-                            <a href="{{ route('admin.register') }}" class="w-full min-h-11 py-3 px-4 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                                <span>شروع با تست رایگان</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @endauth
-                    </div>
-                </div>
-
-                {{-- پلن ۴: ۱۲ ماهه (پیشنهاد برگزیده طلایی - HERO PLAN) --}}
-                <div class="relative rounded-3xl p-6 sm:p-7 tl-neu-card-gold flex flex-col justify-between -translate-y-2">
-                    <div class="absolute -top-3.5 right-1/2 translate-x-1/2 px-3.5 py-1 rounded-full text-xs font-bold tl-btn-bullion whitespace-nowrap">
-                        محبوب‌ترین انتخاب طلافروشان ★
-                    </div>
-
-                    <div>
-                        <div class="flex items-center justify-between mb-4 pt-2">
-                            <h3 class="text-lg font-bold text-stone-900 dark:text-stone-50">اشتراک سالانه (۱۲ ماه)</h3>
-                            <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold tl-glass-badge text-amber-900 dark:text-amber-300">بیش از ۵۰٪ تخفیف</span>
-                        </div>
-                        <div class="mb-4">
-                            <div class="flex items-baseline gap-1.5">
-                                <span class="text-3xl font-bold text-amber-700 dark:text-amber-400 font-mono tabular-nums">۴,۷۰۰,۰۰۰</span>
-                                <span class="text-xs font-semibold text-stone-600 dark:text-stone-400">تومان</span>
-                            </div>
-                            <div class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
-                                <span>تخفیف ۷۲ ساعت اول: ۳,۹۶۰,۰۰۰ تومان</span>
-                            </div>
-                        </div>
-                        <p class="text-xs text-stone-600 dark:text-stone-400 mb-6 leading-relaxed">
-                            بیشترین صرفه اقتصادی برای یک سال کامل بدون دغدغه نوسان قیمت، همراه با اولویت پشتیبانی.
-                        </p>
-                        <ul class="space-y-3 text-xs text-stone-700 dark:text-stone-300 border-t border-stone-300/60 dark:border-white/10 pt-5">
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
-                                <span class="font-bold text-stone-900 dark:text-stone-100">پخش زنده تلویزیون 4K نامحدود</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
-                                <span>فرمول‌ساز اختصاصی سود و مظنه</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
-                                <span>ویترین و اسلایدر نامحدود محصولات</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
-                                <span>کارکرد هوشمند در قطعی اینترنت</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                @include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
-                                <span class="font-bold text-amber-700 dark:text-amber-400">اولویت پشتیبانی اختصاصی</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="mt-8 pt-4">
-                        @auth
-                            <a href="{{ route('admin.subscription.index') }}" class="w-full min-h-11 py-3 px-4 rounded-xl tl-btn-bullion text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-                                <span>خرید سالانه و فعال‌سازی آنی</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @else
-                            <a href="{{ route('admin.register') }}" class="w-full min-h-11 py-3 px-4 rounded-xl tl-btn-bullion text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-                                <span>ثبت‌نام و شروع ۱۴ روز تست رایگان</span>
-                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-                            </a>
-                        @endauth
-                    </div>
-                </div>
-
-            </div>
-
-            {{-- بنر ضمانت و امنیت پرداخت نئومورفیک --}}
-            <div class="rounded-3xl tl-neu-card p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl tl-neu-icon-orb text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                        @include('partials.ui-icon', ['name' => 'shield', 'class' => 'w-5 h-5'])
-                    </div>
-                    <div>
-                        <div class="font-bold text-stone-900 dark:text-stone-50">تضمین حفظ روزها (No Day Lost)</div>
-                        <p class="text-stone-600 dark:text-stone-400 mt-0.5">در صورت تمدید پیش از موعد، کلیه روزهای باقیمانده حفظ شده و اشتراک جدید به پایان آن افزوده می‌شود.</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-4 text-stone-600 dark:text-stone-400 shrink-0 flex-wrap">
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span>اتصال شاپرک (درگاه پرداخت زیبال)</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                        <span>صدور فاکتور رسمی دیجیتال</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- بخش ۷: سوالات متداول طلافروشان (FAQ با details بومی و سطح نئومورفیک) --}}
-    <section id="faq" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-t border-stone-300/60 dark:border-white/10 tl-reveal">
-        <div class="max-w-4xl mx-auto space-y-8">
-            <div class="text-center space-y-3">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full tl-glass-badge text-amber-900 dark:text-amber-300 text-xs font-semibold">
-                    <span>پاسخ به ابهامات متداول</span>
-                </div>
-                <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-50">
-                    سوالات متداول طلافروشان و همکاران محترم
-                </h2>
-            </div>
-
-            <div class="divide-y divide-stone-300/60 dark:divide-white/10 rounded-3xl tl-neu-card overflow-hidden">
-                <details class="group p-5 sm:p-6">
-                    <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm text-stone-900 dark:text-stone-50 list-none">
-                        <span>سامانه طلا لایو (طلالایو) چیست و چه کاربردی برای مغازه طلافروشی دارد؟</span>
-                        @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 text-stone-500 transition-transform duration-150 group-open:rotate-180 shrink-0'])
-                    </summary>
-                    <p class="mt-3 text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed border-t border-stone-300/50 dark:border-white/10 pt-3">
-                        سامانه طلا لایو (طلالایو - TalaLive) پلتفرم ابری هوشمند مدیریت و نمایش آنلاین نرخ لحظه‌ای طلا، سکه و ارز ویژه تلویزیون‌های مغازه طلافروشی است که بدون نیاز به خرید مینی‌کیس، کامپیوتر یا دانگل واسط، تابلوی نرخ رسمی، فرمول‌ساز سود قانونی و ویترین دیجیتال گالری را فعال می‌کند.
-                    </p>
-                </details>
-
-                <details class="group p-5 sm:p-6">
-                    <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm text-stone-900 dark:text-stone-50 list-none">
-                        <span>آیا برای راه‌اندازی تابلوی طلالایو نیاز به خرید کامپیوتر یا دستگاه جداگانه در مغازه هست؟</span>
-                        @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 text-stone-500 transition-transform duration-150 group-open:rotate-180 shrink-0'])
-                    </summary>
-                    <p class="mt-3 text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed border-t border-stone-300/50 dark:border-white/10 pt-3">
-                        خیر، هیچ نیازی به خرید مینی‌کیس، کامپیوتر یا دانگل اضافه نیست. شما می‌توانید تنها با استفاده از مرورگر وب داخلی هر نوع تلویزیون هوشمند (سامسونگ، ال‌جی، سونی، اسنوا، دوو یا اندروید تی‌وی) و اسکن یکبار QR کد، تابلوی اختصاصی طلافروشی خود را بدون سیم‌کشی راه‌اندازی کنید.
-                    </p>
-                </details>
-
-                <details class="group p-5 sm:p-6">
-                    <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm text-stone-900 dark:text-stone-50 list-none">
-                        <span>نرخ‌های طلا، سکه و ارز از چه مراجعی بروزرسانی می‌شوند؟</span>
-                        @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 text-stone-500 transition-transform duration-150 group-open:rotate-180 shrink-0'])
-                    </summary>
-                    <p class="mt-3 text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed border-t border-stone-300/50 dark:border-white/10 pt-3">
-                        نرخ‌ها به صورت خودکار و لحظه‌ای از مراجع معتبر و منتخب بازار طلا و جواهر کشور، اتحادیه‌های طلا و سکه و مراجع رسمی انس جهانی دریافت می‌شوند و به صورت بلادرنگ روی تابلوی شما آپدیت می‌گردند.
-                    </p>
-                </details>
-
-                <details class="group p-5 sm:p-6">
-                    <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm text-stone-900 dark:text-stone-50 list-none">
-                        <span>در صورت قطعی موقت اینترنت در طلافروشی چه اتفاقی می‌افتد؟</span>
-                        @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 text-stone-500 transition-transform duration-150 group-open:rotate-180 shrink-0'])
-                    </summary>
-                    <p class="mt-3 text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed border-t border-stone-300/50 dark:border-white/10 pt-3">
-                        طلالایو مجهز به فناوری کش هوشمند آفلاین است. در صورت قطعی اینترنت، تابلوی شما هرگز متوقف نمی‌شود؛ بلکه آخرین نرخ‌های دریافتی معتبر را با برچسب ساعت آخرین بروزرسانی همراه با ویترین محصولات به نمایش مداوم ادامه می‌دهد.
-                    </p>
-                </details>
-
-                <details class="group p-5 sm:p-6">
-                    <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm text-stone-900 dark:text-stone-50 list-none">
-                        <span>چگونه می‌توان فرمول سود، اجرت یا مظنه را برای طلافروشی شخصی‌سازی کرد؟</span>
-                        @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 text-stone-500 transition-transform duration-150 group-open:rotate-180 shrink-0'])
-                    </summary>
-                    <p class="mt-3 text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed border-t border-stone-300/50 dark:border-white/10 pt-3">
-                        از طریق پنل مدیریت موبایل یا کامپیوتر، بخش فرمول‌ساز هوشمند در اختیارتان قرار دارد که می‌توانید درصد سود فروش، حاشیه خرید، مالیات و تخفیف‌ها را به ازای هر گرم یا نوع سکه اختصاصی‌سازی کنید تا نرخ‌ها مطابق با سیاست مالی گالری شما محاسبه و نمایش یابند.
-                    </p>
-                </details>
-
-                <details class="group p-5 sm:p-6">
-                    <summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-sm text-stone-900 dark:text-stone-50 list-none">
-                        <span>آیا اتصال تلویزیون پس از هر بار خاموش و روشن شدن مغازه قطع می‌شود؟</span>
-                        @include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5 text-stone-500 transition-transform duration-150 group-open:rotate-180 shrink-0'])
-                    </summary>
-                    <p class="mt-3 text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed border-t border-stone-300/50 dark:border-white/10 pt-3">
-                        خیر، اطلاعات اتصال تلویزیون شما در حافظه پایدار مرورگر تلویزیون به صورت خودکار ذخیره می‌شود و با روشن شدن تلویزیون، صفحه بدون نیاز به اسکن مجدد فوراً باز شده و به تابلوی زنده شما متصل می‌گردد.
-                    </p>
-                </details>
-            </div>
-        </div>
-    </section>
-
-    {{-- بخش ۸: پایگاه دانش و راهنماهای تخصصی طلا و سکه --}}
-    <section class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto tl-reveal">
-        <div class="flex items-center justify-between flex-wrap gap-4 mb-10">
-            <div>
-                <h2 class="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-50">
-                    دانشنامه، ابزارها و راهنماهای صنف طلا و جواهر
-                </h2>
-                <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1">
-                    مقالات تخصصی نحوه محاسبه اجرت، عیار، سود مغازه و حباب انواع سکه
-                </p>
-            </div>
-            <a href="{{ route('public.guides') }}" class="min-h-11 px-4 py-2 rounded-xl tl-neu-btn inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300">
-                <span>مشاهده تمام مقالات و آموزش‌ها</span>
-                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
-            </a>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <a href="{{ route('public.guides.show', 'gold-price-formula-18k') }}" class="tl-neu-card-interactive rounded-3xl p-5 space-y-3.5 group block">
-                <div class="w-10 h-10 rounded-xl tl-neu-icon-orb text-amber-700 dark:text-amber-400 flex items-center justify-center">
-                    @include('partials.ui-icon', ['name' => 'calculator', 'class' => 'w-5 h-5'])
-                </div>
-                <h3 class="text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-50 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors leading-snug">
-                    فرمول دقیق محاسبه قیمت طلا ۱۸ عیار با اجرت و سود مغازه طلافروشی
-                </h3>
-                <p class="text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-2">
-                    آموزش نحوه محاسبه فاکتور طلا، طلای دست دوم، کم اجرت و سود قانونی اتحادیه طلا.
-                </p>
-            </a>
-
-            <a href="{{ route('public.guides.show', 'how-to-calculate-coin-bubble') }}" class="tl-neu-card-interactive rounded-3xl p-5 space-y-3.5 group block">
-                <div class="w-10 h-10 rounded-xl tl-neu-icon-orb text-amber-700 dark:text-amber-400 flex items-center justify-center">
-                    @include('partials.ui-icon', ['name' => 'coin', 'class' => 'w-5 h-5'])
-                </div>
-                <h3 class="text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-50 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors leading-snug">
-                    فرمول محاسبه حباب سکه امامی، بهار آزادی، نیم سکه و ربع سکه
-                </h3>
-                <p class="text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-2">
-                    نحوه محاسبه ارزش ذاتی و حباب سکه بهار آزادی، نیم سکه و ربع سکه بر مبنای انس جهانی طلا.
-                </p>
-            </a>
-
-            <a href="{{ route('public.guides.show', 'best-tv-for-jewelry-shop') }}" class="tl-neu-card-interactive rounded-3xl p-5 space-y-3.5 group block">
-                <div class="w-10 h-10 rounded-xl tl-neu-icon-orb text-amber-700 dark:text-amber-400 flex items-center justify-center">
-                    @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-5 h-5'])
-                </div>
-                <h3 class="text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-50 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors leading-snug">
-                    راهنمای انتخاب بهترین تلویزیون برای تابلو طلافروشی و مغازه طلا
-                </h3>
-                <p class="text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-2">
-                    مقایسه تلویزیون‌های سامسونگ، ال‌جی و اسنوا از نظر طول عمر پنل و وضوح در نور ویترین.
-                </p>
-            </a>
-
-            <a href="{{ route('public.guides.show', 'gold-tax-regulations') }}" class="tl-neu-card-interactive rounded-3xl p-5 space-y-3.5 group block">
-                <div class="w-10 h-10 rounded-xl tl-neu-icon-orb text-amber-700 dark:text-amber-400 flex items-center justify-center">
-                    @include('partials.ui-icon', ['name' => 'book', 'class' => 'w-5 h-5'])
-                </div>
-                <h3 class="text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-50 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors leading-snug">
-                    قانون جدید مالیات طلا و اجرت در سامانه مودیان صنف طلا
-                </h3>
-                <p class="text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-2">
-                    بررسی تکالیف مالیاتی طلافروشان، معافیت اصل طلا و محاسبه مالیات روی اجرت و سود.
-                </p>
-            </a>
-        </div>
-    </section>
+        </section>
+    </div>
 
     {{-- اسکریپت ES5 کد اتصال صفحه اصلی: فقط در نمایشگرهای بزرگ (>= 1024px) فعال می‌شود تا موبایل درخواست اضافه ندهد --}}
     <script>

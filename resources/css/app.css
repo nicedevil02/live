@@ -1333,3 +1333,310 @@ html.dark .tl-admin table tbody tr:hover {
         display: none !important;
     }
 }
+
+/* ==========================================================================
+   Wealthcore Light Design System (Scoped to homepage .tl-wc-home)
+   Warm alabaster canvas, crisp obsidian ink, antique gold accent, matte hairlines
+   ========================================================================== */
+body.tl-public:has(.tl-wc-home) {
+    background-color: #f6f4ef !important;
+}
+html.dark body.tl-public:has(.tl-wc-home) {
+    background-color: #0f0e0d !important;
+}
+
+.tl-wc-home {
+    --wc-bg: #f6f4ef;
+    --wc-surface: #ffffff;
+    --wc-surface-subtle: #efece5;
+    --wc-ink: #141413;
+    --wc-ink-secondary: #4a4741;
+    --wc-ink-muted: #656058;
+    --wc-border: rgba(20, 20, 19, 0.09);
+    --wc-border-strong: rgba(20, 20, 19, 0.2);
+    --wc-gold: #8a5e14;
+    --wc-gold-line: #b4832c;
+    --wc-emerald: #047857;
+    --wc-rose: #b91c1c;
+    --wc-obsidian: #151513;
+    --wc-obsidian-ink: #f6f4ef;
+    --wc-obsidian-muted: #b8b3a8;
+    --wc-obsidian-border: rgba(255, 255, 255, 0.14);
+    --wc-panel-bg:
+        radial-gradient(ellipse 85% 65% at 18% 12%, rgba(255, 255, 255, 0.96) 0%, rgba(235, 229, 217, 0.55) 42%, transparent 72%),
+        radial-gradient(ellipse 75% 60% at 88% 82%, rgba(196, 184, 162, 0.42) 0%, rgba(218, 212, 200, 0.22) 50%, transparent 76%),
+        linear-gradient(148deg, #e9e4da 0%, #dcd6c9 46%, #e7e2d7 100%);
+    --wc-panel-border: rgba(20, 20, 19, 0.1);
+    --wc-panel-caption-ink: #1f1e1b;
+    --wc-panel-caption-muted: #57524a;
+    --wc-glass-bg: rgba(255, 255, 255, 0.78);
+    --wc-glass-border: rgba(20, 20, 19, 0.1);
+    --wc-glass-shadow:
+        0 18px 42px -18px rgba(20, 20, 19, 0.18),
+        0 2px 6px rgba(20, 20, 19, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    background-color: var(--wc-bg);
+    color: var(--wc-ink);
+}
+
+.dark .tl-wc-home {
+    --wc-bg: #0f0e0d;
+    --wc-surface: #181715;
+    --wc-surface-subtle: #201e1c;
+    --wc-ink: #f5f3ee;
+    --wc-ink-secondary: #d4cfc5;
+    --wc-ink-muted: #a39d92;
+    --wc-border: rgba(255, 255, 255, 0.09);
+    --wc-border-strong: rgba(255, 255, 255, 0.22);
+    --wc-gold: #e5b654;
+    --wc-gold-line: #e5b654;
+    --wc-emerald: #34d399;
+    --wc-rose: #f87171;
+    --wc-obsidian: #f5f3ee;
+    --wc-obsidian-ink: #141413;
+    --wc-obsidian-muted: #57524a;
+    --wc-obsidian-border: rgba(20, 20, 19, 0.12);
+    --wc-panel-bg:
+        radial-gradient(ellipse 85% 65% at 18% 12%, rgba(255, 255, 255, 0.18) 0%, rgba(120, 115, 106, 0.16) 44%, transparent 72%),
+        radial-gradient(ellipse 75% 60% at 88% 82%, rgba(180, 160, 125, 0.16) 0%, transparent 70%),
+        linear-gradient(148deg, #272522 0%, #161514 52%, #23211e 100%);
+    --wc-panel-border: rgba(255, 255, 255, 0.12);
+    --wc-panel-caption-ink: #f5f3ee;
+    --wc-panel-caption-muted: #b8b3a8;
+    --wc-glass-bg: rgba(24, 23, 21, 0.72);
+    --wc-glass-border: rgba(255, 255, 255, 0.14);
+    --wc-glass-shadow:
+        0 24px 48px -18px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.tl-wc-ink { color: var(--wc-ink); }
+.tl-wc-secondary { color: var(--wc-ink-secondary); }
+.tl-wc-muted { color: var(--wc-ink-muted); }
+.tl-wc-gold { color: var(--wc-gold); }
+.tl-wc-emerald { color: var(--wc-emerald); }
+.tl-wc-rose { color: var(--wc-rose); }
+.tl-wc-border-t { border-top: 1px solid var(--wc-border); }
+.tl-wc-border-b { border-bottom: 1px solid var(--wc-border); }
+.tl-wc-border-y { border-top: 1px solid var(--wc-border); border-bottom: 1px solid var(--wc-border); }
+.tl-wc-divide-y > * + * { border-top: 1px solid var(--wc-border); }
+
+/* Tall sculpted metallic panel housing the two stacked live data cards */
+.tl-wc-panel {
+    position: relative;
+    overflow: hidden;
+    background: var(--wc-panel-bg);
+    border: 1px solid var(--wc-panel-border);
+    border-radius: 28px;
+}
+
+.tl-wc-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.42) 0%, transparent 38%, rgba(20, 20, 19, 0.05) 100%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+    opacity: 0.9;
+}
+.dark .tl-wc-panel::before {
+    background-image:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.1) 0%, transparent 42%, rgba(0, 0, 0, 0.3) 100%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.085'/%3E%3C/svg%3E");
+}
+
+.tl-wc-panel-caption { color: var(--wc-panel-caption-ink); }
+.tl-wc-panel-caption-sub { color: var(--wc-panel-caption-muted); }
+
+/* Only glass surface inside homepage (dose cap: 2 stacked cards in hero panel) */
+.tl-wc-glass-card {
+    background: var(--wc-glass-bg);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid var(--wc-glass-border);
+    border-radius: 18px;
+    box-shadow: var(--wc-glass-shadow);
+}
+
+/* Matte hairline cards (zero puffy drop shadows) */
+.tl-wc-card {
+    background-color: var(--wc-surface);
+    border: 1px solid var(--wc-border);
+    border-radius: 16px;
+}
+
+.tl-wc-card-subtle {
+    background-color: var(--wc-surface-subtle);
+    border: 1px solid var(--wc-border);
+    border-radius: 16px;
+}
+
+.tl-wc-card-link {
+    background-color: var(--wc-surface);
+    border: 1px solid var(--wc-border);
+    border-radius: 16px;
+    transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+.tl-wc-card-link:hover {
+    border-color: var(--wc-border-strong);
+    transform: translateY(-2px);
+}
+
+/* Inverted flagship pricing card (obsidian on light mode, alabaster on dark mode) */
+.tl-wc-card-featured {
+    background-color: var(--wc-obsidian);
+    color: var(--wc-obsidian-ink);
+    border: 1px solid var(--wc-obsidian-border);
+    border-radius: 16px;
+}
+.tl-wc-card-featured .tl-wc-feat-muted { color: var(--wc-obsidian-muted); }
+.tl-wc-card-featured .tl-wc-feat-divider { border-color: var(--wc-obsidian-border); }
+.tl-wc-card-featured .tl-wc-feat-gold { color: #e5b654; }
+.dark .tl-wc-card-featured .tl-wc-feat-gold { color: #8a5e14; }
+.tl-wc-card-featured .tl-wc-feat-btn {
+    background-color: var(--wc-obsidian-ink);
+    color: var(--wc-obsidian);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    transition: opacity 160ms ease, transform 160ms ease;
+}
+.tl-wc-card-featured .tl-wc-feat-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+/* Sharp editorial buttons (overrides .bg-amber-500 bullion rules by not using that class) */
+.tl-wc-btn-primary {
+    background-color: var(--wc-ink);
+    color: var(--wc-bg);
+    border: 1px solid var(--wc-ink);
+    border-radius: 10px;
+    transition: opacity 160ms ease, transform 160ms ease;
+}
+.tl-wc-btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.tl-wc-btn-primary:active { transform: translateY(0); opacity: 0.96; }
+
+.tl-wc-btn-ghost {
+    background-color: transparent;
+    color: var(--wc-ink);
+    border: 1px solid var(--wc-border-strong);
+    border-radius: 10px;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+.tl-wc-btn-ghost:hover {
+    background-color: var(--wc-surface);
+    border-color: var(--wc-ink);
+}
+
+/* Override public neumorphic input rule cleanly inside homepage */
+.tl-wc-home input.tl-wc-input {
+    background-color: var(--wc-surface) !important;
+    background-image: none !important;
+    border: 1px solid var(--wc-border-strong) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    color: var(--wc-ink) !important;
+    -webkit-text-fill-color: var(--wc-ink) !important;
+}
+.tl-wc-home input.tl-wc-input::placeholder {
+    color: var(--wc-ink-muted) !important;
+    -webkit-text-fill-color: var(--wc-ink-muted) !important;
+}
+.tl-wc-home input.tl-wc-input:focus {
+    border-color: var(--wc-gold) !important;
+    box-shadow: 0 0 0 3px rgba(138, 94, 20, 0.14) !important;
+    outline: none !important;
+}
+.dark .tl-wc-home input.tl-wc-input {
+    background-color: #181715 !important;
+    color: #f5f3ee !important;
+    -webkit-text-fill-color: #f5f3ee !important;
+}
+.dark .tl-wc-home input.tl-wc-input:focus {
+    border-color: #e5b654 !important;
+    box-shadow: 0 0 0 3px rgba(229, 182, 84, 0.18) !important;
+}
+
+/* Editorial hairline KPI bar */
+.tl-wc-kpi-grid {
+    background-color: var(--wc-border);
+    border: 1px solid var(--wc-border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: grid;
+    gap: 1px;
+}
+.tl-wc-kpi-cell {
+    background-color: var(--wc-surface);
+    padding: 1.5rem 1.25rem;
+}
+
+/* Clean tag label (non-pill, no glow, no decorative dot) */
+.tl-wc-tag {
+    background-color: var(--wc-surface-subtle);
+    color: var(--wc-ink-secondary);
+    border: 1px solid var(--wc-border);
+    border-radius: 6px;
+}
+
+/* Mobile pricing switcher */
+.tl-wc-seg-track {
+    background-color: var(--wc-surface-subtle);
+    border: 1px solid var(--wc-border);
+    border-radius: 12px;
+    padding: 4px;
+}
+.tl-wc-seg-active {
+    background-color: var(--wc-ink);
+    color: var(--wc-bg);
+    border-radius: 8px;
+}
+
+/* Subtle comparison table */
+.tl-wc-table-wrap {
+    background-color: var(--wc-surface);
+    border: 1px solid var(--wc-border);
+    border-radius: 16px;
+    overflow-x: auto;
+}
+.tl-wc-table thead {
+    background-color: var(--wc-surface-subtle);
+    border-bottom: 1px solid var(--wc-border);
+}
+.tl-wc-table tbody tr + tr {
+    border-top: 1px solid var(--wc-border);
+}
+
+/* Pairing bar for desktop / smart TV browsers */
+.tl-wc-tv-code {
+    background-color: var(--wc-ink);
+    color: var(--wc-bg);
+    border-radius: 8px;
+    letter-spacing: 0.18em;
+}
+.dark .tl-wc-tv-code {
+    background-color: #0d0c0b;
+    color: #e5b654;
+    border: 1px solid rgba(229, 182, 84, 0.35);
+}
+
+/* Sparkline stroke helper */
+.tl-wc-spark-line {
+    fill: none;
+    stroke: var(--wc-ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.tl-wc-spark-line.is-up { stroke: var(--wc-emerald); }
+.tl-wc-spark-line.is-down { stroke: var(--wc-rose); }
+.tl-wc-spark-dot { fill: var(--wc-ink); }
+.tl-wc-spark-dot.is-up { fill: var(--wc-emerald); }
+.tl-wc-spark-dot.is-down { fill: var(--wc-rose); }
+
+@media (prefers-reduced-motion: reduce) {
+    .tl-wc-card-link,
+    .tl-wc-btn-primary,
+    .tl-wc-btn-ghost {
+        transition: none !important;
+        transform: none !important;
+    }
+}

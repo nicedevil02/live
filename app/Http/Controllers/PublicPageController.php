@@ -7,6 +7,8 @@ use App\Services\MarketService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class PublicPageController extends Controller
 {
@@ -23,7 +25,191 @@ class PublicPageController extends Controller
     public function home()
     {
         $data = $this->getRatesData();
+        $data['goldSparkline'] = $this->getHomeSparkline((float) ($data['rates']['gold18'] ?? 0));
         return view('pages.home', $data);
+    }
+
+    /**
+     * سری واقعی کوتاه‌مدت طلای ۱۸ عیار برای اسپارک‌لاین صفحه اصلی (بدون درخواست HTTP خارجی)
+     */
+    protected function getHomeSparkline(float $liveGold18): array
+    {
+        $cacheKey = 'public_home_gold_sparkline_v1';
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached) && array_key_exists('available', $cached)) {
+            return $cached;
+        }
+
+        $empty = [
+            'available'    => false,
+            'hasDelta'     => false,
+            'deltaPercent' => 0.0,
+            'deltaDir'     => 'flat',
+            'periodLabel'  => '',
+            'pointCount'   => 0,
+            'minPrice'     => 0.0,
+            'maxPrice'     => 0.0,
+            'linePath'     => '',
+            'areaPath'     => '',
+            'lastX'        => 0.0,
+            'lastY'        => 0.0,
+        ];
+
+        $values = [];
+        $periodLabel = '';
+        $fetchFailed = false;
+
+        try {
+            if (Schema::hasTable('market_price_points')) {
+                $rows = DB::table('market_price_points')
+                    ->where('symbol', 'gold18')
+                    ->where('recorded_at', '>=', now()->subHours(24))
+                    ->orderBy('recorded_at', 'asc')
+                    ->pluck('price');
+                foreach ($rows as $raw) {
+                    $p = (float) $raw;
+                    if ($p > 0) {
+                        $values[] = $p;
+                    }
+                }
+                if (count($values) >= 6) {
+                    $periodLabel = '۲۴ ساعت گذشته';
+                } else {
+                    $values = [];
+                }
+            }
+
+            if (empty($values) && Schema::hasTable('market_hourly_points')) {
+                $rows = DB::table('market_hourly_points')
+                    ->where('symbol', 'gold18')
+                    ->where('bucket_at', '>=', now()->subDays(7))
+                    ->orderBy('bucket_at', 'asc')
+                    ->pluck('price');
+                foreach ($rows as $raw) {
+                    $p = (float) $raw;
+                    if ($p > 0) {
+                        $values[] = $p;
+                    }
+                }
+                if (count($values) >= 4) {
+                    $periodLabel = '۷ روز گذشته';
+                } else {
+                    $values = [];
+                }
+            }
+
+            if (empty($values) && Schema::hasTable('market_daily_candles')) {
+                $rows = DB::table('market_daily_candles')
+                    ->where('symbol', 'gold18')
+                    ->orderBy('trade_date', 'desc')
+                    ->limit(14)
+                    ->get(['trade_date', 'close_price'])
+                    ->reverse()
+                    ->values();
+                foreach ($rows as $row) {
+                    $p = (float) $row->close_price;
+                    if ($p > 0) {
+                        $values[] = $p;
+                    }
+                }
+                if (count($values) >= 2) {
+                    $daySpan = max(1, count($values));
+                    $periodLabel = $daySpan . ' روز گذشته';
+                } else {
+                    $values = [];
+                }
+            }
+        } catch (\Throwable $e) {
+            $fetchFailed = true;
+            $values = [];
+        }
+
+        if ($liveGold18 > 0 && !empty($values)) {
+            $lastVal = $values[count($values) - 1];
+            if (abs($lastVal - $liveGold18) > 0.001) {
+                $values[] = $liveGold18;
+            }
+        }
+
+        if (count($values) < 2) {
+            if (!$fetchFailed) {
+                Cache::put($cacheKey, $empty, 60);
+            }
+            return $empty;
+        }
+
+        $firstPrice = $values[0];
+        $lastPrice = $values[count($values) - 1];
+        $minPrice = min($values);
+        $maxPrice = max($values);
+
+        $hasDelta = ($firstPrice > 0);
+        $deltaPercent = $hasDelta ? round((($lastPrice - $firstPrice) / $firstPrice) * 100, 2) : 0.0;
+        $deltaDir = 'flat';
+        if ($deltaPercent > 0.001) {
+            $deltaDir = 'up';
+        } elseif ($deltaPercent < -0.001) {
+            $deltaDir = 'down';
+        }
+
+        $maxOut = 36;
+        $totalCount = count($values);
+        if ($totalCount > $maxOut) {
+            $sampled = [];
+            for ($i = 0; $i < $maxOut; $i++) {
+                $idx = (int) round($i * ($totalCount - 1) / ($maxOut - 1));
+                $sampled[] = $values[$idx];
+            }
+            $values = $sampled;
+        }
+
+        $width = 320.0;
+        $height = 76.0;
+        $padX = 4.0;
+        $padTop = 10.0;
+        $padBottom = 10.0;
+        $usableW = $width - ($padX * 2);
+        $usableH = $height - $padTop - $padBottom;
+        $range = $maxPrice - $minPrice;
+        $n = count($values);
+
+        $coords = [];
+        foreach ($values as $idx => $val) {
+            $x = $padX + ($usableW * $idx / max(1, $n - 1));
+            $y = ($range > 0.0001)
+                ? ($padTop + (1.0 - (($val - $minPrice) / $range)) * $usableH)
+                : ($height / 2.0);
+            $coords[] = [round($x, 2), round($y, 2)];
+        }
+
+        $linePath = sprintf('M %.2f %.2f', $coords[0][0], $coords[0][1]);
+        for ($i = 1; $i < $n; $i++) {
+            $prev = $coords[$i - 1];
+            $curr = $coords[$i];
+            $cpX = round(($prev[0] + $curr[0]) / 2.0, 2);
+            $linePath .= sprintf(' C %.2f %.2f, %.2f %.2f, %.2f %.2f', $cpX, $prev[1], $cpX, $curr[1], $curr[0], $curr[1]);
+        }
+
+        $lastCoord = $coords[$n - 1];
+        $areaPath = $linePath . sprintf(' L %.2f %.2f L %.2f %.2f Z', $lastCoord[0], $height, $coords[0][0], $height);
+
+        $result = [
+            'available'    => true,
+            'hasDelta'     => $hasDelta,
+            'deltaPercent' => $deltaPercent,
+            'deltaDir'     => $deltaDir,
+            'periodLabel'  => $periodLabel,
+            'pointCount'   => $totalCount,
+            'minPrice'     => $minPrice,
+            'maxPrice'     => $maxPrice,
+            'linePath'     => $linePath,
+            'areaPath'     => $areaPath,
+            'lastX'        => $lastCoord[0],
+            'lastY'        => $lastCoord[1],
+        ];
+
+        Cache::put($cacheKey, $result, 300);
+        return $result;
     }
 
     /**
