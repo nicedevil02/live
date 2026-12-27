@@ -250,6 +250,7 @@ $criticalSyncFiles = [
     'public_html/downloads/talalive-tv-legacy.apk',
     'public_html/images/demo-showcase/necklace.webp',
     'public_html/images/demo-showcase/bracelet.webp',
+    'public_html/images/hero-alabaster-16x9.webp',
     'public_html/deploy-run.php',
 ];
 

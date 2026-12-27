@@ -364,190 +364,174 @@
     </script>
 
     <div class="tl-wc-home">
-        {{-- بخش ۱: هیرو نامتقارن با الگوی روشن Wealthcore و دو کارت داده واقعی --}}
-        <section class="px-4 sm:px-6 lg:px-8 pt-6 pb-12 sm:pt-10 sm:pb-16 lg:pt-12 lg:pb-20">
-            <div class="max-w-7xl mx-auto">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+        @php
+            $hasReal = !empty($hasRealRates);
+            $g18 = (float) ($rates['gold18'] ?? 0);
+            $coinEmami = (float) ($rates['coin_emami'] ?? 0);
+            $mesghalVal = (float) ($rates['mesghal'] ?? 0);
+            $onsVal = (float) ($rates['ons'] ?? 0);
+            $sp = $goldSparkline ?? ['available' => false, 'hasDelta' => false];
+            $spDir = $sp['deltaDir'] ?? 'flat';
+            $spClass = $spDir === 'up' ? 'is-up' : ($spDir === 'down' ? 'is-down' : '');
+            $spColorClass = $spDir === 'up' ? 'tl-wc-emerald' : ($spDir === 'down' ? 'tl-wc-rose' : 'tl-wc-muted');
+            $spStopStyle = $spDir === 'up'
+                ? 'stop-color: var(--wc-emerald);'
+                : ($spDir === 'down' ? 'stop-color: var(--wc-rose);' : 'stop-color: var(--wc-ink);');
+            $timeBadge = (!empty($apiTime) && $apiTime !== '---')
+                ? 'ساعت ' . $apiTime
+                : ($hasReal && !empty($lastUpdated) ? $lastUpdated : 'در حال دریافت');
+        @endphp
 
-                    {{-- ستون راست: تیتر، ارزش پیشنهادی و ثبت‌نام سریع --}}
-                    <div class="lg:col-span-7 flex flex-col justify-between gap-10 py-2 lg:py-8">
-                        <div class="space-y-6 my-auto text-right">
-                            <h1 class="text-3xl sm:text-4xl lg:text-[3.15rem] font-bold tl-wc-ink leading-[1.24] tracking-tight">
-                                <span class="block text-sm sm:text-base font-semibold tl-wc-gold mb-3 tracking-normal">
-                                    طلالایو (طلا لایو)
-                                </span>
-                                مدیریت ابری تابلو و نرخ لحظه‌ای روی تلویزیون مغازه طلافروشی
-                            </h1>
+        {{-- بخش ۱: هیرو تمام‌صفحه ۱۶:۹ با عکاسی روشن گالری و برد زنده روی دیوار --}}
+        <section class="tl-wc-hero-stage tl-wc-border-b">
+            {{-- تصویر تمام‌عرض ۱۶:۹: در دسکتاپ پس‌زمینه کامل، در موبایل قاب واضح ۱۶:۹ بدون زوم‌برش --}}
+            <div class="relative w-full aspect-[16/9] lg:aspect-auto lg:absolute lg:inset-0 lg:h-full overflow-hidden">
+                <img src="{{ asset('images/hero-alabaster-16x9.webp') }}"
+                     alt="فضای روشن و مدرن گالری طلافروشی با ویترین طلا و نمایشگر ابری طلالایو"
+                     width="1344" height="756"
+                     loading="eager" fetchpriority="high" decoding="async"
+                     class="w-full h-full object-cover"
+                     style="object-position: left 82%;">
+                <div class="hidden lg:block absolute inset-0 tl-wc-hero-scrim pointer-events-none" aria-hidden="true"></div>
+            </div>
 
-                            <p class="tl-wc-secondary text-sm sm:text-base lg:text-[1.0625rem] leading-[1.85] max-w-xl">
-                                جایگزین تابلوهای قدیمی LED بدون نیاز به مینی‌کیس، کامپیوتر یا کابل‌کشی. نرخ لحظه‌ای طلا، سکه و ویترین جواهرات گالری شما مستقیماً در مرورگر تلویزیون نمایش داده می‌شود.
-                            </p>
+            {{-- لایه محتوای روی عکس --}}
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-11 lg:h-full">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 lg:h-full items-start">
 
-                            <form action="{{ route('admin.register') }}" method="GET" class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-lg">
-                                <div class="flex-1" dir="ltr">
-                                    <label for="heroPhoneInput" class="sr-only">شماره موبایل طلافروش</label>
-                                    <input id="heroPhoneInput" type="tel" name="phone" maxlength="11" inputmode="numeric" placeholder="09xxxxxxxxx" required
-                                           class="w-full min-h-12 tl-wc-input px-4 py-2.5 text-base text-center font-bold tracking-wider tabular-nums">
-                                </div>
-                                <button type="submit"
-                                        class="min-h-12 px-6 py-2.5 tl-wc-btn-primary text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0">
-                                    <span>شروع تست رایگان ۱۴ روزه</span>
-                                    @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-4 h-4'])
-                                </button>
-                            </form>
+                    {{-- ستون راست: تیتر، ارزش پیشنهادی و فرم شروع سریع روی فضای خلوت روشن --}}
+                    <div class="lg:col-span-6 xl:col-span-6 lg:self-center text-right space-y-5 sm:space-y-6">
+                        <h1 class="text-3xl sm:text-4xl lg:text-[2.95rem] xl:text-[3.25rem] font-bold tl-wc-ink leading-[1.24] tracking-tight">
+                            <span class="block text-sm sm:text-base font-semibold tl-wc-gold mb-2.5 tracking-normal">
+                                طلالایو (طلا لایو)
+                            </span>
+                            مدیریت ابری تابلو و نرخ لحظه‌ای روی تلویزیون مغازه طلافروشی
+                        </h1>
 
-                            <div class="flex flex-wrap items-center gap-3 pt-1">
-                                <a href="{{ url('/demo') }}"
-                                   class="min-h-11 px-5 py-2.5 tl-wc-btn-ghost text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
-                                    <span>مشاهده دموی زنده</span>
-                                </a>
-                                <a href="{{ route('display.tv') }}"
-                                   class="min-h-11 px-5 py-2.5 tl-wc-btn-ghost text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
-                                    @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4 tl-wc-gold'])
-                                    <span>راه‌اندازی روی تلویزیون (/tv)</span>
-                                </a>
+                        <p class="tl-wc-secondary text-sm sm:text-base leading-[1.85] max-w-lg">
+                            جایگزین تابلوهای قدیمی LED بدون نیاز به مینی‌کیس، کامپیوتر یا کابل‌کشی. نرخ لحظه‌ای طلا، سکه و ویترین جواهرات گالری شما مستقیماً در مرورگر تلویزیون نمایش داده می‌شود.
+                        </p>
+
+                        <form action="{{ route('admin.register') }}" method="GET" class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-lg">
+                            <div class="flex-1" dir="ltr">
+                                <label for="heroPhoneInput" class="sr-only">شماره موبایل طلافروش</label>
+                                <input id="heroPhoneInput" type="tel" name="phone" maxlength="11" inputmode="numeric" placeholder="09xxxxxxxxx" required
+                                       class="w-full min-h-12 tl-wc-input px-4 py-2.5 text-base text-center font-bold tracking-wider tabular-nums">
                             </div>
+                            <button type="submit"
+                                    class="min-h-12 px-6 py-2.5 tl-wc-btn-primary text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0">
+                                <span>شروع تست رایگان ۱۴ روزه</span>
+                                @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-4 h-4'])
+                            </button>
+                        </form>
 
-                            <p class="text-xs tl-wc-muted pt-1">
-                                بدون نیاز به کارت بانکی · نصب در کمتر از ۳ دقیقه · ادامه نمایش در قطعی موقت اینترنت
-                            </p>
-                        </div>
-
-                        <div class="pt-6 tl-wc-border-t flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
-                            <div class="space-y-1.5">
-                                <div class="tl-wc-muted font-medium">سازگار با تلویزیون‌های هوشمند و اندروید باکس</div>
-                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-semibold tl-wc-secondary">
-                                    <span>Samsung Tizen</span>
-                                    <span>LG webOS</span>
-                                    <span>Android TV</span>
-                                    <span>اسنوا</span>
-                                    <span>دوو</span>
-                                    <span>شیائومی</span>
-                                </div>
-                            </div>
-                            <a href="#enamad-seal" class="min-h-11 inline-flex items-center gap-1.5 font-semibold tl-wc-secondary hover:opacity-80 transition-opacity shrink-0">
-                                @include('partials.ui-icon', ['name' => 'shield', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])
-                                <span>دارای اینماد و درگاه زیبال</span>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <a href="{{ url('/demo') }}"
+                               class="min-h-11 px-5 py-2 tl-wc-btn-ghost text-xs sm:text-sm font-semibold inline-flex items-center gap-2"
+                               style="background-color: var(--wc-glass-bg);">
+                                <span>مشاهده دموی زنده</span>
+                            </a>
+                            <a href="{{ route('display.tv') }}"
+                               class="min-h-11 px-5 py-2 tl-wc-btn-ghost text-xs sm:text-sm font-semibold inline-flex items-center gap-2"
+                               style="background-color: var(--wc-glass-bg);">
+                                @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4 tl-wc-gold'])
+                                <span>راه‌اندازی روی تلویزیون (/tv)</span>
                             </a>
                         </div>
+
+                        <p class="text-xs tl-wc-muted">
+                            بدون نیاز به کارت بانکی · نصب در کمتر از ۳ دقیقه · ادامه نمایش در قطعی موقت اینترنت
+                        </p>
                     </div>
 
-                    {{-- ستون چپ: پنل متالیک روشن با دو کارت شیشه‌ای متصل به نرخ واقعی --}}
-                    <div class="lg:col-span-5 flex flex-col">
-                        @php
-                            $hasReal = !empty($hasRealRates);
-                            $g18 = (float) ($rates['gold18'] ?? 0);
-                            $coinEmami = (float) ($rates['coin_emami'] ?? 0);
-                            $mesghalVal = (float) ($rates['mesghal'] ?? 0);
-                            $onsVal = (float) ($rates['ons'] ?? 0);
-                            $usdtVal = (float) ($rates['usdt'] ?? 0);
-                            $sp = $goldSparkline ?? ['available' => false, 'hasDelta' => false];
-                            $spDir = $sp['deltaDir'] ?? 'flat';
-                            $spClass = $spDir === 'up' ? 'is-up' : ($spDir === 'down' ? 'is-down' : '');
-                            $spColorClass = $spDir === 'up' ? 'tl-wc-emerald' : ($spDir === 'down' ? 'tl-wc-rose' : 'tl-wc-muted');
-                            $spStopStyle = $spDir === 'up'
-                                ? 'stop-color: var(--wc-emerald);'
-                                : ($spDir === 'down' ? 'stop-color: var(--wc-rose);' : 'stop-color: var(--wc-ink);');
-                            $timeBadge = (!empty($apiTime) && $apiTime !== '---')
-                                ? 'ساعت ' . $apiTime
-                                : ($hasReal && !empty($lastUpdated) ? $lastUpdated : 'در حال دریافت');
-                        @endphp
-
-                        <div class="tl-wc-panel p-4 sm:p-7 flex flex-col justify-between gap-6 flex-1 min-h-[420px] lg:min-h-[540px]">
-                            <div class="relative z-10 flex flex-col gap-4 my-auto">
-                                {{-- کارت اول: نرخ‌های مرجع تابلوی زنده --}}
-                                <div class="tl-wc-glass-card p-4 sm:p-5 space-y-4">
-                                    <div class="flex items-center justify-between gap-2 text-xs">
-                                        <span class="font-semibold tl-wc-secondary">نرخ‌های مرجع تابلو</span>
-                                        <span class="tl-wc-muted tabular-nums">{{ $timeBadge }}</span>
-                                    </div>
-
-                                    <div class="grid grid-cols-2 gap-3 sm:gap-4 items-start">
-                                        <div class="space-y-1 text-right min-w-0">
-                                            <div class="text-xs tl-wc-muted">سکه امامی</div>
-                                            <div class="text-base sm:text-xl font-bold tl-wc-ink tabular-nums tracking-tight whitespace-nowrap" dir="ltr">
-                                                {{ $coinEmami > 0 ? number_format($coinEmami) : '---' }}
-                                            </div>
-                                            <div class="text-[11px] tl-wc-muted">تومان</div>
-                                        </div>
-                                        <div class="space-y-1 text-right pr-3 sm:pr-4 min-w-0" style="border-right: 1px solid var(--wc-border);">
-                                            <div class="text-xs tl-wc-muted">مظنه آبشده</div>
-                                            <div class="text-base sm:text-xl font-bold tl-wc-ink tabular-nums tracking-tight whitespace-nowrap" dir="ltr">
-                                                {{ $mesghalVal > 0 ? number_format($mesghalVal) : '---' }}
-                                            </div>
-                                            <div class="text-[11px] tl-wc-muted">تومان</div>
-                                        </div>
-                                    </div>
-
-                                    <div class="grid grid-cols-2 gap-3 pt-3 tl-wc-border-t text-xs">
-                                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 min-w-0">
-                                            <span class="tl-wc-muted">انس جهانی</span>
-                                            <span class="font-semibold tl-wc-ink tabular-nums whitespace-nowrap" dir="ltr">{{ $onsVal > 0 ? '$ ' . number_format($onsVal, 1) : '---' }}</span>
-                                        </div>
-                                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 pr-3 min-w-0" style="border-right: 1px solid var(--wc-border);">
-                                            <span class="tl-wc-muted">تتر</span>
-                                            <span class="font-semibold tl-wc-ink tabular-nums whitespace-nowrap" dir="ltr">{{ $usdtVal > 0 ? number_format($usdtVal) : '---' }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {{-- کارت دوم: قیمت طلای ۱۸ عیار به همراه اسپارک‌لاین واقعی --}}
-                                <div class="tl-wc-glass-card p-4 sm:p-5 space-y-3">
-                                    <div class="flex items-center justify-between gap-2 text-xs">
-                                        <span class="font-semibold tl-wc-secondary">طلای ۱۸ عیار (هر گرم)</span>
-                                        @if(!empty($sp['available']) && !empty($sp['hasDelta']))
-                                            <span class="inline-flex items-center gap-1 font-bold tabular-nums {{ $spColorClass }}" dir="ltr">
-                                                <span>{{ $spDir === 'up' ? '▲' : ($spDir === 'down' ? '▼' : '·') }}</span>
-                                                <span>{{ number_format(abs((float) $sp['deltaPercent']), 2) }}%</span>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="flex items-baseline justify-between gap-3">
-                                        <div class="text-2xl sm:text-[1.95rem] font-bold tl-wc-ink tabular-nums tracking-tight" dir="ltr">
-                                            {{ $g18 > 0 ? number_format($g18) : '---' }}
-                                        </div>
-                                        <span class="text-xs font-medium tl-wc-muted shrink-0">
-                                            @if(!empty($sp['available']) && !empty($sp['periodLabel']))
-                                                تومان · {{ $sp['periodLabel'] }}
-                                            @else
-                                                تومان
-                                            @endif
+                    {{-- ستون چپ: برد شیشه‌ای فشرده روی بخش بالایی دیوار (ویترین طلا پایین آن کاملاً آزاد می‌ماند) --}}
+                    <div class="lg:col-span-6 xl:col-span-6 flex lg:justify-end">
+                        <div class="tl-wc-hero-board w-full lg:max-w-[440px] p-4 sm:p-5 space-y-3.5 lg:mt-2">
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <span class="font-semibold tl-wc-secondary">طلای ۱۸ عیار (هر گرم)</span>
+                                <div class="flex items-center gap-2.5 shrink-0">
+                                    @if(!empty($sp['available']) && !empty($sp['hasDelta']))
+                                        <span class="inline-flex items-center gap-1 font-bold tabular-nums {{ $spColorClass }}" dir="ltr">
+                                            <span>{{ $spDir === 'up' ? '▲' : ($spDir === 'down' ? '▼' : '·') }}</span>
+                                            <span>{{ number_format(abs((float) $sp['deltaPercent']), 2) }}%</span>
                                         </span>
-                                    </div>
-
-                                    @if(!empty($sp['available']) && !empty($sp['linePath']))
-                                        <div class="pt-1">
-                                            <svg viewBox="0 0 320 76" class="w-full aspect-[320/76] overflow-visible" role="img" aria-label="نمودار روند واقعی طلای ۱۸ عیار در {{ $sp['periodLabel'] }}">
-                                                <defs>
-                                                    <linearGradient id="wcSparkGrad" x1="0" y1="0" x2="0" y2="1">
-                                                        <stop offset="0%" style="{{ $spStopStyle }} stop-opacity: 0.22;" />
-                                                        <stop offset="100%" style="{{ $spStopStyle }} stop-opacity: 0;" />
-                                                    </linearGradient>
-                                                </defs>
-                                                <path d="{{ $sp['areaPath'] }}" fill="url(#wcSparkGrad)" />
-                                                <path d="{{ $sp['linePath'] }}" class="tl-wc-spark-line {{ $spClass }}" />
-                                                <circle cx="{{ $sp['lastX'] }}" cy="{{ $sp['lastY'] }}" r="3.2" class="tl-wc-spark-dot {{ $spClass }}" />
-                                            </svg>
-                                        </div>
-                                    @else
-                                        <p class="text-[11px] tl-wc-muted pt-1 leading-relaxed">
-                                            نمودار کوتاه‌مدت همگام با ثبت نقاط نرخ واقعی روی تابلو نمایش داده می‌شود.
-                                        </p>
                                     @endif
+                                    <span class="tl-wc-muted tabular-nums">{{ $timeBadge }}</span>
                                 </div>
                             </div>
 
-                            <div class="relative z-10 text-center space-y-1 pt-2">
-                                <div class="text-sm font-bold tl-wc-panel-caption">پایش زنده نرخ‌های بازار</div>
-                                <p class="text-xs tl-wc-panel-caption-sub">نمایش خودکار روی تلویزیون مغازه با امکان تنظیم سود و ویترین اختصاصی</p>
+                            <div class="flex items-center justify-between gap-4">
+                                <div class="min-w-0">
+                                    <div class="text-2xl sm:text-[1.85rem] font-bold tl-wc-ink tabular-nums tracking-tight whitespace-nowrap" dir="ltr">
+                                        {{ $g18 > 0 ? number_format($g18) : '---' }}
+                                    </div>
+                                    <div class="text-[11px] tl-wc-muted mt-0.5">
+                                        @if(!empty($sp['available']) && !empty($sp['periodLabel']))
+                                            تومان · {{ $sp['periodLabel'] }}
+                                        @else
+                                            تومان
+                                        @endif
+                                    </div>
+                                </div>
+
+                                @if(!empty($sp['available']) && !empty($sp['linePath']))
+                                    <div class="w-32 sm:w-36 shrink-0">
+                                        <svg viewBox="0 0 320 76" class="w-full aspect-[320/76] overflow-visible" role="img" aria-label="نمودار روند واقعی طلای ۱۸ عیار در {{ $sp['periodLabel'] }}">
+                                            <defs>
+                                                <linearGradient id="wcSparkGrad" x1="0" y1="0" x2="0" y2="1">
+                                                    <stop offset="0%" style="{{ $spStopStyle }} stop-opacity: 0.24;" />
+                                                    <stop offset="100%" style="{{ $spStopStyle }} stop-opacity: 0;" />
+                                                </linearGradient>
+                                            </defs>
+                                            <path d="{{ $sp['areaPath'] }}" fill="url(#wcSparkGrad)" />
+                                            <path d="{{ $sp['linePath'] }}" class="tl-wc-spark-line {{ $spClass }}" />
+                                            <circle cx="{{ $sp['lastX'] }}" cy="{{ $sp['lastY'] }}" r="4" class="tl-wc-spark-dot {{ $spClass }}" />
+                                        </svg>
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 pt-3 tl-wc-border-t text-xs">
+                                <div class="min-w-0 text-right">
+                                    <div class="text-[11px] tl-wc-muted truncate">سکه امامی</div>
+                                    <div class="font-bold tl-wc-ink tabular-nums whitespace-nowrap mt-0.5 text-[11px] sm:text-xs" dir="ltr">{{ $coinEmami > 0 ? number_format($coinEmami) : '---' }}</div>
+                                </div>
+                                <div class="min-w-0 text-right pr-2" style="border-right: 1px solid var(--wc-border);">
+                                    <div class="text-[11px] tl-wc-muted truncate">مظنه آبشده</div>
+                                    <div class="font-bold tl-wc-ink tabular-nums whitespace-nowrap mt-0.5 text-[11px] sm:text-xs" dir="ltr">{{ $mesghalVal > 0 ? number_format($mesghalVal) : '---' }}</div>
+                                </div>
+                                <div class="min-w-0 text-right pr-2" style="border-right: 1px solid var(--wc-border);">
+                                    <div class="text-[11px] tl-wc-muted truncate">انس جهانی</div>
+                                    <div class="font-bold tl-wc-ink tabular-nums whitespace-nowrap mt-0.5 text-[11px] sm:text-xs" dir="ltr">{{ $onsVal > 0 ? '$ ' . number_format($onsVal, 1) : '---' }}</div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        {{-- نوار باریک سازگاری، اینماد و کد اتصال مستقیم تلویزیون زیر هیرو --}}
+        <section class="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="max-w-7xl mx-auto space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                        <span class="tl-wc-muted font-medium">سازگار با تلویزیون‌های هوشمند:</span>
+                        <span class="font-semibold tl-wc-secondary">Samsung Tizen</span>
+                        <span class="font-semibold tl-wc-secondary">LG webOS</span>
+                        <span class="font-semibold tl-wc-secondary">Android TV</span>
+                        <span class="font-semibold tl-wc-secondary">اسنوا</span>
+                        <span class="font-semibold tl-wc-secondary">دوو</span>
+                        <span class="font-semibold tl-wc-secondary">شیائومی</span>
+                    </div>
+                    <a href="#enamad-seal" class="min-h-10 inline-flex items-center gap-1.5 font-semibold tl-wc-secondary hover:opacity-80 transition-opacity shrink-0">
+                        @include('partials.ui-icon', ['name' => 'shield', 'class' => 'w-4 h-4 tl-wc-emerald shrink-0'])
+                        <span>دارای اینماد و درگاه پرداخت زیبال</span>
+                    </a>
+                </div>
 
                 {{-- ویجت کد اتصال تلویزیون (فقط نمایشگرهای بزرگ دسکتاپ/تلویزیون) --}}
-                <div id="homeTvCodeWidget" class="hidden lg:flex items-center justify-between gap-6 mt-8 px-6 py-4 tl-wc-card">
+                <div id="homeTvCodeWidget" class="hidden lg:flex items-center justify-between gap-6 px-6 py-4 tl-wc-card">
                     <div class="flex items-center gap-3 min-w-0">
                         @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-5 h-5 tl-wc-gold shrink-0'])
                         <div class="min-w-0">
