@@ -153,7 +153,7 @@ class ApiAccessService
 
         $rawCoupon = trim((string) ($couponCode ?? ''));
         if ($rawCoupon !== '') {
-            $couponResult = $couponService->applyCoupon($rawCoupon, $afterAnnualAmount, $user, $forOnlineGateway);
+            $couponResult = $couponService->applyCoupon($rawCoupon, $afterAnnualAmount, $user, $forOnlineGateway, 'api');
             if (!empty($couponResult['success'])) {
                 $couponDiscountAmount = (int) $couponResult['discount_amount'];
                 $couponId = $couponResult['coupon']->id ?? null;
@@ -224,7 +224,28 @@ class ApiAccessService
             return ['success' => false, 'message' => $plan['reason'] ?? 'اشتراک API فعال نیست.'];
         }
 
-        return DB::transaction(function () use ($user, $name, $allowedIps, $allowedDomains, $plan) {
+        $cleanIps = null;
+        $cleanDomains = null;
+        if (!empty($plan['allow_whitelist'])) {
+            $ipCheck = $this->validateAndNormalizeIpWhitelist($allowedIps);
+            if (!$ipCheck['ok']) {
+                return [
+                    'success' => false,
+                    'message' => 'مقدار لیست IP/CIDR نامعتبر است: ' . implode(', ', $ipCheck['invalid']),
+                ];
+            }
+            $domainCheck = $this->validateAndNormalizeDomainWhitelist($allowedDomains);
+            if (!$domainCheck['ok']) {
+                return [
+                    'success' => false,
+                    'message' => 'مقدار لیست دامنه‌های مجاز نامعتبر است: ' . implode(', ', $domainCheck['invalid']),
+                ];
+            }
+            $cleanIps = $ipCheck['value'];
+            $cleanDomains = $domainCheck['value'];
+        }
+
+        return DB::transaction(function () use ($user, $name, $cleanIps, $cleanDomains, $plan) {
             $activeCount = ApiKey::where('user_id', $user->id)
                 ->whereNull('revoked_at')
                 ->lockForUpdate()
@@ -241,9 +262,6 @@ class ApiAccessService
             $plainKey = $prefix . bin2hex(random_bytes(24));
             $keyHash = hash('sha256', $plainKey);
             $displayPrefix = substr($plainKey, 0, strlen($prefix) + 6) . '...';
-
-            $cleanIps = $plan['allow_whitelist'] ? $this->normalizeIpWhitelist($allowedIps) : null;
-            $cleanDomains = $plan['allow_whitelist'] ? $this->normalizeDomainWhitelist($allowedDomains) : null;
 
             $apiKey = ApiKey::create([
                 'user_id'         => $user->id,
@@ -276,29 +294,41 @@ class ApiAccessService
             return ['success' => false, 'message' => $plan['reason'] ?? 'اشتراک API فعال نیست.'];
         }
 
-        $prefix = (string) config('api_access.key_prefix', 'tl_live_');
-        $plainKey = $prefix . bin2hex(random_bytes(24));
-        $apiKey->update([
-            'key_prefix' => substr($plainKey, 0, strlen($prefix) + 6) . '...',
-            'key_hash'   => hash('sha256', $plainKey),
-            'is_active'  => true,
-            'revoked_at' => null,
-        ]);
+        return DB::transaction(function () use ($apiKey) {
+            $locked = ApiKey::where('id', $apiKey->id)->lockForUpdate()->first();
+            if (!$locked) {
+                return ['success' => false, 'message' => 'کلید دسترسی یافت نشد.'];
+            }
+            if ($locked->revoked_at !== null) {
+                return ['success' => false, 'message' => 'کلید لغوشده قابل بازسازی نیست. لطفاً یک کلید جدید بسازید.'];
+            }
+            if (!$locked->is_active) {
+                return ['success' => false, 'message' => 'این کلید توسط مدیریت مسدود شده است و امکان بازسازی آن وجود ندارد.'];
+            }
 
-        return [
-            'success'   => true,
-            'api_key'   => $apiKey,
-            'plain_key' => $plainKey,
-        ];
+            $prefix = (string) config('api_access.key_prefix', 'tl_live_');
+            $plainKey = $prefix . bin2hex(random_bytes(24));
+            $locked->update([
+                'key_prefix' => substr($plainKey, 0, strlen($prefix) + 6) . '...',
+                'key_hash'   => hash('sha256', $plainKey),
+            ]);
+
+            return [
+                'success'   => true,
+                'api_key'   => $locked,
+                'plain_key' => $plainKey,
+            ];
+        });
     }
 
-    public function normalizeIpWhitelist(?string $raw): ?string
+    public function validateAndNormalizeIpWhitelist(?string $raw): array
     {
         $items = ApiKey::parseList($raw);
         if (empty($items)) {
-            return null;
+            return ['ok' => true, 'value' => null, 'invalid' => []];
         }
         $valid = [];
+        $invalid = [];
         foreach ($items as $entry) {
             if (filter_var($entry, FILTER_VALIDATE_IP)) {
                 $valid[] = $entry;
@@ -309,19 +339,25 @@ class ApiAccessService
                 $maxMask = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) ? 128 : 32;
                 if (filter_var($ip, FILTER_VALIDATE_IP) && ctype_digit($mask) && (int) $mask >= 0 && (int) $mask <= $maxMask) {
                     $valid[] = $ip . '/' . (int) $mask;
+                    continue;
                 }
             }
+            $invalid[] = $entry;
         }
-        return empty($valid) ? null : implode("\n", $valid);
+        if (!empty($invalid)) {
+            return ['ok' => false, 'value' => null, 'invalid' => $invalid];
+        }
+        return ['ok' => true, 'value' => implode("\n", $valid), 'invalid' => []];
     }
 
-    public function normalizeDomainWhitelist(?string $raw): ?string
+    public function validateAndNormalizeDomainWhitelist(?string $raw): array
     {
         $items = ApiKey::parseList($raw);
         if (empty($items)) {
-            return null;
+            return ['ok' => true, 'value' => null, 'invalid' => []];
         }
         $valid = [];
+        $invalid = [];
         foreach ($items as $entry) {
             $cleaned = strtolower($entry);
             $cleaned = preg_replace('#^https?://#', '', $cleaned);
@@ -331,13 +367,30 @@ class ApiAccessService
             if (str_starts_with($cleaned, 'www.')) {
                 $cleaned = substr($cleaned, 4);
             }
-            if ($cleaned !== '' && preg_match('/^[a-z0-9][a-z0-9.-]*[a-z0-9]$/', $cleaned)) {
+            if ($cleaned !== '' && str_contains($cleaned, '.') && preg_match('/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/', $cleaned)) {
                 if (!in_array($cleaned, $valid, true)) {
                     $valid[] = $cleaned;
                 }
+            } else {
+                $invalid[] = $entry;
             }
         }
-        return empty($valid) ? null : implode("\n", $valid);
+        if (!empty($invalid)) {
+            return ['ok' => false, 'value' => null, 'invalid' => $invalid];
+        }
+        return ['ok' => true, 'value' => implode("\n", $valid), 'invalid' => []];
+    }
+
+    public function normalizeIpWhitelist(?string $raw): ?string
+    {
+        $res = $this->validateAndNormalizeIpWhitelist($raw);
+        return $res['ok'] ? $res['value'] : null;
+    }
+
+    public function normalizeDomainWhitelist(?string $raw): ?string
+    {
+        $res = $this->validateAndNormalizeDomainWhitelist($raw);
+        return $res['ok'] ? $res['value'] : null;
     }
 
     public function extractApiKeyFromRequest(Request $request): ?string
@@ -456,57 +509,142 @@ class ApiAccessService
         $dailyLimit = max(1, (int) $plan['daily_limit']);
         $today = now('Asia/Tehran')->toDateString();
 
-        // Check daily quota before consuming per-minute slot
-        $todayCount = $this->getTodayUsageCountForKey($apiKey->id, $today);
-        if ($todayCount >= $dailyLimit) {
+        $runQuotaCheck = function () use ($apiKey, $plan, $perMinLimit, $dailyLimit, $today) {
+            $todayCount = $this->getTodayUsageCountForKey($apiKey->id, $today);
+            if ($todayCount >= $dailyLimit) {
+                return [
+                    'ok'      => false,
+                    'status'  => 429,
+                    'message' => 'سقف مجاز درخواست روزانه این کلید API تکمیل شده است.',
+                    'headers' => [
+                        'X-RateLimit-Limit'           => (string) $perMinLimit,
+                        'X-RateLimit-Remaining'       => '0',
+                        'X-RateLimit-Daily-Limit'     => (string) $dailyLimit,
+                        'X-RateLimit-Daily-Remaining' => '0',
+                    ],
+                ];
+            }
+
+            $limiterKey = 'talalive_api_min:' . $apiKey->id;
+            if (RateLimiter::tooManyAttempts($limiterKey, $perMinLimit)) {
+                $retryAfter = max(1, RateLimiter::availableIn($limiterKey));
+                return [
+                    'ok'      => false,
+                    'status'  => 429,
+                    'message' => 'تعداد درخواست‌های شما از سقف مجاز در دقیقه بیشتر شده است.',
+                    'headers' => [
+                        'Retry-After'                 => (string) $retryAfter,
+                        'X-RateLimit-Limit'           => (string) $perMinLimit,
+                        'X-RateLimit-Remaining'       => '0',
+                        'X-RateLimit-Daily-Limit'     => (string) $dailyLimit,
+                        'X-RateLimit-Daily-Remaining' => (string) max(0, $dailyLimit - $todayCount),
+                    ],
+                ];
+            }
+
+            RateLimiter::hit($limiterKey, 60);
+            $remainingMin = max(0, RateLimiter::remaining($limiterKey, $perMinLimit));
+            $newDailyCount = $this->recordUsage($apiKey, $today);
+
+            return [
+                'ok'      => true,
+                'source'  => 'api_key',
+                'api_key' => $apiKey,
+                'plan'    => $plan,
+                'headers' => [
+                    'X-RateLimit-Limit'           => (string) $perMinLimit,
+                    'X-RateLimit-Remaining'       => (string) $remainingMin,
+                    'X-RateLimit-Daily-Limit'     => (string) $dailyLimit,
+                    'X-RateLimit-Daily-Remaining' => (string) max(0, $dailyLimit - $newDailyCount),
+                ],
+            ];
+        };
+
+        try {
+            return Cache::lock('talalive_api_auth_lock:' . $apiKey->id, 5)->block(2, $runQuotaCheck);
+        } catch (\Illuminate\Contracts\Cache\LockTimeoutException $e) {
             return [
                 'ok'      => false,
                 'status'  => 429,
-                'message' => 'سقف مجاز درخواست روزانه این کلید API تکمیل شده است.',
+                'message' => 'تعداد درخواست‌های هم‌زمان این کلید بسیار زیاد است. لحظه‌ای دیگر تلاش کنید.',
                 'headers' => [
-                    'X-RateLimit-Limit'           => (string) $perMinLimit,
-                    'X-RateLimit-Remaining'       => '0',
-                    'X-RateLimit-Daily-Limit'     => (string) $dailyLimit,
-                    'X-RateLimit-Daily-Remaining' => '0',
+                    'Retry-After'       => '1',
+                    'X-RateLimit-Limit' => (string) $perMinLimit,
                 ],
             ];
         }
+    }
 
-        // Per-minute RateLimiter keyed by api_key_id
-        $limiterKey = 'talalive_api_min:' . $apiKey->id;
-        if (RateLimiter::tooManyAttempts($limiterKey, $perMinLimit)) {
-            $retryAfter = max(1, RateLimiter::availableIn($limiterKey));
+    public function consumePreviewQuota(User $user, array $plan): array
+    {
+        $perMinCap = max(1, min(5, (int) ($plan['rate_limit_per_min'] ?? 5)));
+        $dailyCap = max(1, min(50, (int) ($plan['daily_limit'] ?? 50)));
+        $today = now('Asia/Tehran')->toDateString();
+
+        $run = function () use ($user, $perMinCap, $dailyCap, $today) {
+            $dayKey = 'talalive_api_preview_day:' . $user->id . ':' . $today;
+            $minKey = 'talalive_api_preview_min:' . $user->id;
+            $dayUsed = (int) Cache::get($dayKey, 0);
+
+            if ($dayUsed >= $dailyCap) {
+                return [
+                    'ok'      => false,
+                    'status'  => 429,
+                    'message' => 'سقف تست زنده روزانه در پنل تکمیل شده است. برای دریافت نرخ بیشتر از کلید API خود استفاده کنید.',
+                    'headers' => [
+                        'X-RateLimit-Limit'           => (string) $perMinCap,
+                        'X-RateLimit-Remaining'       => '0',
+                        'X-RateLimit-Daily-Limit'     => (string) $dailyCap,
+                        'X-RateLimit-Daily-Remaining' => '0',
+                    ],
+                ];
+            }
+
+            if (RateLimiter::tooManyAttempts($minKey, $perMinCap)) {
+                $retryAfter = max(1, RateLimiter::availableIn($minKey));
+                return [
+                    'ok'      => false,
+                    'status'  => 429,
+                    'message' => 'تعداد تست زنده در دقیقه بیش از حد مجاز است. لطفاً کمی صبر کنید.',
+                    'headers' => [
+                        'Retry-After'                 => (string) $retryAfter,
+                        'X-RateLimit-Limit'           => (string) $perMinCap,
+                        'X-RateLimit-Remaining'       => '0',
+                        'X-RateLimit-Daily-Limit'     => (string) $dailyCap,
+                        'X-RateLimit-Daily-Remaining' => (string) max(0, $dailyCap - $dayUsed),
+                    ],
+                ];
+            }
+
+            RateLimiter::hit($minKey, 60);
+            Cache::add($dayKey, 0, now('Asia/Tehran')->endOfDay());
+            $newDayUsed = (int) Cache::increment($dayKey);
+            if ($newDayUsed <= 0) {
+                $newDayUsed = $dayUsed + 1;
+                Cache::put($dayKey, $newDayUsed, now('Asia/Tehran')->endOfDay());
+            }
+
+            return [
+                'ok'      => true,
+                'headers' => [
+                    'X-RateLimit-Limit'           => (string) $perMinCap,
+                    'X-RateLimit-Remaining'       => (string) max(0, RateLimiter::remaining($minKey, $perMinCap)),
+                    'X-RateLimit-Daily-Limit'     => (string) $dailyCap,
+                    'X-RateLimit-Daily-Remaining' => (string) max(0, $dailyCap - $newDayUsed),
+                ],
+            ];
+        };
+
+        try {
+            return Cache::lock('talalive_api_preview_lock:' . $user->id, 5)->block(2, $run);
+        } catch (\Illuminate\Contracts\Cache\LockTimeoutException $e) {
             return [
                 'ok'      => false,
                 'status'  => 429,
-                'message' => 'تعداد درخواست‌های شما از سقف مجاز در دقیقه بیشتر شده است.',
-                'headers' => [
-                    'Retry-After'                 => (string) $retryAfter,
-                    'X-RateLimit-Limit'           => (string) $perMinLimit,
-                    'X-RateLimit-Remaining'       => '0',
-                    'X-RateLimit-Daily-Limit'     => (string) $dailyLimit,
-                    'X-RateLimit-Daily-Remaining' => (string) max(0, $dailyLimit - $todayCount),
-                ],
+                'message' => 'لطفاً لحظه‌ای صبر کرده و دوباره تست کنید.',
+                'headers' => ['Retry-After' => '1'],
             ];
         }
-
-        RateLimiter::hit($limiterKey, 60);
-        $remainingMin = max(0, RateLimiter::remaining($limiterKey, $perMinLimit));
-
-        $newDailyCount = $this->recordUsage($apiKey, $today);
-
-        return [
-            'ok'      => true,
-            'source'  => 'api_key',
-            'api_key' => $apiKey,
-            'plan'    => $plan,
-            'headers' => [
-                'X-RateLimit-Limit'           => (string) $perMinLimit,
-                'X-RateLimit-Remaining'       => (string) $remainingMin,
-                'X-RateLimit-Daily-Limit'     => (string) $dailyLimit,
-                'X-RateLimit-Daily-Remaining' => (string) max(0, $dailyLimit - $newDailyCount),
-            ],
-        ];
     }
 
     public function getTodayUsageCountForKey(int $apiKeyId, ?string $date = null): int

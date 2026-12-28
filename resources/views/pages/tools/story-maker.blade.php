@@ -59,7 +59,7 @@
           "name": "آیا برای ساخت استوری نرخ روز طلا باید ثبت‌نام کرد؟",
           "acceptedAnswer": {
             "@@type": "Answer",
-            "text": "خیر. این ابزار کاملاً رایگان و بدون نیاز به ثبت‌نام است. کافی است نام گالری، لوگو و آیتم‌های دلخواه را تنظیم کنید و خروجی باکیفیت PNG را دانلود نمایید."
+            "text": "برای وارد کردن دستی نرخ‌ها نیازی به ثبت‌نام نیست و ابزار رایگان است. برای پر شدن خودکار نرخ‌های زنده بازار، ورود به حساب کاربری طلالایو الزامی است."
           }
         },
         {
@@ -75,7 +75,7 @@
           "name": "آیا می‌توان قیمت‌ها را مطابق نرخ اتحادیه شهر یا فرمول مغازه ویرایش کرد؟",
           "acceptedAnswer": {
             "@@type": "Answer",
-            "text": "بله. نرخ‌های زنده بازار به‌صورت خودکار پر می‌شوند، اما کنار هر ردیف می‌توانید عدد را دستی ویرایش کنید یا با یک کلیک به نرخ زنده بازنشانی نمایید."
+            "text": "بله. پس از ورود به حساب طلالایو، نرخ‌های زنده بازار به‌صورت خودکار پر می‌شوند و برای مهمانان نیز امکان وارد کردن دستی نرخ کنار هر ردیف فراهم است."
           }
         },
         {
@@ -132,7 +132,7 @@
     <header class="relative z-10 text-center space-y-4 max-w-3xl mx-auto">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full tl-glass-badge text-amber-800 dark:text-amber-300 text-xs font-bold">
             @include('partials.ui-icon', ['name' => 'gem', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400'])
-            <span>ابزار رایگان و بدون نیاز به ثبت‌نام · پردازش کامل داخل مرورگر</span>
+            <span>پردازش کامل داخل مرورگر · نرخ دستی رایگان، نرخ زنده ویژه اعضا</span>
         </div>
         <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black text-stone-900 dark:text-stone-50 leading-tight">
             عکس‌ساز استوری نرخ روز طلا با نام گالری
@@ -357,7 +357,7 @@
                     <span class="text-stone-400 group-open:rotate-180 transition-transform">@include('partials.ui-icon', ['name' => 'chevron-down', 'class' => 'w-5 h-5'])</span>
                 </summary>
                 <p class="pt-3 mt-3 border-t border-stone-100 dark:border-stone-800 text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                    خیر. ساخت و دانلود استوری نرخ روز طلا کاملاً رایگان است و نیازی به ساخت حساب کاربری ندارد.
+                    برای وارد کردن دستی قیمت‌ها و ساخت استوری نیازی به ثبت‌نام نیست. برای دریافت خودکار نرخ‌های زنده بازار، وارد حساب کاربری طلالایو شوید.
                 </p>
             </details>
             <details class="group bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-5">

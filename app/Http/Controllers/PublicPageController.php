@@ -407,69 +407,6 @@ class PublicPageController extends Controller
         return (bool) $user->is_approved && !$user->isExpired();
     }
 
-    protected function hasValidRateApiToken(Request $request): bool
-    {
-        $rawCron = $request->query('token') ?? $request->header('X-Cron-Token');
-        $cronToken = is_string($rawCron) ? $rawCron : '';
-        $expectedCron = (string) (config('services.cron.token') ?? '');
-        if ($expectedCron !== '' && $cronToken !== '' && hash_equals($expectedCron, $cronToken)) {
-            return true;
-        }
-
-        if ($this->hasLiveRateAccess()) {
-            return true;
-        }
-
-        $candidates = [
-            $request->query('key'),
-            $request->query('device_token'),
-            $request->cookie('display_token'),
-            $request->header('X-Display-Token'),
-            $request->header('X-Device-Token'),
-        ];
-
-        $tokens = [];
-        foreach ($candidates as $raw) {
-            if (is_string($raw)) {
-                $trimmed = trim($raw);
-                if ($trimmed !== '' && !in_array($trimmed, $tokens, true)) {
-                    $tokens[] = $trimmed;
-                }
-            }
-        }
-
-        if (empty($tokens)) {
-            return false;
-        }
-
-        $activeUser = \App\Models\User::whereIn('display_token', $tokens)->first();
-        if ($activeUser && ($activeUser->is_super_admin || ($activeUser->is_approved && !$activeUser->isExpired()))) {
-            return true;
-        }
-
-        try {
-            if (Schema::hasTable('tv_devices')) {
-                $userIds = \App\Models\TvDevice::whereNull('revoked_at')
-                    ->whereIn('device_token', $tokens)
-                    ->pluck('user_id')
-                    ->unique()
-                    ->all();
-                if (!empty($userIds)) {
-                    $users = \App\Models\User::whereIn('id', $userIds)->get();
-                    foreach ($users as $u) {
-                        if ($u->is_super_admin || ($u->is_approved && !$u->isExpired())) {
-                            return true;
-                        }
-                    }
-                }
-            }
-        } catch (\Throwable $e) {
-            \Log::warning('Public rate API token check error: ' . $e->getMessage());
-        }
-
-        return false;
-    }
-
     protected function getEmptyRatesData(): array
     {
         return [

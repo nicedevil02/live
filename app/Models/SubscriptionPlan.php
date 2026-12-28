@@ -114,6 +114,10 @@ class SubscriptionPlan extends Model
      */
     public function getDescriptionAttribute(): ?string
     {
+        if ($this->isApiPlan()) {
+            return 'دسترسی وب‌سرویس نرخ خام بازار (طلا، سکه، مثقال، انس جهانی و تتر) با کلید اختصاصی و سقف درخواست مطابق پلن.';
+        }
+
         return 'دسترسی کامل به مظنه لحظه‌ای، فرمول محاسبه سود و اتصال به تلویزیون هوشمند.';
     }
 }

@@ -156,17 +156,29 @@ class TransactionController extends Controller
                 $expiryAfter = $user->expires_at;
             }
 
+            $planPrice = (int) $plan->price;
+            $paidAmount = (int) $request->amount;
+            $discountAmount = max(0, $planPrice - $paidAmount);
+            $meta = ['recorded_by' => Auth::user()->name ?? 'مدیر سامانه'];
+            if ($isApiPlan && $discountAmount > 0) {
+                $annualPct = app(\App\Services\ApiAccessService::class)->getAnnualBoardDiscountPercent($user);
+                if ($annualPct > 0) {
+                    $meta['annual_discount_percent'] = $annualPct;
+                    $meta['annual_discount_amount'] = min($discountAmount, (int) round(($planPrice * $annualPct) / 100));
+                }
+            }
+
             $payment = Payment::create([
                 'invoice_no'         => Payment::generateInvoiceNo(),
                 'user_id'            => $user->id,
                 'plan_id'            => $plan->id,
                 'plan_name'          => $plan->name,
-                'plan_price'         => (int) $plan->price,
+                'plan_price'         => $planPrice,
                 'plan_duration_days' => (int) $plan->duration_days,
                 'product_type'       => $isApiPlan ? 'api' : 'board',
                 'api_tier'           => $apiTier,
-                'amount'             => (int) $request->amount,
-                'discount_amount'    => 0,
+                'amount'             => $paidAmount,
+                'discount_amount'    => $discountAmount,
                 'gateway'            => 'manual',
                 'reference_id'       => trim((string) $request->reference_id),
                 'status'             => 'paid',
@@ -174,6 +186,7 @@ class TransactionController extends Controller
                 'expires_at_after'   => $expiryAfter,
                 'ip_address'         => $request->ip(),
                 'description'        => $request->description ?: "ثبت دستی کارت‌به‌کارت توسط مدیریت برای {$plan->name}",
+                'metadata'           => $meta,
             ]);
 
             AuditLog::create([
@@ -200,6 +213,7 @@ class TransactionController extends Controller
                 'amount'       => (int) $payment->amount,
                 'reference_id' => (string) $payment->reference_id,
                 'expiry'       => User::toJalali($expiryAfter, false),
+                'is_api'       => $isApiPlan,
             ];
         });
 
@@ -209,13 +223,15 @@ class TransactionController extends Controller
                 $result['plan_name'],
                 $result['amount'],
                 $result['reference_id'],
-                $result['expiry']
+                $result['expiry'],
+                !empty($result['is_api'])
             );
         } catch (\Throwable $e) {
             Log::warning('SMS log error on storeManual: ' . $e->getMessage());
         }
 
-        return back()->with('success', "پرداخت کارت‌به‌کارت با شماره فاکتور {$result['invoice_no']} ثبت و اعتبار تابلوی کاربر تمدید شد.");
+        $targetLabel = !empty($result['is_api']) ? 'وب‌سرویس (API)' : 'تابلوی';
+        return back()->with('success', "پرداخت کارت‌به‌کارت با شماره فاکتور {$result['invoice_no']} ثبت و اعتبار {$targetLabel} کاربر تمدید شد.");
     }
 
     /**
@@ -372,6 +388,7 @@ class TransactionController extends Controller
                 'amount'       => (int) $locked->amount,
                 'reference_id' => $locked->reference_id ?: $locked->invoice_no,
                 'expiry'       => User::toJalali($expiryAfter, false),
+                'is_api'       => $isApiPayment,
             ];
         });
 
@@ -385,7 +402,8 @@ class TransactionController extends Controller
                 $outcome['plan_name'],
                 $outcome['amount'],
                 $outcome['reference_id'],
-                $outcome['expiry']
+                $outcome['expiry'],
+                !empty($outcome['is_api'])
             );
         } catch (\Throwable $e) {
             Log::warning('SMS log error on approvePayment: ' . $e->getMessage());

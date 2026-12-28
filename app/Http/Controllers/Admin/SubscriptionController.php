@@ -778,7 +778,7 @@ class SubscriptionController extends Controller
 
         if (!$verifyResult['success']) {
             if (!empty($verifyResult['skip_fail_update'])) {
-                $failTarget = Auth::check() ? 'admin.subscription.index' : 'admin.login';
+                $failTarget = Auth::check() ? ($payment->isApiPayment() ? 'admin.api.index' : 'admin.subscription.index') : 'admin.login';
                 $msg = ($verifyResult['message'] ?? 'درخواست تأیید پرداخت معتبر نمی‌باشد.')
                     . " (شماره فاکتور: {$payment->invoice_no}) | در صورت کسر وجه، وضعیت پرداخت ظرف چند دقیقه آینده به‌صورت خودکار استعلام و فعال خواهد شد.";
                 return redirect()->route($failTarget)->with('error', $msg);
@@ -808,7 +808,7 @@ class SubscriptionController extends Controller
                     ->with('success', 'این تراکنش قبلاً با موفقیت پرداخت و تأیید گردیده است. جهت مشاهده فاکتور وارد حساب کاربری خود شوید.');
             }
 
-            $failTarget = Auth::check() ? 'admin.subscription.index' : 'admin.login';
+            $failTarget = Auth::check() ? ($payment->isApiPayment() ? 'admin.api.index' : 'admin.subscription.index') : 'admin.login';
             return redirect()->route($failTarget)
                 ->with('error', $verifyResult['message'] ?? 'پرداخت انجام نشد یا توسط شما لغو گردید.');
         }

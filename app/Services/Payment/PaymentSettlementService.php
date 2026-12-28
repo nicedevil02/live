@@ -161,7 +161,8 @@ class PaymentSettlementService
                     $n['plan_name'],
                     $n['amount'],
                     $n['reference_id'],
-                    $n['shamsi_expiry']
+                    $n['shamsi_expiry'],
+                    !empty($n['is_api'])
                 );
                 $this->smsService->notifyAdminPayment(
                     $n['user_name'],

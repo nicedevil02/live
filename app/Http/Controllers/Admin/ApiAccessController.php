@@ -179,10 +179,37 @@ class ApiAccessController extends Controller
         ]);
 
         $plan = $this->apiAccessService->resolveEffectivePlan($apiKey->user ?? $user);
-        $apiKey->update([
-            'name'            => mb_substr(trim($validated['name']), 0, 80, 'UTF-8'),
-            'allowed_ips'     => !empty($plan['allow_whitelist']) ? $this->apiAccessService->normalizeIpWhitelist($validated['allowed_ips'] ?? null) : null,
-            'allowed_domains' => !empty($plan['allow_whitelist']) ? $this->apiAccessService->normalizeDomainWhitelist($validated['allowed_domains'] ?? null) : null,
+        $updates = [
+            'name' => mb_substr(trim($validated['name']), 0, 80, 'UTF-8'),
+        ];
+
+        if (!empty($plan['allow_whitelist'])) {
+            $ipCheck = $this->apiAccessService->validateAndNormalizeIpWhitelist($validated['allowed_ips'] ?? null);
+            if (!$ipCheck['ok']) {
+                return back()->withInput()->with('error', 'مقدار لیست IP/CIDR نامعتبر است: ' . implode(', ', $ipCheck['invalid']));
+            }
+            $domainCheck = $this->apiAccessService->validateAndNormalizeDomainWhitelist($validated['allowed_domains'] ?? null);
+            if (!$domainCheck['ok']) {
+                return back()->withInput()->with('error', 'مقدار لیست دامنه‌های مجاز نامعتبر است: ' . implode(', ', $domainCheck['invalid']));
+            }
+            $updates['allowed_ips'] = $ipCheck['value'];
+            $updates['allowed_domains'] = $domainCheck['value'];
+        }
+
+        $apiKey->update($updates);
+
+        AuditLog::create([
+            'id'          => 'apikeyu-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
+            'actor'       => $user->name ?? $user->phone ?? 'کاربر',
+            'action'      => 'api_key_updated',
+            'entity_type' => 'api_key',
+            'entity_id'   => (string) $apiKey->id,
+            'payload'     => [
+                'name'            => $apiKey->name,
+                'allowed_ips'     => $apiKey->allowed_ips,
+                'allowed_domains' => $apiKey->allowed_domains,
+            ],
+            'created_at'  => now(),
         ]);
 
         return back()->with('success', 'تنظیمات کلید دسترسی ذخیره شد.');
@@ -223,6 +250,10 @@ class ApiAccessController extends Controller
             abort(403, 'شما دسترسی به لغو این کلید را ندارید.');
         }
 
+        if ($apiKey->revoked_at !== null) {
+            return back()->with('error', 'این کلید قبلاً لغو شده است.');
+        }
+
         $apiKey->update([
             'is_active'  => false,
             'revoked_at' => now(),
@@ -253,6 +284,14 @@ class ApiAccessController extends Controller
             ], 403, ['Cache-Control' => 'no-store'], JSON_UNESCAPED_UNICODE);
         }
 
+        $quota = $this->apiAccessService->consumePreviewQuota($user, $plan);
+        if (empty($quota['ok'])) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => $quota['message'] ?? 'سقف درخواست تست زنده تکمیل شده است.',
+            ], (int) ($quota['status'] ?? 429), array_merge(['Cache-Control' => 'no-store'], $quota['headers'] ?? []), JSON_UNESCAPED_UNICODE);
+        }
+
         $payload = $this->apiAccessService->getRawMarketPayload();
         $payload['preview_meta'] = [
             'tier'               => $plan['tier'],
@@ -260,7 +299,7 @@ class ApiAccessController extends Controller
             'daily_limit'        => $plan['daily_limit'],
         ];
 
-        return response()->json($payload, 200, ['Cache-Control' => 'private, no-store'], JSON_UNESCAPED_UNICODE);
+        return response()->json($payload, 200, array_merge(['Cache-Control' => 'private, no-store'], $quota['headers'] ?? []), JSON_UNESCAPED_UNICODE);
     }
 
     /**
@@ -348,6 +387,20 @@ class ApiAccessController extends Controller
 
         $apiKey->update(['is_active' => !$apiKey->is_active]);
         $label = $apiKey->is_active ? 'فعال' : 'مسدود';
+
+        AuditLog::create([
+            'id'          => 'apikeyt-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
+            'actor'       => Auth::user()->name ?? 'مدیر سامانه',
+            'action'      => 'admin_api_key_toggled',
+            'entity_type' => 'api_key',
+            'entity_id'   => (string) $apiKey->id,
+            'payload'     => [
+                'prefix'    => $apiKey->key_prefix,
+                'owner_id'  => $apiKey->user_id,
+                'is_active' => (bool) $apiKey->is_active,
+            ],
+            'created_at'  => now(),
+        ]);
 
         return back()->with('success', "کلید {$apiKey->key_prefix} {$label} شد.");
     }

@@ -47,6 +47,14 @@
     $maxDailyCount = max(1, (int) collect($usageSeries)->max('count'));
     $newlyCreatedKey = session('newly_created_api_key');
     $newlyCreatedKeyName = session('newly_created_api_key_name');
+    $oldPlanId = (int) old('plan_id', 0);
+    $restoreCardTab = !$onlineGatewaysEnabled
+        || $errors->has('receipt_image')
+        || $errors->has('accept_terms')
+        || $errors->has('card_pan')
+        || $errors->has('reference_id')
+        || old('reference_id') !== null
+        || old('card_pan') !== null;
 @endphp
 
 <div x-data="apiAccessPage()" class="max-w-5xl mx-auto space-y-5 pb-12">
@@ -199,7 +207,7 @@
                     {{ $planInfo['reason'] ?? 'برای ساخت کلید API ابتدا یکی از پلن‌های پایه یا حرفه‌ای را فعال کنید.' }}
                 </div>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-                    مشترکین دارای اشتراک سالانه فعال تابلو، علاوه بر دسترسی محدود هدیه (۵ درخواست در دقیقه)، از ۲۰٪ تخفیف خودکار روی تمام پلن‌های API بهره‌مند می‌شوند.
+                    کاربرانی که اشتراک سالانه فعال تابلوی تلویزیون دارند، علاوه بر دسترسی محدود هدیه (۵ درخواست در دقیقه)، از ۲۰٪ تخفیف خودکار روی تمام پلن‌های API بهره‌مند می‌شوند.
                 </p>
                 <a href="#api-plans" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition-colors">
                     <span>مشاهده پلن‌ها و قیمت</span>
@@ -218,6 +226,7 @@
                             <input id="newKeyName"
                                    type="text"
                                    name="name"
+                                   value="{{ old('name') }}"
                                    required
                                    maxlength="80"
                                    placeholder="مثلاً: سایت اصلی فروشگاه"
@@ -230,6 +239,7 @@
                                 <input id="newKeyIps"
                                        type="text"
                                        name="allowed_ips"
+                                       value="{{ old('allowed_ips') }}"
                                        dir="ltr"
                                        placeholder="185.10.20.30, 10.0.0.0/24"
                                        class="w-full font-mono px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-amber-500">
@@ -239,6 +249,7 @@
                                 <input id="newKeyDomains"
                                        type="text"
                                        name="allowed_domains"
+                                       value="{{ old('allowed_domains') }}"
                                        dir="ltr"
                                        placeholder="example.ir, shop.example.ir"
                                        class="w-full font-mono px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-amber-500">
@@ -255,7 +266,7 @@
                     @if(!empty($planInfo['allow_whitelist']))
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
                             <span class="text-[10px] text-slate-500 dark:text-slate-400">
-                                خالی گذاشتن IP و دامنه به معنی مجاز بودن درخواست از همه مبدأها است. برای امنیت سرورهای خود، IP ثابت سرور را ثبت کنید.
+                                خالی گذاشتن IP و دامنه به معنی مجاز بودن همه مبدأها است. محدودیت دامنه برای مرورگرها اعمال می‌شود؛ برای اتصال سروربه‌سرور حتماً IP ثابت سرور را ثبت کنید.
                             </span>
                             <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition-colors cursor-pointer shrink-0">
                                 ایجاد کلید دسترسی
@@ -550,7 +561,7 @@
                 @if($onlineGatewaysEnabled)
                     <form action="{{ route('admin.subscription.review') }}" method="GET" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <input type="hidden" name="plan_id" :value="selectedPlan ? selectedPlan.id : ''">
-                        <input type="hidden" name="coupon_code" :value="appliedCouponCode">
+                        <input type="hidden" name="coupon_code" :value="appliedCouponCode || inputCouponCode.trim()">
                         <p class="text-[11px] text-slate-500 dark:text-slate-400">
                             در صفحه بعد پیش‌فاکتور نهایی و قوانین را بررسی کرده و به درگاه امن زیبال منتقل می‌شوید.
                         </p>
@@ -589,7 +600,7 @@
                       class="space-y-3">
                     @csrf
                     <input type="hidden" name="plan_id" :value="selectedPlan ? selectedPlan.id : ''">
-                    <input type="hidden" name="coupon_code" :value="appliedCouponCode">
+                    <input type="hidden" name="coupon_code" :value="appliedCouponCode || inputCouponCode.trim()">
 
                     <div>
                         <input type="file" name="receipt_image" id="api_receipt_file_input" accept="image/*,application/pdf" @change="handleFileChange($event)" class="hidden">
@@ -603,11 +614,11 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">شماره پیگیری (اختیاری)</label>
-                            <input type="text" name="reference_id" dir="ltr" placeholder="123456" class="w-full font-mono text-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                            <input type="text" name="reference_id" value="{{ old('reference_id') }}" dir="ltr" placeholder="123456" class="w-full font-mono text-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">۴ رقم آخر کارت شما (اختیاری)</label>
-                            <input type="text" name="card_pan" maxlength="4" dir="ltr" placeholder="6037" class="w-full font-mono text-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                            <input type="text" name="card_pan" value="{{ old('card_pan') }}" maxlength="4" dir="ltr" placeholder="6037" class="w-full font-mono text-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
                         </div>
                     </div>
 
@@ -772,11 +783,12 @@ function apiAccessPage() {
         annualDiscountPercent: {{ (int) $annualDiscountPercent }},
         selectedTier: @js($defaultTier),
         selectedPlan: @json($defaultPlanObj),
-        paymentMethod: '{{ $onlineGatewaysEnabled ? "online" : "card" }}',
+        oldPlanId: {{ (int) $oldPlanId }},
+        paymentMethod: '{{ $restoreCardTab ? "card" : "online" }}',
         editingKeyId: null,
         copiedTag: '',
 
-        inputCouponCode: '',
+        inputCouponCode: @js((string) old('coupon_code', '')),
         appliedCouponCode: '',
         couponDiscountAmount: 0,
         couponApplied: false,
@@ -797,6 +809,20 @@ function apiAccessPage() {
         testStatusText: '',
 
         init() {
+            if (this.oldPlanId > 0) {
+                const basicMatch = this.basicPlans.find(p => p.id === this.oldPlanId);
+                const proMatch = this.proPlans.find(p => p.id === this.oldPlanId);
+                if (proMatch) {
+                    this.selectedTier = 'pro';
+                    this.selectedPlan = proMatch;
+                } else if (basicMatch) {
+                    this.selectedTier = 'basic';
+                    this.selectedPlan = basicMatch;
+                }
+            }
+            if (this.inputCouponCode && this.inputCouponCode.trim() !== '') {
+                this.applyCoupon(true);
+            }
             this.$nextTick(() => {
                 if (window.lucide) { window.lucide.createIcons(); }
             });
@@ -930,6 +956,22 @@ function apiAccessPage() {
                         method: this.paymentMethod === 'online' ? 'online' : 'card'
                     })
                 });
+                if (res.status === 419) {
+                    this.couponSuccess = false;
+                    this.couponMessage = 'نشست صفحه منقضی شده است؛ لطفاً صفحه را یک بار رفرش کنید.';
+                    return;
+                }
+                if (res.status === 429) {
+                    this.couponSuccess = false;
+                    this.couponMessage = 'تعداد بررسی کد تخفیف زیاد است؛ لحظه‌ای دیگر تلاش کنید.';
+                    return;
+                }
+                const ct = res.headers.get('content-type') || '';
+                if (!ct.includes('application/json')) {
+                    this.couponSuccess = false;
+                    this.couponMessage = 'پاسخ نامعتبر از سرور دریافت شد. لطفاً صفحه را رفرش کنید.';
+                    return;
+                }
                 const data = await res.json();
                 if (data.success) {
                     const annualDisc = Number(data.annual_discount_amount || 0);
@@ -973,11 +1015,28 @@ function apiAccessPage() {
                         'Accept': 'application/json'
                     }
                 });
+                if (res.status === 419) {
+                    this.testOk = false;
+                    this.testStatusText = 'نشست صفحه منقضی شده است؛ لطفاً صفحه را رفرش کنید.';
+                    this.testResult = '';
+                    return;
+                }
+                const ct = res.headers.get('content-type') || '';
+                if (!ct.includes('application/json')) {
+                    this.testOk = false;
+                    this.testStatusText = `پاسخ غیرمنتظره از سرور (HTTP ${res.status})`;
+                    this.testResult = '';
+                    return;
+                }
                 const data = await res.json();
                 this.testOk = res.ok;
-                this.testStatusText = res.ok
-                    ? `پاسخ موفق (HTTP ${res.status})`
-                    : `عدم دسترسی (HTTP ${res.status}): ${data.message || 'خطا'}`;
+                if (res.status === 429) {
+                    this.testStatusText = `محدودیت سرعت (HTTP 429): ${data.message || 'تعداد تست بیش از حد مجاز است.'}`;
+                } else {
+                    this.testStatusText = res.ok
+                        ? `پاسخ موفق (HTTP ${res.status})`
+                        : `عدم دسترسی (HTTP ${res.status}): ${data.message || 'خطا'}`;
+                }
                 this.testResult = JSON.stringify(data, null, 2);
             } catch (e) {
                 this.testOk = false;

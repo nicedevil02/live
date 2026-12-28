@@ -111,6 +111,6 @@ Route::get('/public/cron/expiry-reminders', function () {
     }
 })->middleware('throttle:10,1');
 
-// وب‌سرویس RESTful نرخ لحظه‌ای طلا، سکه و ارز (محافظت‌شده با احراز هویت)
-Route::get('/v1/rates', [\App\Http\Controllers\PublicPageController::class, 'apiRates'])->middleware('throttle:60,1');
+// وب‌سرویس RESTful نرخ لحظه‌ای طلا، سکه و ارز (محافظت‌شده با احراز هویت کلید API)
+Route::get('/v1/rates', [\App\Http\Controllers\PublicPageController::class, 'apiRates'])->middleware('throttle:180,1');
 

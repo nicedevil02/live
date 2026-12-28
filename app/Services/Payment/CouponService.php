@@ -11,7 +11,7 @@ class CouponService
     /**
      * اعتبارسنجی و محاسبه تخفیف
      */
-    public function applyCoupon(string $code, int $amount, ?User $user = null, bool $forOnlineGateway = false): array
+    public function applyCoupon(string $code, int $amount, ?User $user = null, bool $forOnlineGateway = false, string $productType = 'board'): array
     {
         $code = trim(strtoupper($code));
         $coupon = Coupon::where('code', $code)->first();
@@ -23,8 +23,14 @@ class CouponService
             ];
         }
 
-        // بررسی محدودیت اختصاصی کد تخفیف افتتاحیه ۷۲ ساعت اول ثبت‌نام
+        // بررسی محدودیت اختصاصی کد تخفیف افتتاحیه ۷۲ ساعت اول ثبت‌نام (فقط برای اشتراک تابلو)
         if ($code === 'WELCOME72' || $code === 'WELCOME48') {
+            if ($productType !== 'board') {
+                return [
+                    'success' => false,
+                    'message' => 'این کد تخفیف فقط ویژه خرید اشتراک سالانه تابلوی تلویزیون است.',
+                ];
+            }
             if (!$user || !$user->isEligibleForWelcomeOffer()) {
                 return [
                     'success' => false,

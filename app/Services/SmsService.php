@@ -25,7 +25,7 @@ class SmsService
 
     public function __construct()
     {
-        $this->token      = (string) config('services.s_api.token', 'YHXBYFzp8RGLVUgspjKKtwrm/h4WkEKr2zRHnmv2t3auZQKdvKmz4hdD6H8WwQoYYg6ONc9bEO6pMf5rnLoo4y1d5G3uFr1FmOUs+kzq0Os=');
+        $this->token      = (string) config('services.s_api.token', '');
         $this->endpoint   = (string) config('services.s_api.endpoint', 'https://s.api.ir/api/sw1/SmsOTP');
         $this->template   = (int) config('services.s_api.template', 1);
         $this->adminPhone = (string) config('services.s_api.admin_phone', '09001114025');
@@ -329,8 +329,7 @@ class SmsService
         }
 
         try {
-            $response = Http::withoutVerifying()
-                ->withHeaders([
+            $response = Http::withHeaders([
                     'Content-Type'  => 'application/json',
                     'Authorization' => 'Bearer ' . $this->token,
                     'Accept'        => 'application/json',
@@ -344,9 +343,9 @@ class SmsService
             $isSuccess = $response->successful() && !empty($result['success']);
 
             $this->logSms('otp_s_api_ir', $mobile, [
-                'status'   => $isSuccess ? 'success' : 'failed',
-                'code'     => $code,
-                'response' => $result,
+                'status'      => $isSuccess ? 'success' : 'failed',
+                'code_masked' => str_repeat('*', strlen((string) $code)),
+                'response'    => $result,
             ]);
 
             if ($isSuccess) {
@@ -507,7 +506,7 @@ class SmsService
     /**
      * ارسال پیامک تأیید پرداخت و تمدید اشتراک به طلافروش از طریق SMS.ir
      */
-    public function sendPaymentSuccess(string $mobile, string $planName, int $amount, string $refId, string $expiryDate): bool
+    public function sendPaymentSuccess(string $mobile, string $planName, int $amount, string $refId, string $expiryDate, bool $isApi = false): bool
     {
         $mobile = self::normalizeMobile($mobile);
         if (empty($mobile)) {
@@ -538,7 +537,8 @@ class SmsService
 
         if ($this->canSendSmsirText()) {
             try {
-                $text = "طلافروش گرامی، پرداخت {$amountFormatted} تومان بابت {$planName} با پیگیری {$refId} انجام شد. اعتبار تابلوی شما تا {$expiryDate} فعال است. طلالایو";
+                $serviceLabel = $isApi ? 'وب‌سرویس (API)' : 'تابلو';
+                $text = "طلافروش گرامی، پرداخت {$amountFormatted} تومان بابت {$planName} با پیگیری {$refId} انجام شد. اعتبار {$serviceLabel} شما تا {$expiryDate} فعال است. طلالایو";
                 $res = $this->sendSmsirBulk($mobile, $text, 'payment_success_sms');
                 return !empty($res['success']);
             } catch (\Throwable $e) {
