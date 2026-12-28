@@ -46,10 +46,12 @@ return [
     ],
 
     's_api' => [
-        'token'       => env('S_API_TOKEN', 'YHXBYFzp8RGLVUgspjKKtwrm/h4WkEKr2zRHnmv2t3auZQKdvKmz4hdD6H8WwQoYYg6ONc9bEO6pMf5rnLoo4y1d5G3uFr1FmOUs+kzq0Os='),
-        'endpoint'    => env('S_API_ENDPOINT', 'https://s.api.ir/api/sw1/SmsOTP'),
-        'template'    => (int) env('S_API_TEMPLATE', 1),
-        'admin_phone' => env('ADMIN_PHONE', '09001114025'),
+        'token'             => env('S_API_TOKEN', 'YHXBYFzp8RGLVUgspjKKtwrm/h4WkEKr2zRHnmv2t3auZQKdvKmz4hdD6H8WwQoYYg6ONc9bEO6pMf5rnLoo4y1d5G3uFr1FmOUs+kzq0Os='),
+        'endpoint'          => env('S_API_ENDPOINT', 'https://s.api.ir/api/sw1/SmsOTP'),
+        'call_endpoint'     => env('S_API_CALL_ENDPOINT', 'https://s.api.ir/api/sw1/CallOTP'),
+        'call_alt_endpoint' => env('S_API_CALL_ALT_ENDPOINT', 'https://s.api.ir/api/sw1/CallOTPalt'),
+        'template'          => (int) env('S_API_TEMPLATE', 1),
+        'admin_phone'       => env('ADMIN_PHONE', '09001114025'),
     ],
 
     'zarinpal' => [

@@ -142,7 +142,10 @@ function logsPage(initialLogs) {
                 admin_payment_notification: 'خرید اشتراک جدید',
                 payment_success_sms: 'پیامک تایید پرداخت',
                 customer_welcome_event: 'خوش‌آمدگویی ثبت‌نام',
+                otp_ippanel: 'ارسال کد تایید (IPPanel)',
                 otp_s_api_ir: 'ارسال کد تایید پیامکی',
+                otp_call_s_api_ir: 'ارسال کد تایید صوتی',
+                otp_call_alt_s_api_ir: 'ارسال کد تایید صوتی (پشتیبان)',
             };
             return labels[action] || action;
         },

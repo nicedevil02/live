@@ -305,21 +305,29 @@
                         </div>
 
                         <button type="button"
-                                @click="sendRegOtp()"
+                                @click="sendRegOtp('sms')"
                                 :disabled="isSendingRegOtp"
                                 class="w-full min-h-12 rounded-xl tl-btn-bullion font-bold text-sm sm:text-base cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2">
-                            <span x-text="isSendingRegOtp ? 'در حال ارسال کد پیامکی...' : 'دریافت کد تأیید پیامکی'"></span>
-                            <span x-show="!isSendingRegOtp">
+                            <span x-text="isSendingRegOtp && sendingRegChannel === 'sms' ? 'در حال ارسال کد پیامکی...' : 'دریافت کد تأیید پیامکی'"></span>
+                            <span x-show="!(isSendingRegOtp && sendingRegChannel === 'sms')">
                                 @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-4 h-4'])
                             </span>
                         </button>
+
+                        <button type="button"
+                                @click="sendRegOtp('call')"
+                                :disabled="isSendingRegOtp"
+                                class="w-full min-h-10 rounded-xl tl-neu-btn text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-300 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 transition-colors">
+                            @include('partials.ui-icon', ['name' => 'phone', 'class' => 'w-4 h-4 shrink-0'])
+                            <span x-text="isSendingRegOtp && sendingRegChannel === 'call' ? 'در حال برقراری تماس صوتی...' : 'پیامک نمی‌رسد؟ دریافت کد با تماس صوتی'"></span>
+                        </button>
                     </div>
 
-                    {{-- وضعیت ۱-ب: ورود کد ۵ رقمی پیامک‌شده --}}
+                    {{-- وضعیت ۱-ب: ورود کد ۵ رقمی ارسال‌شده --}}
                     <div x-show="regOtpSent" x-cloak class="space-y-4 pt-1">
                         <div class="flex items-center justify-between tl-neu-inset rounded-xl px-3.5 py-2.5 text-xs">
                             <div class="flex items-center gap-1.5 text-stone-700 dark:text-stone-300">
-                                <span>کد پیامک‌شده به</span>
+                                <span x-text="regOtpChannel === 'call' ? 'کد اعلام‌شده در تماس با' : 'کد پیامک‌شده به'"></span>
                                 <strong class="font-mono text-stone-900 dark:text-white text-sm tabular-nums" dir="ltr" x-text="regPhone"></strong>
                             </div>
                             <button type="button" @click="editRegPhone()"
@@ -329,17 +337,11 @@
                         </div>
 
                         <div class="space-y-2">
-                            <div class="flex items-center justify-between">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
                                 <label for="regOtpInput" class="block text-xs sm:text-sm font-semibold text-amber-800 dark:text-amber-300">
                                     کد تأیید ۵ رقمی
                                 </label>
-                                <button type="button"
-                                        @click="sendRegOtp()"
-                                        :disabled="regCountdown > 0 || isSendingRegOtp"
-                                        :class="regCountdown > 0 ? 'text-stone-400 cursor-not-allowed' : 'text-amber-700 dark:text-amber-400 hover:underline cursor-pointer font-semibold'"
-                                        class="text-xs">
-                                    <span x-text="regCountdown > 0 ? ('ارسال مجدد تا ' + regCountdown + ' ثانیه') : 'ارسال مجدد کد'"></span>
-                                </button>
+                                <span x-show="regCountdown > 0" class="text-xs text-stone-500 dark:text-stone-400 tabular-nums" x-text="'ارسال مجدد تا ' + regCountdown + ' ثانیه'"></span>
                             </div>
 
                             <input type="text"
@@ -354,6 +356,22 @@
                                    autocomplete="one-time-code"
                                    placeholder="-----"
                                    class="w-full min-h-14 tl-neu-inset rounded-xl px-4 text-center text-3xl font-bold tracking-[0.35em] text-amber-700 dark:text-amber-300 font-mono placeholder:text-stone-400 dark:placeholder:text-stone-600 focus:outline-none">
+
+                            <div x-show="regCountdown === 0" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                                <button type="button"
+                                        @click="sendRegOtp('sms')"
+                                        :disabled="isSendingRegOtp"
+                                        class="min-h-10 px-3 rounded-xl tl-neu-btn text-xs font-semibold text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-300 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5">
+                                    <span x-text="isSendingRegOtp && sendingRegChannel === 'sms' ? 'در حال ارسال...' : 'ارسال مجدد پیامک'"></span>
+                                </button>
+                                <button type="button"
+                                        @click="sendRegOtp('call')"
+                                        :disabled="isSendingRegOtp"
+                                        class="min-h-10 px-3 rounded-xl tl-neu-btn text-xs font-semibold text-amber-800 dark:text-amber-300 hover:text-amber-900 dark:hover:text-amber-200 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5">
+                                    @include('partials.ui-icon', ['name' => 'phone', 'class' => 'w-3.5 h-3.5 shrink-0'])
+                                    <span x-text="isSendingRegOtp && sendingRegChannel === 'call' ? 'در حال تماس...' : 'دریافت کد با تماس صوتی'"></span>
+                                </button>
+                            </div>
                         </div>
 
                         <button type="button"
@@ -647,19 +665,25 @@
                                    placeholder="09123456789"
                                    class="flex-1 min-h-12 bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-4 text-base text-stone-900 dark:text-white font-mono text-center font-bold tracking-wider placeholder:text-stone-400 focus:outline-none focus:border-amber-600">
                             <button type="button"
-                                    @click="sendLoginOtpRequest()"
+                                    @click="sendLoginOtpRequest('sms')"
                                     :disabled="isSendingLoginOtp || loginCountdown > 0"
                                     class="min-h-12 px-4 rounded-xl tl-btn-bullion font-bold text-xs whitespace-nowrap cursor-pointer disabled:opacity-50 shrink-0">
-                                <span x-text="isSendingLoginOtp ? 'ارسال...' : (loginCountdown > 0 ? (loginCountdown + ' ثانیه') : (loginOtpSent ? 'ارسال مجدد' : 'ارسال کد'))"></span>
+                                <span x-text="isSendingLoginOtp && sendingLoginChannel === 'sms' ? 'ارسال...' : (loginCountdown > 0 ? (loginCountdown + ' ثانیه') : (loginOtpSent ? 'ارسال مجدد' : 'ارسال کد'))"></span>
                             </button>
                         </div>
+
+                        <button type="button"
+                                @click="sendLoginOtpRequest('call')"
+                                :disabled="isSendingLoginOtp || loginCountdown > 0"
+                                class="w-full min-h-10 rounded-xl tl-neu-btn text-xs font-semibold text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-300 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5 transition-colors">
+                            @include('partials.ui-icon', ['name' => 'phone', 'class' => 'w-3.5 h-3.5 shrink-0'])
+                            <span x-text="isSendingLoginOtp && sendingLoginChannel === 'call' ? 'در حال برقراری تماس صوتی...' : (loginCountdown > 0 ? ('تماس صوتی تا ' + loginCountdown + ' ثانیه دیگر') : 'پیامک نمی‌رسد؟ دریافت کد با تماس صوتی')"></span>
+                        </button>
                     </div>
 
                     <div x-show="loginOtpSent" x-cloak class="space-y-4 pt-1">
                         <div class="space-y-1.5">
-                            <label for="loginOtpCodeInput" class="block text-xs font-semibold text-amber-800 dark:text-amber-300">
-                                کد ۵ رقمی پیامک‌شده
-                            </label>
+                            <label for="loginOtpCodeInput" class="block text-xs font-semibold text-amber-800 dark:text-amber-300" x-text="loginOtpChannel === 'call' ? 'کد ۵ رقمی اعلام‌شده در تماس' : 'کد ۵ رقمی پیامک‌شده'"></label>
                             <input type="text"
                                    name="otp"
                                    id="loginOtpCodeInput"
@@ -746,6 +770,8 @@
                 regPhone: @js((string) $prefillPhone),
                 regOtp: @js((string) old('otp', '')),
                 regOtpSent: @js($initialRegOtpSent),
+                regOtpChannel: 'sms',
+                sendingRegChannel: 'sms',
                 isSendingRegOtp: false,
                 isVerifyingRegOtp: false,
                 isSubmittingReg: false,
@@ -759,6 +785,8 @@
                 loginOtpPhone: @js((string) old('phone', '')),
                 loginOtpCode: @js((string) old('otp', '')),
                 loginOtpSent: @js($initialLoginOtpSent),
+                loginOtpChannel: 'sms',
+                sendingLoginChannel: 'sms',
                 isSendingLoginOtp: false,
                 isSubmittingLogin: false,
                 isSubmittingOtpLogin: false,
@@ -853,10 +881,11 @@
                     });
                 },
 
-                async sendRegOtp() {
+                async sendRegOtp(channel = 'sms') {
                     this.clearAlerts();
                     const phone = this.cleanDigits(this.regPhone);
                     this.regPhone = phone;
+                    const requestedChannel = channel === 'call' ? 'call' : 'sms';
 
                     if (!/^09\d{9}$/.test(phone)) {
                         this.setAlert('error', 'لطفاً شماره موبایل ۱۱ رقمی معتبر وارد فرمایید (مثال: 09123456789).');
@@ -865,10 +894,11 @@
                     }
 
                     if (this.isSendingRegOtp || this.regCountdown > 0) return;
+                    this.sendingRegChannel = requestedChannel;
                     this.isSendingRegOtp = true;
 
                     const controller = new AbortController();
-                    const timeoutId = setTimeout(() => controller.abort(), 10000);
+                    const timeoutId = setTimeout(() => controller.abort(), 25000);
 
                     try {
                         const res = await fetch('{{ route('admin.register.send-otp') }}', {
@@ -878,7 +908,7 @@
                                 'Accept': 'application/json',
                                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
                             },
-                            body: JSON.stringify({ phone }),
+                            body: JSON.stringify({ phone, channel: requestedChannel }),
                             signal: controller.signal
                         });
                         clearTimeout(timeoutId);
@@ -886,8 +916,11 @@
 
                         if (res.ok && data.success) {
                             this.regOtpSent = true;
+                            this.regOtpChannel = data.channel || requestedChannel;
                             this.regOtp = '';
-                            this.setAlert('success', data.message || 'کد تأیید ۵ رقمی به موبایل شما پیامک شد.');
+                            this.setAlert('success', data.message || (this.regOtpChannel === 'call'
+                                ? 'درخواست تماس صوتی ثبت شد؛ هم‌اکنون کد ۵ رقمی اعلام می‌شود.'
+                                : 'کد تأیید ۵ رقمی به موبایل شما پیامک شد.'));
                             this.startRegTimer(60);
                             this.$nextTick(() => {
                                 if (this.$refs.regOtpInput) this.$refs.regOtpInput.focus();
@@ -896,12 +929,12 @@
                             if (data.already_registered) {
                                 this.alreadyRegisteredPhone = data.phone || phone;
                             }
-                            this.setAlert('error', data.message || 'خطا در ارسال کد پیامکی.');
+                            this.setAlert('error', data.message || 'خطا در ارسال کد تأیید.');
                         }
                     } catch (err) {
                         clearTimeout(timeoutId);
                         this.setAlert('error', err.name === 'AbortError'
-                            ? 'پاسخ درگاه پیامک با تأخیر مواجه شد. لطفاً مجدداً تلاش کنید.'
+                            ? 'پاسخ درگاه با تأخیر مواجه شد. لطفاً مجدداً تلاش کنید.'
                             : 'خطا در ارتباط با سرور. اتصال اینترنت خود را بررسی فرمایید.');
                     } finally {
                         this.isSendingRegOtp = false;
@@ -991,10 +1024,11 @@
                     }, 1000);
                 },
 
-                async sendLoginOtpRequest() {
+                async sendLoginOtpRequest(channel = 'sms') {
                     this.clearAlerts();
                     const phone = this.cleanDigits(this.loginOtpPhone);
                     this.loginOtpPhone = phone;
+                    const requestedChannel = channel === 'call' ? 'call' : 'sms';
 
                     if (!/^09\d{9}$/.test(phone)) {
                         this.setAlert('error', 'لطفاً شماره موبایل ۱۱ رقمی معتبر وارد نمایید.');
@@ -1003,7 +1037,11 @@
                     }
 
                     if (this.isSendingLoginOtp || this.loginCountdown > 0) return;
+                    this.sendingLoginChannel = requestedChannel;
                     this.isSendingLoginOtp = true;
+
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 25000);
 
                     try {
                         const res = await fetch('{{ route('admin.login.send-otp') }}', {
@@ -1013,13 +1051,19 @@
                                 'Accept': 'application/json',
                                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
                             },
-                            body: JSON.stringify({ phone })
+                            body: JSON.stringify({ phone, channel: requestedChannel }),
+                            signal: controller.signal
                         });
+                        clearTimeout(timeoutId);
                         const data = await res.json().catch(() => ({}));
 
                         if (res.ok && data.success) {
                             this.loginOtpSent = true;
-                            this.setAlert('success', data.message || 'کد بازیابی پیامک شد.');
+                            this.loginOtpChannel = data.channel || requestedChannel;
+                            this.loginOtpCode = '';
+                            this.setAlert('success', data.message || (this.loginOtpChannel === 'call'
+                                ? 'درخواست تماس صوتی ثبت شد؛ هم‌اکنون کد ۵ رقمی بازیابی اعلام می‌شود.'
+                                : 'کد بازیابی پیامک شد.'));
                             this.startLoginTimer(60);
                             this.$nextTick(() => {
                                 if (this.$refs.loginOtpCodeInput) this.$refs.loginOtpCodeInput.focus();
@@ -1028,10 +1072,13 @@
                             if (data.not_registered) {
                                 this.notRegisteredPhone = phone;
                             }
-                            this.setAlert('error', data.message || 'خطا در ارسال پیامک.');
+                            this.setAlert('error', data.message || 'خطا در ارسال کد تأیید.');
                         }
-                    } catch (e) {
-                        this.setAlert('error', 'خطا در ارتباط با سرور. لطفاً دوباره تلاش کنید.');
+                    } catch (err) {
+                        clearTimeout(timeoutId);
+                        this.setAlert('error', err.name === 'AbortError'
+                            ? 'پاسخ درگاه با تأخیر مواجه شد. لطفاً مجدداً تلاش کنید.'
+                            : 'خطا در ارتباط با سرور. لطفاً دوباره تلاش کنید.');
                     } finally {
                         this.isSendingLoginOtp = false;
                     }

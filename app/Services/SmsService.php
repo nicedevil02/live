@@ -11,6 +11,8 @@ class SmsService
 {
     protected string $token;
     protected string $endpoint;
+    protected string $callEndpoint;
+    protected string $callAltEndpoint;
     protected int $template;
     protected string $adminPhone;
 
@@ -24,10 +26,12 @@ class SmsService
 
     public function __construct()
     {
-        $this->token      = (string) config('services.s_api.token', '');
-        $this->endpoint   = (string) config('services.s_api.endpoint', 'https://s.api.ir/api/sw1/SmsOTP');
-        $this->template   = (int) config('services.s_api.template', 1);
-        $this->adminPhone = (string) config('services.s_api.admin_phone', '09001114025');
+        $this->token           = (string) config('services.s_api.token', '');
+        $this->endpoint        = (string) config('services.s_api.endpoint', 'https://s.api.ir/api/sw1/SmsOTP');
+        $this->callEndpoint    = (string) config('services.s_api.call_endpoint', 'https://s.api.ir/api/sw1/CallOTP');
+        $this->callAltEndpoint = (string) config('services.s_api.call_alt_endpoint', 'https://s.api.ir/api/sw1/CallOTPalt');
+        $this->template        = (int) config('services.s_api.template', 1);
+        $this->adminPhone      = (string) config('services.s_api.admin_phone', '09001114025');
 
         $this->ippanelBaseUrl        = rtrim(trim((string) config('services.ippanel.base_url', 'https://edge.ippanel.com/v1')), '/');
         $this->ippanelApiKey         = trim((string) config('services.ippanel.api_key', ''));
@@ -93,7 +97,7 @@ class SmsService
                 'Authorization' => $this->ippanelApiKey,
                 'Content-Type'  => 'application/json',
                 'Accept'        => 'application/json',
-            ])->timeout(12)->post($this->ippanelBaseUrl . '/api/send', [
+            ])->timeout(8)->post($this->ippanelBaseUrl . '/api/send', [
                 'sending_type' => 'pattern',
                 'from_number'  => $this->ippanelFromNumber,
                 'code'         => $patternCode,
@@ -206,11 +210,109 @@ class SmsService
     }
 
     /**
-     * ارسال کد یکبار مصرف (OTP): اولویت با پترن IPPanel Edge و فال‌بک خودکار به s.api.ir
+     * ارسال کد یکبار مصرف صوتی (OTP) از طریق s.api.ir (CallOTP و پشتیبان CallOTPalt)
      */
-    public function sendOtp(string $mobile, string $code): array
+    public function sendCallOtp(string $mobile, string $code): array
     {
         $mobile = self::normalizeMobile($mobile);
+        if (!preg_match('/^0\d{9,10}$/', $mobile)) {
+            return [
+                'success'  => false,
+                'provider' => 's_api_call',
+                'channel'  => 'call',
+                'message'  => 'شماره تماس واردشده معتبر نیست.',
+            ];
+        }
+
+        if (empty($this->token)) {
+            Log::warning("SmsService: API Token is empty. CallOTP could not be sent for {$mobile}");
+            return [
+                'success' => false,
+                'channel' => 'call',
+                'message' => 'توکن وب‌سرویس تماس صوتی تنظیم نشده است.',
+            ];
+        }
+
+        $targets = [
+            ['url' => $this->callEndpoint, 'provider' => 's_api_call', 'action' => 'otp_call_s_api_ir'],
+            ['url' => $this->callAltEndpoint, 'provider' => 's_api_call_alt', 'action' => 'otp_call_alt_s_api_ir'],
+        ];
+
+        $lastError = 'خطا در برقراری تماس صوتی از طریق درگاه s.api.ir.';
+        $lastRaw = null;
+
+        foreach ($targets as $target) {
+            if (empty($target['url'])) {
+                continue;
+            }
+
+            try {
+                $response = Http::withHeaders([
+                    'Content-Type'  => 'application/json',
+                    'Authorization' => 'Bearer ' . $this->token,
+                    'Accept'        => 'application/json',
+                ])->timeout(8)->post($target['url'], [
+                    'code'   => (string) $code,
+                    'number' => $mobile,
+                ]);
+
+                $result = $response->json();
+                $isSuccess = $response->successful() && is_array($result) && !empty($result['success']);
+
+                $this->logSms($target['action'], $mobile, [
+                    'provider'    => $target['provider'],
+                    'channel'     => 'call',
+                    'status'      => $isSuccess ? 'success' : 'failed',
+                    'code_masked' => str_repeat('*', strlen((string) $code)),
+                    'http_status' => $response->status(),
+                    'response'    => $result,
+                ]);
+
+                if ($isSuccess) {
+                    return [
+                        'success'  => true,
+                        'provider' => $target['provider'],
+                        'channel'  => 'call',
+                        'message'  => 'درخواست تماس صوتی ثبت شد؛ هم‌اکنون کد تایید ۵ رقمی به شماره شما اعلام می‌شود.',
+                    ];
+                }
+
+                $lastRaw = $result;
+                $lastError = is_array($result) ? ($result['message'] ?? $lastError) : ('HTTP ' . $response->status());
+                Log::warning("SmsService {$target['action']} failed for {$mobile}: {$lastError}");
+            } catch (\Throwable $e) {
+                Log::error("SmsService {$target['action']} exception for {$mobile}: " . $e->getMessage());
+                $this->logSms($target['action'], $mobile, [
+                    'provider'    => $target['provider'],
+                    'channel'     => 'call',
+                    'status'      => 'exception',
+                    'code_masked' => str_repeat('*', strlen((string) $code)),
+                    'error'       => $e->getMessage(),
+                ]);
+                $lastError = 'خطا در ارتباط با سرور تماس صوتی.';
+            }
+        }
+
+        return [
+            'success'  => false,
+            'provider' => 's_api_call',
+            'channel'  => 'call',
+            'message'  => 'پیام درگاه تماس صوتی: ' . $lastError,
+            'raw'      => $lastRaw,
+        ];
+    }
+
+    /**
+     * ارسال کد یکبار مصرف (OTP): پیامک (IPPanel سپس s.api.ir/SmsOTP) با فال‌بک خودکار یا انتخاب دستی تماس صوتی (CallOTP)
+     */
+    public function sendOtp(string $mobile, string $code, string $channel = 'sms'): array
+    {
+        $mobile = self::normalizeMobile($mobile);
+        $channel = $channel === 'call' ? 'call' : 'sms';
+
+        if ($channel === 'call') {
+            return $this->sendCallOtp($mobile, $code);
+        }
 
         if ($this->isIppanelConfigured() && $this->ippanelPatternOtp !== '') {
             $ipRes = $this->sendIppanelPattern(
@@ -223,6 +325,7 @@ class SmsService
                 return [
                     'success'    => true,
                     'provider'   => 'ippanel',
+                    'channel'    => 'sms',
                     'outbox_ids' => $ipRes['outbox_ids'] ?? [],
                     'message'    => 'کد تایید با موفقیت پیامک شد.',
                 ];
@@ -231,9 +334,12 @@ class SmsService
             Log::warning("OTP via IPPanel failed for {$mobile}; falling back to s.api.ir: " . ($ipRes['message'] ?? 'unknown'));
         }
 
+        $smsError = 'توکن وب‌سرویس پیامک تنظیم نشده است.';
+        $smsRaw = null;
+
         if (empty($this->token)) {
             Log::warning("SmsService: API Token is empty. OTP could not be sent for {$mobile}");
-            return ['success' => false, 'message' => 'توکن وب‌سرویس پیامک تنظیم نشده است.'];
+            return ['success' => false, 'channel' => 'sms', 'message' => $smsError];
         }
 
         try {
@@ -241,34 +347,57 @@ class SmsService
                 'Content-Type'  => 'application/json',
                 'Authorization' => 'Bearer ' . $this->token,
                 'Accept'        => 'application/json',
-            ])->timeout(12)->post($this->endpoint, [
+            ])->timeout(8)->post($this->endpoint, [
                 'code'     => (string) $code,
                 'mobile'   => $mobile,
                 'template' => $this->template,
             ]);
 
             $result = $response->json();
-            $isSuccess = $response->successful() && !empty($result['success']);
+            $isSuccess = $response->successful() && is_array($result) && !empty($result['success']);
 
             $this->logSms('otp_s_api_ir', $mobile, [
+                'channel'     => 'sms',
                 'status'      => $isSuccess ? 'success' : 'failed',
                 'code_masked' => str_repeat('*', strlen((string) $code)),
                 'response'    => $result,
             ]);
 
             if ($isSuccess) {
-                return ['success' => true, 'message' => 'کد تایید با موفقیت پیامک شد.'];
+                return [
+                    'success'  => true,
+                    'provider' => 's_api_sms',
+                    'channel'  => 'sms',
+                    'message'  => 'کد تایید با موفقیت پیامک شد.',
+                ];
             }
 
-            $errorMessage = $result['message'] ?? 'خطا در ارسال پیامک از طریق درگاه s.api.ir.';
+            $smsRaw = $result;
+            $smsError = is_array($result) ? ($result['message'] ?? 'خطا در ارسال پیامک از طریق درگاه s.api.ir.') : ('HTTP ' . $response->status());
             Log::error("SmsService OTP failed for {$mobile}: " . json_encode($result, JSON_UNESCAPED_UNICODE));
-
-            return ['success' => false, 'message' => 'پیام درگاه پیامک: ' . $errorMessage, 'raw' => $result];
-
         } catch (\Throwable $e) {
+            $smsError = 'خطا در ارتباط با سرور پیامک: ' . $e->getMessage();
             Log::error("SmsService Exception: " . $e->getMessage());
-            return ['success' => false, 'message' => 'خطا در ارتباط با سرور پیامک: ' . $e->getMessage()];
         }
+
+        // فال‌بک خودکار به تماس صوتی OTP در صورت شکست پیامک
+        Log::warning("OTP SMS failed for {$mobile}; falling back to CallOTP");
+        $callRes = $this->sendCallOtp($mobile, $code);
+        if (!empty($callRes['success'])) {
+            return [
+                'success'  => true,
+                'provider' => $callRes['provider'] ?? 's_api_call',
+                'channel'  => 'call',
+                'message'  => 'ارسال پیامک ممکن نشد؛ کد تایید ۵ رقمی با تماس صوتی به شماره شما اعلام می‌شود.',
+            ];
+        }
+
+        return [
+            'success' => false,
+            'channel' => 'sms',
+            'message' => 'پیام درگاه پیامک: ' . $smsError,
+            'raw'     => $smsRaw,
+        ];
     }
 
     /**
@@ -357,12 +486,14 @@ class SmsService
             : 'تنظیم نشده';
 
         return [
-            'provider'      => $this->isIppanelConfigured() ? 'IPPanel Edge (اصلی) + s.api.ir (پشتیبان OTP)' : 's.api.ir (SmsOTP)',
-            'endpoint'      => $this->endpoint,
-            'token_active'  => !empty($this->token),
-            'template'      => $this->template,
-            'admin_phone'   => $this->adminPhone,
-            'token_preview' => $this->token !== '' ? (substr($this->token, 0, 15) . '...' . substr($this->token, -8)) : 'تنظیم نشده',
+            'provider'          => $this->isIppanelConfigured() ? 'IPPanel Edge (اصلی) + s.api.ir (SMS و CallOTP)' : 's.api.ir (SmsOTP + CallOTP)',
+            'endpoint'          => $this->endpoint,
+            'call_endpoint'     => $this->callEndpoint,
+            'call_alt_endpoint' => $this->callAltEndpoint,
+            'token_active'      => !empty($this->token),
+            'template'          => $this->template,
+            'admin_phone'       => $this->adminPhone,
+            'token_preview'     => $this->token !== '' ? (substr($this->token, 0, 15) . '...' . substr($this->token, -8)) : 'تنظیم نشده',
             'ippanel'       => [
                 'configured'      => $this->isIppanelConfigured(),
                 'base_url'        => $this->ippanelBaseUrl,

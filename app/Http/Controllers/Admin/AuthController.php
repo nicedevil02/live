@@ -199,9 +199,10 @@ class AuthController extends Controller
             return response()->json(['success' => false, 'message' => "لطفاً {$secondsLeft} ثانیه دیگر مجدداً تلاش نمایید."], 429);
         }
 
+        $channel = $request->input('channel') === 'call' ? 'call' : 'sms';
         $code = (string) random_int(10000, 99999);
 
-        DB::table('otp_verifications')->insert([
+        $otpRowId = DB::table('otp_verifications')->insertGetId([
             'phone'      => $phone,
             'code'       => $code,
             'expires_at' => now()->addMinutes(3),
@@ -210,17 +211,24 @@ class AuthController extends Controller
             'updated_at' => now(),
         ]);
 
-        $smsResult = $smsService->sendOtp($phone, $code);
+        $smsResult = $smsService->sendOtp($phone, $code, $channel);
 
-        if (!$smsResult['success']) {
-            $msg = $smsResult['message'] ?? 'خطا در ارسال پیامک از طریق درگاه.';
-            \Log::warning("Login OTP SMS failed for {$phone}: " . $msg);
+        if (empty($smsResult['success'])) {
+            DB::table('otp_verifications')->where('id', $otpRowId)->delete();
+            $msg = $smsResult['message'] ?? 'خطا در ارسال کد تأیید از طریق درگاه.';
+            \Log::warning("Login OTP ({$channel}) failed for {$phone}: " . $msg);
             return response()->json(['success' => false, 'message' => $msg], 400);
         }
 
+        $usedChannel = $smsResult['channel'] ?? $channel;
+        $successMessage = $smsResult['message'] ?? ($usedChannel === 'call'
+            ? 'درخواست تماس صوتی ثبت شد؛ هم‌اکنون کد ۵ رقمی بازیابی به شماره شما اعلام می‌شود.'
+            : 'کد تأیید ۵ رقمی بازیابی رمز عبور با موفقیت به موبایل شما پیامک شد.');
+
         return response()->json([
             'success' => true,
-            'message' => 'کد تأیید ۵ رقمی بازیابی رمز عبور با موفقیت به موبایل شما پیامک شد.',
+            'channel' => $usedChannel,
+            'message' => $successMessage,
             'ttl'     => 120,
         ]);
     }
@@ -454,9 +462,10 @@ class AuthController extends Controller
             return response()->json(['success' => false, 'message' => "لطفاً {$secondsLeft} ثانیه دیگر مجدداً تلاش نمایید."], 429);
         }
 
+        $channel = $request->input('channel') === 'call' ? 'call' : 'sms';
         $code = (string) random_int(10000, 99999);
 
-        DB::table('otp_verifications')->insert([
+        $otpRowId = DB::table('otp_verifications')->insertGetId([
             'phone'      => $phone,
             'code'       => $code,
             'expires_at' => now()->addMinutes(3),
@@ -465,11 +474,12 @@ class AuthController extends Controller
             'updated_at' => now(),
         ]);
 
-        $smsResult = $smsService->sendOtp($phone, $code);
+        $smsResult = $smsService->sendOtp($phone, $code, $channel);
 
-        if (!$smsResult['success']) {
-            $msg = $smsResult['message'] ?? 'خطا در ارسال پیامک از طریق درگاه.';
-            \Log::warning("Register OTP SMS failed for {$phone}: " . $msg);
+        if (empty($smsResult['success'])) {
+            DB::table('otp_verifications')->where('id', $otpRowId)->delete();
+            $msg = $smsResult['message'] ?? 'خطا در ارسال کد تأیید از طریق درگاه.';
+            \Log::warning("Register OTP ({$channel}) failed for {$phone}: " . $msg);
 
             return response()->json([
                 'success' => false,
@@ -477,9 +487,15 @@ class AuthController extends Controller
             ], 400);
         }
 
+        $usedChannel = $smsResult['channel'] ?? $channel;
+        $successMessage = $smsResult['message'] ?? ($usedChannel === 'call'
+            ? 'درخواست تماس صوتی ثبت شد؛ هم‌اکنون کد ۵ رقمی به شماره شما اعلام می‌شود.'
+            : 'کد تأیید ۵ رقمی به شماره شما پیامک شد.');
+
         return response()->json([
             'success' => true,
-            'message' => 'کد تأیید ۵ رقمی به شماره شما پیامک شد.',
+            'channel' => $usedChannel,
+            'message' => $successMessage,
             'ttl'     => 120,
         ]);
     }

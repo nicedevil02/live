@@ -138,17 +138,20 @@
     <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <h2 class="text-sm font-black text-slate-800 dark:text-white flex items-center gap-2">
             <span>🧪</span>
-            <span>تست زنده ارسال کد تأیید (اولویت IPPanel + پشتیبان s.api.ir)</span>
+            <span>تست زنده ارسال کد تأیید (پیامک و تماس صوتی CallOTP)</span>
         </h2>
         <p class="text-xs text-slate-500 dark:text-slate-400">
-            شماره موبایل مورد نظر را وارد کرده و بر روی «ارسال پیامک تستی» کلیک کنید تا ارسال کد تأیید زنده به همراه جزئیات بررسی شود.
+            شماره موبایل مورد نظر را وارد کنید تا ارسال کد تأیید از طریق پیامک (اولویت IPPanel + پشتیبان <span class="font-mono">SmsOTP</span> + فال‌بک خودکار <span class="font-mono">CallOTP</span>) یا تماس صوتی مستقیم بررسی شود.
         </p>
 
         <form method="GET" action="{{ route('admin.sms-status') }}" class="flex flex-col sm:flex-row gap-3">
             <input type="text" name="test" value="{{ request('test', '09001114025') }}" placeholder="09001114025"
                    class="flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500" dir="ltr">
-            <button type="submit" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-md shadow-amber-500/20 transition-all flex items-center justify-center gap-2 shrink-0">
-                <span>🚀 ارسال پیامک تستی</span>
+            <button type="submit" name="channel" value="sms" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-md shadow-amber-500/20 transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+                <span>ارسال پیامک تستی</span>
+            </button>
+            <button type="submit" name="channel" value="call" class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-black text-sm transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+                <span>تست تماس صوتی OTP</span>
             </button>
         </form>
     </div>

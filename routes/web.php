@@ -120,7 +120,8 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
         $testResult = null;
         if (request()->has('test')) {
             $testMobile = request('test') ?: '09001114025';
-            $testResult = $smsService->sendOtp($testMobile, (string) random_int(10000, 99999));
+            $testChannel = request('channel') === 'call' ? 'call' : 'sms';
+            $testResult = $smsService->sendOtp($testMobile, (string) random_int(10000, 99999), $testChannel);
         }
         return view('admin.sms-status', compact('diag', 'testResult'));
     })->name('sms-status');
