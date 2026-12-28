@@ -107,6 +107,8 @@ $criticalSyncFiles = [
     'config/seo.php',
     'config/services.php',
     'config/api_access.php',
+    'config/analytics.php',
+    'app/Console/Commands/PruneAnalytics.php',
     'app/Console/Commands/FetchBingWallpaper.php',
     'app/Console/Commands/AuditSeoRoutes.php',
     'app/Console/Commands/BackfillMarketHistory.php',
@@ -122,9 +124,13 @@ $criticalSyncFiles = [
     'app/Models/ApiKey.php',
     'app/Models/ApiUsageDaily.php',
     'app/Models/BotNotificationSetting.php',
+    'app/Models/AnalyticsView.php',
+    'app/Models/AnalyticsEvent.php',
+    'app/Models/AnalyticsSetting.php',
     'app/Http/Middleware/AdminMiddleware.php',
     'app/Http/Controllers/PublicDisplayController.php',
     'app/Http/Controllers/PublicPageController.php',
+    'app/Http/Controllers/AnalyticsCollectController.php',
     'app/Http/Controllers/SitemapController.php',
     'app/Http/Controllers/Admin/AuthController.php',
     'app/Http/Controllers/Admin/DashboardController.php',
@@ -136,6 +142,7 @@ $criticalSyncFiles = [
     'app/Http/Controllers/Admin/SubscriptionController.php',
     'app/Http/Controllers/Admin/TransactionController.php',
     'app/Http/Controllers/Admin/ApiAccessController.php',
+    'app/Http/Controllers/Admin/AnalyticsController.php',
     'app/Http/Controllers/Admin/TvDeviceController.php',
     'app/Http/Controllers/Admin/UserController.php',
     'app/Services/AdminBotNotificationService.php',
@@ -145,6 +152,7 @@ $criticalSyncFiles = [
     'app/Services/WeatherService.php',
     'app/Services/SmsService.php',
     'app/Services/ApiAccessService.php',
+    'app/Services/AnalyticsService.php',
     'app/Services/Payment/CouponService.php',
     'app/Services/Payment/PaymentService.php',
     'app/Services/Payment/PaymentSettlementService.php',
@@ -163,6 +171,7 @@ $criticalSyncFiles = [
     'resources/views/partials/terms-content.blade.php',
     'resources/views/partials/tile-highlight-fx.blade.php',
     'resources/views/partials/rate-gate-notice.blade.php',
+    'resources/views/partials/analytics-tracker.blade.php',
     'resources/views/pages/home.blade.php',
     'resources/views/pages/about.blade.php',
     'resources/views/pages/pricing.blade.php',
@@ -227,6 +236,7 @@ $criticalSyncFiles = [
     'resources/views/admin/subscription/invoice.blade.php',
     'resources/views/admin/api/index.blade.php',
     'resources/views/admin/api/admin.blade.php',
+    'resources/views/admin/analytics/index.blade.php',
     'resources/views/admin/transactions/index.blade.php',
     'resources/views/admin/formulas/index.blade.php',
     'resources/views/admin/notifications/index.blade.php',
@@ -249,6 +259,7 @@ $criticalSyncFiles = [
     'database/migrations/2026_12_27_000001_add_snapshot_and_inquiry_columns_to_payments_table.php',
     'database/migrations/2026_12_28_000001_create_api_access_system.php',
     'database/migrations/2026_12_28_000002_create_tv_connect_links_table.php',
+    'database/migrations/2026_12_29_000001_create_analytics_tables.php',
     'public_html/uploads/receipts/.htaccess',
     'app/Models/DisplayItem.php',
     'public_html/vendor/sortable.min.js',
@@ -768,6 +779,7 @@ if (file_exists("$targetDir/vendor/autoload.php") && file_exists("$targetDir/boo
 
         $tableStatus['tv_devices'] = \Illuminate\Support\Facades\Schema::hasTable('tv_devices');
         $tableStatus['tv_connect_links'] = \Illuminate\Support\Facades\Schema::hasTable('tv_connect_links');
+        $tableStatus['analytics_views'] = \Illuminate\Support\Facades\Schema::hasTable('analytics_views');
         $tableStatus['tv_sessions'] = \Illuminate\Support\Facades\Schema::hasTable('tv_sessions');
         $tableStatus['market_daily_candles'] = \Illuminate\Support\Facades\Schema::hasTable('market_daily_candles');
         $tableStatus['market_price_points'] = \Illuminate\Support\Facades\Schema::hasTable('market_price_points');

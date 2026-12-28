@@ -3681,5 +3681,6 @@
             }
         })();
     </script>
+    @include('partials.analytics-tracker', ['analyticsScope' => 'board', 'boardUserId' => $user->id ?? null])
 </body>
 </html>

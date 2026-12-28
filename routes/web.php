@@ -17,6 +17,8 @@ use App\Http\Controllers\Admin\SubscriptionController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\TvDeviceController;
 use App\Http\Controllers\Admin\ApiAccessController;
+use App\Http\Controllers\Admin\AnalyticsController;
+use App\Http\Controllers\AnalyticsCollectController;
 
 // ریشه سایت → صفحه اصلی و لندینگ‌پیج تجاری طلالایو (یا ریدایرکت به داشبورد در صورت لاگین)
 Route::get('/', function () {
@@ -35,6 +37,13 @@ Route::get('/p/{code}', [PublicDisplayController::class, 'pairMagicShortLink'])-
 // لینک یکبار مصرف کوتاه اتصال تلویزیون (تایید با دکمه روی تلویزیون پیش از باز شدن تابلو)
 Route::get('/t/{code}', [PublicDisplayController::class, 'showConnectLink'])->middleware(['noindex', 'throttle:20,1'])->where('code', '[^/]{1,32}')->name('tv.connect.show');
 Route::post('/t/{code}/confirm', [PublicDisplayController::class, 'confirmConnectLink'])->middleware(['noindex', 'throttle:15,1'])->where('code', '[^/]{1,32}')->name('tv.connect.confirm');
+
+// آمارگیر داخلی سبک و حریم‌خصوصی‌محور (بدون واکشی بازار و با محافظت rate-limit)
+Route::prefix('_t')->withoutMiddleware([\App\Http\Middleware\FetchMarketDataMiddleware::class])->group(function () {
+    Route::post('/hit', [AnalyticsCollectController::class, 'hit'])->middleware('throttle:120,1')->name('analytics.hit');
+    Route::post('/ping', [AnalyticsCollectController::class, 'ping'])->middleware('throttle:180,1')->name('analytics.ping');
+    Route::post('/event', [AnalyticsCollectController::class, 'event'])->middleware('throttle:120,1')->name('analytics.event');
+});
 
 // بازگشت از درگاه پرداخت شاپرک (عمومی با noindex)
 Route::match(['get', 'post'], '/payment/callback/{gateway}', [SubscriptionController::class, 'callback'])->middleware('noindex')->name('admin.subscription.callback');
@@ -160,6 +169,11 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
         Route::get('/api-manage', [ApiAccessController::class, 'adminIndex'])->name('api.admin');
         Route::post('/api-manage/grant', [ApiAccessController::class, 'adminGrant'])->name('api.admin.grant');
         Route::post('/api-manage/keys/{apiKey}/toggle', [ApiAccessController::class, 'adminToggleKey'])->name('api.admin.toggle');
+
+        // آمار و تحلیل بازدید سایت و تنظیمات Microsoft Clarity (سوپر ادمین)
+        Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
+        Route::post('/analytics/settings', [AnalyticsController::class, 'updateSettings'])->name('analytics.settings');
+        Route::post('/analytics/prune', [AnalyticsController::class, 'pruneNow'])->name('analytics.prune');
     });
 
     // خروج از حساب کاربری طلافروش و بازگشت به سوپرادمین

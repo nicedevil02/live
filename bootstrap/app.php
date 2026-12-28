@@ -29,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'admin/logout',
             'payment/callback/*',
+            '_t/*',
         ]);
 
         $middleware->alias([

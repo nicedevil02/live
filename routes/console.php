@@ -31,3 +31,7 @@ Schedule::command('payments:reconcile-zibal')
 Schedule::command('subscriptions:send-expiry-reminders')
     ->dailyAt('10:00')
     ->withoutOverlapping();
+
+Schedule::command('analytics:prune')
+    ->dailyAt('03:30')
+    ->withoutOverlapping();

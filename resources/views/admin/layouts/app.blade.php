@@ -121,6 +121,7 @@
                         ['r' => 'admin.notifications', 'l' => 'ربات بله و تلگرام', 'i' => 'send', 'super_only' => true],
                         ['r' => 'admin.sources', 'l' => 'منابع دریافت API', 'i' => 'rss', 'super_only' => true],
                         ['r' => 'admin.api.admin', 'l' => 'مدیریت وب‌سرویس', 'i' => 'key', 'super_only' => true],
+                        ['r' => 'admin.analytics.index', 'l' => 'آمار و بازدید سایت', 'i' => 'bar-chart-3', 'super_only' => true],
                         ['r' => 'admin.logs', 'l' => 'گزارشات سیستم', 'i' => 'file-text', 'super_only' => true],
                     ];
                 @endphp
@@ -482,5 +483,6 @@
             }
         })();
     </script>
+    @include('partials.analytics-tracker', ['analyticsScope' => 'admin'])
 </body>
 </html>

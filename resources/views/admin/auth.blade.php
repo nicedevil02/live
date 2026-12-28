@@ -1204,5 +1204,6 @@
             };
         }
     </script>
+    @include('partials.analytics-tracker', ['analyticsScope' => 'public'])
 </body>
 </html>
