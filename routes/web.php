@@ -32,6 +32,10 @@ Route::get('/tv', [PublicDisplayController::class, 'showPairingScreen'])->middle
 // مسیر لینک کوتاه جادویی اتصال تلویزیون با کد ۶ رقمی
 Route::get('/p/{code}', [PublicDisplayController::class, 'pairMagicShortLink'])->middleware('noindex')->name('pair.magic');
 
+// لینک یکبار مصرف کوتاه اتصال تلویزیون (تایید با دکمه روی تلویزیون پیش از باز شدن تابلو)
+Route::get('/t/{code}', [PublicDisplayController::class, 'showConnectLink'])->middleware(['noindex', 'throttle:20,1'])->where('code', '[^/]{1,32}')->name('tv.connect.show');
+Route::post('/t/{code}/confirm', [PublicDisplayController::class, 'confirmConnectLink'])->middleware(['noindex', 'throttle:15,1'])->where('code', '[^/]{1,32}')->name('tv.connect.confirm');
+
 // بازگشت از درگاه پرداخت شاپرک (عمومی با noindex)
 Route::match(['get', 'post'], '/payment/callback/{gateway}', [SubscriptionController::class, 'callback'])->middleware('noindex')->name('admin.subscription.callback');
 
@@ -215,6 +219,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     
     // مدیریت دستگاه‌های تلویزیون متصل (تلویزیون‌های من)
     Route::get('/devices', [TvDeviceController::class, 'index'])->name('devices.index');
+    Route::post('/devices/connect-link', [TvDeviceController::class, 'generateConnectLink'])->middleware('throttle:10,1')->name('devices.connect-link');
     Route::put('/devices/{device}', [TvDeviceController::class, 'update'])->name('devices.update');
     Route::delete('/devices/{device}', [TvDeviceController::class, 'destroy'])->name('devices.destroy');
     Route::post('/devices/{device}/restore', [TvDeviceController::class, 'restore'])->name('devices.restore');

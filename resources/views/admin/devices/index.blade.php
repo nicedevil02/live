@@ -106,6 +106,51 @@
                 </div>
             </div>
         </div>
+
+        {{-- نوار ساخت لینک کوتاه یکبار مصرف اتصال تلویزیون (مخصوص تایپ با ریموت، اعتبار ۷۲ ساعت) --}}
+        <div class="px-5 sm:px-6 py-4 bg-amber-50/60 dark:bg-amber-950/20 border-t border-amber-200 dark:border-amber-800/40 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs sm:text-sm font-black text-slate-900 dark:text-white">لینک کوتاه یکبار مصرف اتصال تلویزیون</span>
+                        @if(($activeLinksCount ?? 0) > 0)
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+                                {{ $activeLinksCount }} لینک فعال استفاده‌نشده
+                            </span>
+                        @endif
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-1">
+                        یک لینک ۶ رقمی عددی (اعتبار ۷۲ ساعت، یکبار مصرف) می‌سازد. پس از وارد کردن در مرورگر تلویزیون، صفحه تایید نمایش داده می‌شود و با زدن دکمه تایید، تابلو باز و دستگاه ثبت می‌گردد.
+                    </p>
+                </div>
+                <form method="POST" action="{{ route('admin.devices.connect-link') }}" class="shrink-0">
+                    @csrf
+                    <button type="submit" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs whitespace-nowrap transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+                        <i data-lucide="key-round" class="w-4 h-4 shrink-0"></i>
+                        <span>ساخت لینک اتصال یکبار مصرف</span>
+                    </button>
+                </form>
+            </div>
+
+            @if(session('new_connect_link'))
+                @php $newLink = session('new_connect_link'); @endphp
+                <div x-data="{ copiedOneTime: false }" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-amber-400/60 dark:border-amber-800/40 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="space-y-0.5 text-xs">
+                        <p class="font-black text-amber-800 dark:text-amber-300">لینک یکبار مصرف آماده است (فقط همین یک بار نمایش داده می‌شود):</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">اعتبار تا <strong dir="ltr">{{ $newLink['expires_jalali'] }}</strong></p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 md:max-w-xl min-w-0" dir="ltr">
+                        <input type="text" readonly value="{{ $newLink['display_url'] }}"
+                               class="tl-neu-inset rounded-xl px-3.5 py-2 text-sm text-center text-slate-900 dark:text-amber-300 flex-1 min-w-0 select-all font-mono font-black tracking-wider">
+                        <button type="button"
+                                @click="navigator.clipboard?.writeText('{{ $newLink['url'] }}'); copiedOneTime = true; setTimeout(() => copiedOneTime = false, 2000)"
+                                class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-amber-400 dark:text-slate-950 font-bold text-xs whitespace-nowrap cursor-pointer" dir="rtl">
+                            <span x-text="copiedOneTime ? 'کپی شد ✓' : 'کپی لینک'"></span>
+                        </button>
+                    </div>
+                </div>
+            @endif
+        </div>
     </div>
 
     {{-- Device Cards / List --}}

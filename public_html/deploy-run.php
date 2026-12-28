@@ -115,6 +115,7 @@ $criticalSyncFiles = [
     'app/Console/Commands/SendExpiryReminders.php',
     'app/Models/DisplaySetting.php',
     'app/Models/TvDevice.php',
+    'app/Models/TvConnectLink.php',
     'app/Models/Payment.php',
     'app/Models/SubscriptionPlan.php',
     'app/Models/User.php',
@@ -232,6 +233,7 @@ $criticalSyncFiles = [
     'resources/views/admin/logs/index.blade.php',
     'resources/views/admin/sms-status.blade.php',
     'resources/views/display/pairing.blade.php',
+    'resources/views/display/connect-confirm.blade.php',
     'resources/views/display/chart.blade.php',
     'database/migrations/2026_09_26_170500_remove_silver_items_from_display_items_and_cache.php',
     'database/migrations/2026_11_08_130000_update_display_items_currency_to_commodities.php',
@@ -246,6 +248,7 @@ $criticalSyncFiles = [
     'database/migrations/2026_12_20_184000_widen_webview_version_on_tv_devices_table.php',
     'database/migrations/2026_12_27_000001_add_snapshot_and_inquiry_columns_to_payments_table.php',
     'database/migrations/2026_12_28_000001_create_api_access_system.php',
+    'database/migrations/2026_12_28_000002_create_tv_connect_links_table.php',
     'public_html/uploads/receipts/.htaccess',
     'app/Models/DisplayItem.php',
     'public_html/vendor/sortable.min.js',
@@ -764,6 +767,7 @@ if (file_exists("$targetDir/vendor/autoload.php") && file_exists("$targetDir/boo
         }
 
         $tableStatus['tv_devices'] = \Illuminate\Support\Facades\Schema::hasTable('tv_devices');
+        $tableStatus['tv_connect_links'] = \Illuminate\Support\Facades\Schema::hasTable('tv_connect_links');
         $tableStatus['tv_sessions'] = \Illuminate\Support\Facades\Schema::hasTable('tv_sessions');
         $tableStatus['market_daily_candles'] = \Illuminate\Support\Facades\Schema::hasTable('market_daily_candles');
         $tableStatus['market_price_points'] = \Illuminate\Support\Facades\Schema::hasTable('market_price_points');

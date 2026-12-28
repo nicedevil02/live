@@ -146,6 +146,8 @@ function logsPage(initialLogs) {
                 otp_s_api_ir: 'ارسال کد تایید پیامکی',
                 otp_call_s_api_ir: 'ارسال کد تایید صوتی',
                 otp_call_alt_s_api_ir: 'ارسال کد تایید صوتی (پشتیبان)',
+                tv_connect_link_created: 'ساخت لینک یکبار مصرف تلویزیون',
+                tv_connected_via_sms_link: 'اتصال تلویزیون با لینک پیامکی',
             };
             return labels[action] || action;
         },

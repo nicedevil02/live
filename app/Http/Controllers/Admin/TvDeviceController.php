@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
+use App\Models\TvConnectLink;
 use App\Models\TvDevice;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class TvDeviceController extends Controller
 {
@@ -15,17 +18,60 @@ class TvDeviceController extends Controller
     public function index()
     {
         $user = auth()->user();
+        $activeLinksCount = 0;
         try {
             TvDevice::enforceDeviceLimit($user->id);
             $devices = TvDevice::where('user_id', $user->id)
                 ->latest('last_seen_at')
                 ->get();
+            if (Schema::hasTable('tv_connect_links')) {
+                $activeLinksCount = TvConnectLink::where('user_id', $user->id)->active()->count();
+            }
         } catch (\Throwable $e) {
             \Log::error('TvDevice index error: ' . $e->getMessage());
             $devices = collect();
         }
 
-        return view('admin.devices.index', compact('devices'));
+        return view('admin.devices.index', compact('devices', 'activeLinksCount'));
+    }
+
+    /**
+     * صدور لینک کوتاه یکبار مصرف ۶ رقمی اتصال تلویزیون (اعتبار ۷۲ ساعت)
+     */
+    public function generateConnectLink()
+    {
+        $user = auth()->user();
+        if (!Schema::hasTable('tv_connect_links')) {
+            return redirect()->route('admin.devices.index')
+                ->with('error', 'جدول لینک‌های اتصال هنوز آماده نیست. لطفاً چند لحظه دیگر مجدداً تلاش کنید.');
+        }
+
+        $issued = TvConnectLink::issueForUser($user, 'panel', 72);
+
+        try {
+            AuditLog::create([
+                'id'          => 'tvlc-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
+                'actor'       => $user->name,
+                'action'      => 'tv_connect_link_created',
+                'entity_type' => 'tv_connect_link',
+                'entity_id'   => (string) $issued['link']->id,
+                'payload'     => [
+                    'source'     => 'panel',
+                    'expires_at' => $issued['link']->expires_at->toIso8601String(),
+                ],
+                'created_at'  => now(),
+            ]);
+        } catch (\Throwable $e) {
+            // عدم توقف عملیات در صورت خطای لاگ
+        }
+
+        return redirect()->route('admin.devices.index')
+            ->with('new_connect_link', [
+                'url'            => $issued['url'],
+                'display_url'    => preg_replace('#^https?://#i', '', $issued['url']),
+                'code'           => $issued['code'],
+                'expires_jalali' => User::toJalali($issued['link']->expires_at),
+            ]);
     }
 
     /**

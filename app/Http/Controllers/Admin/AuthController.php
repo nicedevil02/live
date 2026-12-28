@@ -817,8 +817,17 @@ class AuthController extends Controller
         // اطلاع‌رسانی فوری از طریق ربات بله و تلگرام (غیرمسدودکننده و ایمن)
         app(\App\Services\AdminBotNotificationService::class)->dispatchNewRegistrationNotification($user);
 
-        // ارسال پیامک خوش‌آمد و لینک تابلوی تلویزیون به طلافروش
-        $smsService->sendWelcomeSms($user->phone, $user->name, $user->username);
+        // صدور لینک کوتاه یکبار مصرف اتصال تلویزیون (۷۲ ساعته) و ارسال در پیامک خوش‌آمدگویی
+        $welcomeLinkPath = $user->username;
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('tv_connect_links')) {
+                $issued = \App\Models\TvConnectLink::issueForUser($user, 'welcome_sms', 72);
+                $welcomeLinkPath = $issued['path'];
+            }
+        } catch (\Throwable $e) {
+            \Log::warning('Failed to issue welcome TV connect link: ' . $e->getMessage());
+        }
+        $smsService->sendWelcomeSms($user->phone, $user->name, $welcomeLinkPath);
 
         // لاگ ثبت‌نام
         \App\Models\AuditLog::create([

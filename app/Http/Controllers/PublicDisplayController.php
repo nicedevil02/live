@@ -1360,5 +1360,171 @@ class PublicDisplayController extends Controller
             'Expires'       => '0',
         ]);
     }
+
+    /**
+     * نمایش صفحه تایید اتصال تلویزیون با لینک یکبار مصرف /t/{code} (بدون سوزاندن کد در GET)
+     */
+    public function showConnectLink(Request $request, string $code)
+    {
+        $noStoreHeaders = [
+            'X-Robots-Tag'  => 'noindex, nofollow',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            'Pragma'        => 'no-cache',
+        ];
+
+        $normalizedCode = \App\Models\TvConnectLink::normalizeCode($code);
+        $link = \App\Models\TvConnectLink::findByCode($code);
+
+        if (!$link || !$link->user) {
+            return response()->view('display.connect-confirm', ['state' => 'invalid'], 404)->withHeaders($noStoreHeaders);
+        }
+
+        if ($link->used_at !== null) {
+            return response()->view('display.connect-confirm', ['state' => 'used'], 410)->withHeaders($noStoreHeaders);
+        }
+
+        if (!$link->expires_at || $link->expires_at->isPast()) {
+            return response()->view('display.connect-confirm', ['state' => 'expired'], 410)->withHeaders($noStoreHeaders);
+        }
+
+        $user = $link->user;
+        if (!$user->is_approved && !$user->is_super_admin) {
+            return response()->view('display.connect-confirm', ['state' => 'unapproved'], 403)->withHeaders($noStoreHeaders);
+        }
+
+        if ($user->expires_at && $user->expires_at->isPast() && !$user->is_super_admin) {
+            return response()->view('display.connect-confirm', ['state' => 'subscription_expired'], 402)->withHeaders($noStoreHeaders);
+        }
+
+        $setting = DisplaySetting::where('user_id', $user->id)->first();
+        $shopName = $setting && !empty($setting->shop_name) ? $setting->shop_name : $user->name;
+
+        return response()->view('display.connect-confirm', [
+            'state'         => 'ready',
+            'code'          => $normalizedCode,
+            'shopName'      => $shopName,
+            'cityName'      => $user->city_name ?? '',
+            'expiresJalali' => \App\Models\User::toJalali($link->expires_at),
+            'maxDevices'    => (int) config('tv.max_active_devices', 2),
+        ], 200)->withHeaders($noStoreHeaders);
+    }
+
+    /**
+     * تایید نهایی کاربر روی تلویزیون، مصرف اتمیک لینک یکبار مصرف و اتصال دستگاه
+     */
+    public function confirmConnectLink(Request $request, string $code)
+    {
+        $noStoreHeaders = [
+            'X-Robots-Tag'  => 'noindex, nofollow',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            'Pragma'        => 'no-cache',
+        ];
+
+        $normalizedCode = \App\Models\TvConnectLink::normalizeCode($code);
+        if (!preg_match('/^\d{6}$/', $normalizedCode)) {
+            return response()->view('display.connect-confirm', ['state' => 'invalid'], 404)->withHeaders($noStoreHeaders);
+        }
+
+        $hash = \App\Models\TvConnectLink::hashCode($normalizedCode);
+        $ua = (string) $request->userAgent();
+
+        $outcome = DB::transaction(function () use ($hash, $request, $ua) {
+            $link = \App\Models\TvConnectLink::where('code_hash', $hash)->lockForUpdate()->first();
+            if (!$link) {
+                return ['state' => 'invalid', 'status' => 404];
+            }
+            if ($link->used_at !== null) {
+                return ['state' => 'used', 'status' => 410];
+            }
+            if (!$link->expires_at || $link->expires_at->isPast()) {
+                return ['state' => 'expired', 'status' => 410];
+            }
+
+            $user = \App\Models\User::where('id', $link->user_id)->lockForUpdate()->first();
+            if (!$user) {
+                return ['state' => 'invalid', 'status' => 404];
+            }
+            if (!$user->is_approved && !$user->is_super_admin) {
+                return ['state' => 'unapproved', 'status' => 403];
+            }
+            if ($user->expires_at && $user->expires_at->isPast() && !$user->is_super_admin) {
+                return ['state' => 'subscription_expired', 'status' => 402];
+            }
+
+            if (empty($user->display_token)) {
+                $user->display_token = Str::random(32);
+                $user->save();
+            }
+
+            $device = \App\Models\TvDevice::create([
+                'device_token'    => bin2hex(random_bytes(24)),
+                'user_id'         => $user->id,
+                'username'        => $user->username,
+                'label'           => 'تلویزیون متصل با لینک پیامکی',
+                'render_mode'     => 'web',
+                'app_version'     => 'sms-link',
+                'webview_version' => mb_substr($ua, 0, 255, 'UTF-8'),
+                'last_seen_at'    => now(),
+            ]);
+
+            \App\Models\TvDevice::enforceDeviceLimit((int) $user->id);
+
+            $link->update([
+                'used_at'         => now(),
+                'used_device_id'  => $device->id,
+                'used_ip'         => $request->ip(),
+                'used_user_agent' => mb_substr($ua, 0, 255, 'UTF-8'),
+            ]);
+
+            try {
+                \App\Models\AuditLog::create([
+                    'id'          => 'tvl-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
+                    'actor'       => $user->name,
+                    'action'      => 'tv_connected_via_sms_link',
+                    'entity_type' => 'tv_device',
+                    'entity_id'   => (string) $device->id,
+                    'payload'     => [
+                        'link_id' => $link->id,
+                        'source'  => $link->source,
+                        'ip'      => $request->ip(),
+                    ],
+                    'created_at'  => now(),
+                ]);
+            } catch (\Throwable $e) {
+                // عدم توقف اتصال به دلیل خطای لاگ
+            }
+
+            return [
+                'state'  => 'connected',
+                'user'   => $user,
+                'device' => $device,
+            ];
+        });
+
+        if ($outcome['state'] !== 'connected') {
+            return response()->view('display.connect-confirm', [
+                'state' => $outcome['state'],
+            ], $outcome['status'])->withHeaders($noStoreHeaders);
+        }
+
+        $user = $outcome['user'];
+        $device = $outcome['device'];
+        $cookie = cookie(
+            'display_token',
+            $device->device_token,
+            60 * 24 * 365,
+            '/',
+            null,
+            $request->isSecure(),
+            true,
+            false,
+            'lax'
+        );
+
+        return redirect()
+            ->route('display.live', ['username' => $user->username, 'tv' => 1])
+            ->withCookie($cookie)
+            ->withHeaders($noStoreHeaders);
+    }
 }
 

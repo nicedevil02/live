@@ -444,7 +444,7 @@ class SmsService
     }
 
     /**
-     * ارسال پیامک خوش‌آمد و لینک اختصاصی تابلو به طلافروش (پترن IPPanel در صورت فعال بودن)
+     * ارسال پیامک خوش‌آمد و لینک یکبار مصرف اتصال تلویزیون به طلافروش (پترن IPPanel)
      */
     public function sendWelcomeSms(string $mobile, string $shopName, string $slug): bool
     {
@@ -473,9 +473,9 @@ class SmsService
 
         $this->logSms('customer_welcome_event', $mobile, [
             'shop' => $shopName,
-            'slug' => $slug,
+            'type' => str_starts_with($slug, 't/') ? 'one_time_tv_connect_link' : 'direct_board_link',
             'url'  => 'https://talalive.ir/' . $slug,
-            'note' => 'لینک تابلوی اختصاصی برای طلافروش ثبت شد (IPPanel پیکربندی نشده است).',
+            'note' => 'لینک اتصال یکبار مصرف تلویزیون ثبت شد (IPPanel پیکربندی نشده است).',
         ]);
 
         return true;
