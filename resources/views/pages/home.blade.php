@@ -1436,68 +1436,6 @@
                 </a>
             </div>
         </section>
-
-        {{-- اسکریپت سبک ES5 برای افکت 3D Tilt ملایم (فقط دسکتاپ با موس دقیق) --}}
-        <script>
-            (function () {
-                var canHover = false;
-                var reduceMotion = false;
-                try {
-                    canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-                    reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                } catch (e) {}
-                var isTv = /SmartTV|SMART-TV|Tizen|Web0S|webOS|NetCast|Android TV|S905|rk3[0-9]{3}|Allwinner/i.test(navigator.userAgent || '');
-                if (!canHover || reduceMotion || isTv) return;
-
-                var cards = document.querySelectorAll('[data-tl-tilt]');
-                var maxDeg = 4.2;
-
-                for (var i = 0; i < cards.length; i++) {
-                    (function (card) {
-                        var rect = null;
-                        var raf = 0;
-                        var nextRx = 0, nextRy = 0, gx = 50, gy = 50;
-
-                        function flush() {
-                            raf = 0;
-                            card.style.setProperty('--tilt-gx', gx.toFixed(1) + '%');
-                            card.style.setProperty('--tilt-gy', gy.toFixed(1) + '%');
-                            card.style.transform = 'perspective(920px) rotateX(' + nextRx.toFixed(2) + 'deg) rotateY(' + nextRy.toFixed(2) + 'deg) translateY(-2px)';
-                        }
-
-                        card.addEventListener('pointerenter', function () {
-                            rect = card.getBoundingClientRect();
-                            card.style.transitionDelay = '0ms';
-                            card.classList.add('is-tilting');
-                        });
-
-                        card.addEventListener('pointermove', function (ev) {
-                            if (!rect) rect = card.getBoundingClientRect();
-                            if (!rect || rect.width <= 0 || rect.height <= 0) return;
-                            var px = (ev.clientX - rect.left) / rect.width;
-                            var py = (ev.clientY - rect.top) / rect.height;
-                            if (px < 0) px = 0; else if (px > 1) px = 1;
-                            if (py < 0) py = 0; else if (py > 1) py = 1;
-                            gx = px * 100;
-                            gy = py * 100;
-                            nextRy = (px - 0.5) * 2 * maxDeg;
-                            nextRx = (0.5 - py) * 2 * maxDeg;
-                            if (!raf) raf = window.requestAnimationFrame(flush);
-                        });
-
-                        card.addEventListener('pointerleave', function () {
-                            rect = null;
-                            if (raf) {
-                                window.cancelAnimationFrame(raf);
-                                raf = 0;
-                            }
-                            card.classList.remove('is-tilting');
-                            card.style.transform = '';
-                        });
-                    })(cards[i]);
-                }
-            })();
-        </script>
     </div>
 
     {{-- اسکریپت ES5 کد اتصال صفحه اصلی: فقط در نمایشگرهای بزرگ (>= 1024px) فعال می‌شود تا موبایل درخواست اضافه ندهد --}}

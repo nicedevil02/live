@@ -1335,17 +1335,10 @@ html.dark .tl-admin table tbody tr:hover {
 }
 
 /* ==========================================================================
-   Wealthcore Light Design System (Scoped to homepage .tl-wc-home)
+   Wealthcore Light Design System (Shared across ALL .tl-public pages)
    Warm alabaster canvas, crisp obsidian ink, antique gold accent, matte hairlines
    ========================================================================== */
-body.tl-public:has(.tl-wc-home) {
-    background-color: #f6f4ef !important;
-}
-html.dark body.tl-public:has(.tl-wc-home) {
-    background-color: #0f0e0d !important;
-}
-
-.tl-wc-home {
+body.tl-public {
     --wc-bg: #f6f4ef;
     --wc-surface: #ffffff;
     --wc-surface-subtle: #efece5;
@@ -1375,11 +1368,11 @@ html.dark body.tl-public:has(.tl-wc-home) {
         0 18px 42px -18px rgba(20, 20, 19, 0.18),
         0 2px 6px rgba(20, 20, 19, 0.04),
         inset 0 1px 0 rgba(255, 255, 255, 0.92);
-    background-color: var(--wc-bg);
+    background-color: #f6f4ef !important;
     color: var(--wc-ink);
 }
 
-.dark .tl-wc-home {
+html.dark body.tl-public {
     --wc-bg: #0f0e0d;
     --wc-surface: #181715;
     --wc-surface-subtle: #201e1c;
@@ -1408,6 +1401,13 @@ html.dark body.tl-public:has(.tl-wc-home) {
     --wc-glass-shadow:
         0 24px 48px -18px rgba(0, 0, 0, 0.72),
         inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    background-color: #0f0e0d !important;
+    color: var(--wc-ink);
+}
+
+.tl-wc-home {
+    background-color: var(--wc-bg);
+    color: var(--wc-ink);
 }
 
 .tl-wc-ink { color: var(--wc-ink); }
@@ -2371,6 +2371,8 @@ html.dark body.tl-public:has(.tl-wc-home) {
     .tl-wc-btn-ghost,
     .tl-wc-feat-btn,
     .tl-header-cta,
+    .tl-public .tl-btn-bullion,
+    .tl-public .tl-neu-btn,
     .tl-tilt-card,
     .tl-wc-seg-pill,
     .tl-faq-body,
@@ -2381,4 +2383,220 @@ html.dark body.tl-public:has(.tl-wc-home) {
     .tl-tilt-card::before {
         display: none !important;
     }
+}
+
+/* ==========================================================================
+   Global Public Visual Cohesion (Unifies ALL 45+ .tl-public pages with
+   the warm alabaster / obsidian matte hairline editorial system)
+   Does NOT affect /admin (.tl-admin) or live TV boards.
+   ========================================================================== */
+body.tl-public main .tl-ambient-gold {
+    display: none !important;
+}
+
+body.tl-public main .tl-neu-card,
+body.tl-public main :where(.bg-white):where(.rounded-2xl, .rounded-3xl):not(.tl-glass-sheet):not(.tl-glass-capsule):not(.tl-wc-card-featured):not(.tl-wc-glass-card) {
+    background-color: var(--wc-surface) !important;
+    background-image: none !important;
+    border: 1px solid var(--wc-border) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+}
+
+body.tl-public main .tl-neu-card-interactive,
+body.tl-public main :where(a.bg-white):where(.rounded-2xl, .rounded-3xl),
+body.tl-public main article.rounded-3xl {
+    background-color: var(--wc-surface) !important;
+    background-image: none !important;
+    border: 1px solid var(--wc-border) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+    transition: border-color 200ms ease, box-shadow 240ms ease, transform 320ms var(--tl-spring-smooth);
+}
+body.tl-public main .tl-neu-card-interactive:hover,
+body.tl-public main :where(a.bg-white):where(.rounded-2xl, .rounded-3xl):hover,
+body.tl-public main article.rounded-3xl:hover {
+    border-color: var(--wc-border-strong) !important;
+}
+
+body.tl-public main .tl-neu-card-gold {
+    background-color: #fcfaf5 !important;
+    background-image: none !important;
+    border: 1.5px solid rgba(138, 94, 20, 0.36) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+}
+html.dark body.tl-public main .tl-neu-card-gold {
+    background-color: #1d1a14 !important;
+    border-color: rgba(229, 182, 84, 0.42) !important;
+}
+
+body.tl-public main .tl-glass-deck {
+    background: var(--wc-surface-subtle) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid var(--wc-border) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+}
+
+body.tl-public main .tl-glass-badge {
+    background: var(--wc-surface-subtle) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid var(--wc-border) !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    color: var(--wc-ink-secondary) !important;
+}
+
+body.tl-public .tl-neu-icon-orb {
+    background-color: var(--wc-surface-subtle) !important;
+    background-image: none !important;
+    border: 1px solid var(--wc-border) !important;
+    box-shadow: none !important;
+}
+body.tl-public .tl-neu-card:hover .tl-neu-icon-orb,
+body.tl-public .tl-neu-card-interactive:hover .tl-neu-icon-orb {
+    transform: scale(1.04) !important;
+    box-shadow: none !important;
+}
+
+/* Crisp flat editorial inputs across inner public pages */
+body.tl-public main :where(
+    input[type="text"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="email"],
+    input[type="password"],
+    input[type="search"],
+    input[type="url"],
+    select,
+    textarea
+) {
+    background-color: var(--wc-surface) !important;
+    background-image: none !important;
+    border: 1px solid var(--wc-border-strong) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    color: var(--wc-ink) !important;
+}
+body.tl-public main :where(
+    input[type="text"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="email"],
+    input[type="password"],
+    input[type="search"],
+    input[type="url"],
+    select,
+    textarea
+):focus {
+    border-color: var(--wc-gold) !important;
+    box-shadow: 0 0 0 3px rgba(138, 94, 20, 0.14) !important;
+    outline: none !important;
+}
+
+/* Unified matte obsidian editorial primary button + Spring physics across ALL public pages */
+body.tl-public .tl-btn-bullion:not(.tl-header-cta),
+body.tl-public :where(a, button):where(.bg-amber-500):not(.tl-header-cta),
+body.tl-public .tl-glass-capsule .tl-header-cta,
+body.tl-public .tl-header-seamless-top.is-hdr-scrolled .tl-header-cta {
+    background-color: var(--wc-ink) !important;
+    background-image: none !important;
+    color: var(--wc-bg) !important;
+    border: 1.5px solid var(--wc-ink) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    transition:
+        transform 320ms var(--tl-spring-bouncy),
+        opacity 180ms ease,
+        background-color 200ms ease,
+        border-color 200ms ease !important;
+}
+body.tl-public .tl-btn-bullion:not(.tl-header-cta)::after,
+body.tl-public :where(a, button):where(.bg-amber-500):not(.tl-header-cta)::after,
+body.tl-public .tl-glass-capsule .tl-header-cta::after,
+body.tl-public .tl-header-seamless-top.is-hdr-scrolled .tl-header-cta::after {
+    display: none !important;
+}
+body.tl-public .tl-btn-bullion:not(.tl-header-cta):hover,
+body.tl-public :where(a, button):where(.bg-amber-500):not(.tl-header-cta):hover,
+body.tl-public .tl-glass-capsule .tl-header-cta:hover,
+body.tl-public .tl-header-seamless-top.is-hdr-scrolled .tl-header-cta:hover {
+    opacity: 0.9 !important;
+    filter: none !important;
+    transform: translateY(-1.5px) scale(1.012) !important;
+    box-shadow: none !important;
+}
+body.tl-public .tl-btn-bullion:not(.tl-header-cta):active,
+body.tl-public :where(a, button):where(.bg-amber-500):not(.tl-header-cta):active,
+body.tl-public .tl-glass-capsule .tl-header-cta:active,
+body.tl-public .tl-header-seamless-top.is-hdr-scrolled .tl-header-cta:active {
+    transform: translateY(0.5px) scale(0.965) !important;
+    transition-duration: 95ms !important;
+}
+
+/* Unified matte hairline secondary button + Spring physics across ALL public pages */
+body.tl-public .tl-neu-btn {
+    background-color: var(--wc-surface) !important;
+    background-image: none !important;
+    border: 1px solid var(--wc-border-strong) !important;
+    border-radius: 10px !important;
+    color: var(--wc-ink) !important;
+    box-shadow: none !important;
+    transition:
+        transform 320ms var(--tl-spring-bouncy),
+        border-color 180ms ease,
+        background-color 180ms ease !important;
+}
+body.tl-public .tl-neu-btn:hover {
+    border-color: var(--wc-ink) !important;
+    transform: translateY(-1.5px) scale(1.01) !important;
+    box-shadow: none !important;
+}
+body.tl-public .tl-neu-btn:active {
+    transform: translateY(0.5px) scale(0.965) !important;
+    transition-duration: 95ms !important;
+}
+
+/* Preserve transparent outlined CTA on homepage seamless top state */
+body.tl-public .tl-header-seamless-top:not(.is-hdr-scrolled) .tl-neu-btn,
+body.tl-public .tl-header-seamless-top:not(.is-hdr-scrolled) .tl-neu-btn:hover {
+    background-color: transparent !important;
+    border-color: transparent !important;
+    transform: none !important;
+}
+body.tl-public .tl-header-seamless-top:not(.is-hdr-scrolled) .tl-neu-btn:hover {
+    background-color: rgba(13, 13, 12, 0.06) !important;
+    border-color: rgba(13, 13, 12, 0.14) !important;
+}
+html.dark body.tl-public .tl-header-seamless-top:not(.is-hdr-scrolled) .tl-neu-btn:hover {
+    background-color: rgba(246, 243, 237, 0.09) !important;
+    border-color: rgba(246, 243, 237, 0.2) !important;
+}
+
+/* Smooth Spring chevron rotation on native <details> accordions on inner pages */
+body.tl-public main details summary svg {
+    transition: transform 280ms var(--tl-spring-bouncy);
+}
+body.tl-public main details[open] summary svg {
+    transform: rotate(180deg);
+}
+
+/* Clean hairline footer matching #F6F4EF / #0F0E0D canvas */
+body.tl-public footer.tl-site-footer {
+    background-color: var(--wc-surface-subtle) !important;
+    border-top: 1px solid var(--wc-border) !important;
+}
+html.dark body.tl-public footer.tl-site-footer {
+    background-color: #141312 !important;
+    border-top: 1px solid var(--wc-border) !important;
+}
+body.tl-public footer.tl-site-footer .tl-neu-card {
+    background-color: var(--wc-surface) !important;
+    background-image: none !important;
+    border: 1px solid var(--wc-border) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
 }
