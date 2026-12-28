@@ -138,16 +138,23 @@ class TransactionController extends Controller
 
         $result = DB::transaction(function () use ($plan, $request) {
             $user = User::where('id', $request->user_id)->lockForUpdate()->firstOrFail();
+            $isApiPlan = $plan->isApiPlan();
+            $apiTier = $isApiPlan ? (string) ($plan->api_tier ?: 'basic') : null;
 
-            // تمدید اعتبار بدون سوختن روزها
-            if ($user->expires_at && $user->expires_at->isFuture()) {
-                $user->expires_at = $user->expires_at->copy()->addDays((int) $plan->duration_days);
+            if ($isApiPlan) {
+                app(\App\Services\ApiAccessService::class)->extendUserApiSubscription($user, $apiTier, (int) $plan->duration_days);
+                $expiryAfter = $user->api_expires_at;
             } else {
-                $user->expires_at = now()->addDays((int) $plan->duration_days);
+                // تمدید اعتبار بدون سوختن روزها
+                if ($user->expires_at && $user->expires_at->isFuture()) {
+                    $user->expires_at = $user->expires_at->copy()->addDays((int) $plan->duration_days);
+                } else {
+                    $user->expires_at = now()->addDays((int) $plan->duration_days);
+                }
+                $user->is_approved = true;
+                $user->save();
+                $expiryAfter = $user->expires_at;
             }
-
-            $user->is_approved = true;
-            $user->save();
 
             $payment = Payment::create([
                 'invoice_no'         => Payment::generateInvoiceNo(),
@@ -156,13 +163,15 @@ class TransactionController extends Controller
                 'plan_name'          => $plan->name,
                 'plan_price'         => (int) $plan->price,
                 'plan_duration_days' => (int) $plan->duration_days,
+                'product_type'       => $isApiPlan ? 'api' : 'board',
+                'api_tier'           => $apiTier,
                 'amount'             => (int) $request->amount,
                 'discount_amount'    => 0,
                 'gateway'            => 'manual',
                 'reference_id'       => trim((string) $request->reference_id),
                 'status'             => 'paid',
                 'paid_at'            => now(),
-                'expires_at_after'   => $user->expires_at,
+                'expires_at_after'   => $expiryAfter,
                 'ip_address'         => $request->ip(),
                 'description'        => $request->description ?: "ثبت دستی کارت‌به‌کارت توسط مدیریت برای {$plan->name}",
             ]);
@@ -177,6 +186,7 @@ class TransactionController extends Controller
                     'user'         => $user->name,
                     'phone'        => $user->phone,
                     'plan'         => $plan->name,
+                    'product_type' => $isApiPlan ? 'api' : 'board',
                     'amount'       => $payment->amount,
                     'reference_id' => $payment->reference_id,
                 ],
@@ -189,7 +199,7 @@ class TransactionController extends Controller
                 'plan_name'    => $plan->name,
                 'amount'       => (int) $payment->amount,
                 'reference_id' => (string) $payment->reference_id,
-                'expiry'       => User::toJalali($user->expires_at, false),
+                'expiry'       => User::toJalali($expiryAfter, false),
             ];
         });
 
@@ -290,16 +300,23 @@ class TransactionController extends Controller
             $planDays = $locked->plan_duration_days ? (int) $locked->plan_duration_days : (int) $plan->duration_days;
             $planName = $locked->plan_name ?: $plan->name;
             $planPrice = $locked->plan_price ?? (int) $plan->price;
+            $isApiPayment = ($locked->product_type ?? 'board') === 'api' || $plan->isApiPlan();
+            $apiTier = $locked->api_tier ?: ($plan->api_tier ?? 'basic');
 
-            // تمدید اعتبار اشتراک کاربر بدون سوختن روزها (No Day Lost Guarantee)
-            if ($user->expires_at && $user->expires_at->isFuture()) {
-                $user->expires_at = $user->expires_at->copy()->addDays($planDays);
+            if ($isApiPayment) {
+                app(\App\Services\ApiAccessService::class)->extendUserApiSubscription($user, (string) $apiTier, $planDays);
+                $expiryAfter = $user->api_expires_at;
             } else {
-                $user->expires_at = now()->addDays($planDays);
+                // تمدید اعتبار اشتراک کاربر بدون سوختن روزها (No Day Lost Guarantee)
+                if ($user->expires_at && $user->expires_at->isFuture()) {
+                    $user->expires_at = $user->expires_at->copy()->addDays($planDays);
+                } else {
+                    $user->expires_at = now()->addDays($planDays);
+                }
+                $user->is_approved = true;
+                $user->save();
+                $expiryAfter = $user->expires_at;
             }
-
-            $user->is_approved = true;
-            $user->save();
 
             $meta = is_array($locked->metadata) ? $locked->metadata : [];
             $meta['approved_by'] = Auth::user()->name ?? 'مدیر سامانه';
@@ -308,7 +325,9 @@ class TransactionController extends Controller
             $locked->update([
                 'status'             => 'paid',
                 'paid_at'            => now(),
-                'expires_at_after'   => $user->expires_at,
+                'expires_at_after'   => $expiryAfter,
+                'product_type'       => $isApiPayment ? 'api' : 'board',
+                'api_tier'           => $isApiPayment ? $apiTier : null,
                 'plan_name'          => $planName,
                 'plan_price'         => $planPrice,
                 'plan_duration_days' => $planDays,
@@ -352,7 +371,7 @@ class TransactionController extends Controller
                 'plan_name'    => $planName,
                 'amount'       => (int) $locked->amount,
                 'reference_id' => $locked->reference_id ?: $locked->invoice_no,
-                'expiry'       => User::toJalali($user->expires_at, false),
+                'expiry'       => User::toJalali($expiryAfter, false),
             ];
         });
 

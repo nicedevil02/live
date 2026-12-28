@@ -53,18 +53,28 @@ class PaymentSettlementService
             $planDays = $lockedPayment->plan_duration_days
                 ? (int) $lockedPayment->plan_duration_days
                 : ($lockedPayment->plan ? (int) $lockedPayment->plan->duration_days : 30);
+            $isApiPayment = ($lockedPayment->product_type ?? 'board') === 'api' || ($lockedPayment->plan?->isApiPlan() ?? false);
+            $apiTier = $lockedPayment->api_tier ?: ($lockedPayment->plan?->api_tier ?? 'basic');
             $shamsiExpiry = '---';
+            $expiryAfter = null;
             $now = now();
 
             if ($user) {
-                if ($user->expires_at && $user->expires_at->isFuture()) {
-                    $user->expires_at = $user->expires_at->copy()->addDays($planDays);
+                if ($isApiPayment) {
+                    app(\App\Services\ApiAccessService::class)->extendUserApiSubscription($user, (string) $apiTier, $planDays);
+                    $expiryAfter = $user->api_expires_at;
+                    $shamsiExpiry = User::toJalali($user->api_expires_at, false);
                 } else {
-                    $user->expires_at = $now->copy()->addDays($planDays);
+                    if ($user->expires_at && $user->expires_at->isFuture()) {
+                        $user->expires_at = $user->expires_at->copy()->addDays($planDays);
+                    } else {
+                        $user->expires_at = $now->copy()->addDays($planDays);
+                    }
+                    $user->is_approved = true;
+                    $user->save();
+                    $expiryAfter = $user->expires_at;
+                    $shamsiExpiry = User::toJalali($user->expires_at, false);
                 }
-                $user->is_approved = true;
-                $user->save();
-                $shamsiExpiry = User::toJalali($user->expires_at, false);
             }
 
             $existingMeta = is_array($lockedPayment->metadata) ? $lockedPayment->metadata : [];
@@ -74,7 +84,9 @@ class PaymentSettlementService
                 'card_pan'           => $verifyResult['card_pan'] ?? null,
                 'paid_at'            => $now,
                 'last_inquiry_at'    => $now,
-                'expires_at_after'   => $user?->expires_at,
+                'expires_at_after'   => $expiryAfter,
+                'product_type'       => $isApiPayment ? 'api' : 'board',
+                'api_tier'           => $isApiPayment ? $apiTier : null,
                 'plan_name'          => $lockedPayment->plan_name ?: $lockedPayment->plan?->name,
                 'plan_price'         => $lockedPayment->plan_price ?? $lockedPayment->plan?->price ?? ((int) $lockedPayment->amount + (int) $lockedPayment->discount_amount),
                 'plan_duration_days' => $lockedPayment->plan_duration_days ?: ($lockedPayment->plan ? (int) $lockedPayment->plan->duration_days : $planDays),
@@ -114,8 +126,10 @@ class PaymentSettlementService
                     'amount'       => $lockedPayment->amount,
                     'reference_id' => $lockedPayment->reference_id,
                     'gateway'      => $lockedPayment->gateway,
+                    'product_type' => $isApiPayment ? 'api' : 'board',
+                    'api_tier'     => $isApiPayment ? $apiTier : null,
                     'source'       => $source,
-                    'new_expiry'   => $user?->expires_at?->toDateTimeString(),
+                    'new_expiry'   => $expiryAfter?->toDateTimeString(),
                 ],
                 'created_at'  => now(),
             ]);
@@ -124,6 +138,7 @@ class PaymentSettlementService
                 'already_paid' => false,
                 'payment_id'   => $lockedPayment->id,
                 'user_id'      => $lockedPayment->user_id,
+                'is_api'       => $isApiPayment,
                 'notify'       => [
                     'invoice_no'    => $lockedPayment->invoice_no,
                     'user_phone'    => $user?->phone ?? '',
@@ -133,6 +148,7 @@ class PaymentSettlementService
                     'reference_id'  => (string) ($lockedPayment->reference_id ?? '---'),
                     'shamsi_expiry' => $shamsiExpiry,
                     'source'        => $source,
+                    'is_api'        => $isApiPayment,
                 ],
             ];
         });
@@ -169,7 +185,7 @@ class PaymentSettlementService
                     "بسته: {$n['plan_name']}",
                     'مبلغ: ' . number_format($n['amount']) . ' تومان',
                     "پیگیری: {$n['reference_id']}",
-                    "انقضای جدید: {$n['shamsi_expiry']}",
+                    (!empty($n['is_api']) ? 'انقضای API جدید: ' : 'انقضای جدید: ') . $n['shamsi_expiry'],
                 ]);
                 $this->botNotificationService->sendToActivePlatforms($msg);
             } catch (\Throwable $e) {

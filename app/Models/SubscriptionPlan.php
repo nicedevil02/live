@@ -10,6 +10,11 @@ class SubscriptionPlan extends Model
     protected $fillable = [
         'name',
         'slug',
+        'product_type',
+        'api_tier',
+        'api_max_keys',
+        'api_rate_limit_per_min',
+        'api_daily_limit',
         'duration_days',
         'price',
         'original_price',
@@ -21,13 +26,16 @@ class SubscriptionPlan extends Model
     ];
 
     protected $casts = [
-        'duration_days' => 'integer',
-        'price'          => 'integer',
-        'original_price' => 'integer',
-        'features'       => 'array',
-        'is_popular'     => 'boolean',
-        'is_active'      => 'boolean',
-        'sort_order'     => 'integer',
+        'duration_days'          => 'integer',
+        'price'                  => 'integer',
+        'original_price'         => 'integer',
+        'api_max_keys'           => 'integer',
+        'api_rate_limit_per_min' => 'integer',
+        'api_daily_limit'        => 'integer',
+        'features'               => 'array',
+        'is_popular'             => 'boolean',
+        'is_active'              => 'boolean',
+        'sort_order'             => 'integer',
     ];
 
     public function payments(): HasMany
@@ -38,6 +46,24 @@ class SubscriptionPlan extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true)->orderBy('sort_order', 'asc');
+    }
+
+    public function scopeBoard($query)
+    {
+        return $query->where(function ($q) {
+            $q->where('product_type', 'board')
+              ->orWhereNull('product_type');
+        });
+    }
+
+    public function scopeApi($query)
+    {
+        return $query->where('product_type', 'api');
+    }
+
+    public function isApiPlan(): bool
+    {
+        return ($this->product_type ?? 'board') === 'api';
     }
 
     /**

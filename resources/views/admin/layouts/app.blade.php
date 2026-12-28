@@ -114,11 +114,13 @@
                         ['r' => 'admin.formulas', 'l' => 'فرمول‌های محاسبه', 'i' => 'variable', 'tour' => 'formulas'],
                         ['r' => 'admin.devices.index', 'l' => 'تلویزیون‌های من', 'i' => 'tv', 'tour' => 'devices'],
                         ['r' => 'admin.subscription.index', 'l' => 'خرید و تمدید اشتراک', 'i' => 'crown', 'tour' => 'subscription'],
+                        ['r' => 'admin.api.index', 'l' => 'وب‌سرویس (API)', 'i' => 'code'],
                         ['r' => 'admin.transactions.index', 'l' => 'تراکنش‌ها و مالی', 'i' => 'wallet', 'super_only' => true],
                         ['r' => 'admin.users.index', 'l' => 'مدیریت کاربران', 'i' => 'users', 'super_only' => true],
                         ['r' => 'admin.sms-status', 'l' => 'درگاه پیامک (SMS.ir)', 'i' => 'message-square', 'super_only' => true],
                         ['r' => 'admin.notifications', 'l' => 'ربات بله و تلگرام', 'i' => 'send', 'super_only' => true],
                         ['r' => 'admin.sources', 'l' => 'منابع دریافت API', 'i' => 'rss', 'super_only' => true],
+                        ['r' => 'admin.api.admin', 'l' => 'مدیریت وب‌سرویس', 'i' => 'key', 'super_only' => true],
                         ['r' => 'admin.logs', 'l' => 'گزارشات سیستم', 'i' => 'file-text', 'super_only' => true],
                     ];
                 @endphp

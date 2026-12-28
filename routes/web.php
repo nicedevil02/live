@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\SubscriptionController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\TvDeviceController;
+use App\Http\Controllers\Admin\ApiAccessController;
 
 // ریشه سایت → صفحه اصلی و لندینگ‌پیج تجاری طلالایو (یا ریدایرکت به داشبورد در صورت لاگین)
 Route::get('/', function () {
@@ -150,6 +151,11 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
         Route::put('/notifications', [\App\Http\Controllers\Admin\NotificationSettingController::class, 'update'])->name('notifications.update');
         Route::post('/notifications/detect-chat-id', [\App\Http\Controllers\Admin\NotificationSettingController::class, 'detectChatId'])->name('notifications.detect-chat-id');
         Route::post('/notifications/test', [\App\Http\Controllers\Admin\NotificationSettingController::class, 'test'])->name('notifications.test');
+
+        // مدیریت کاربران و کلیدهای وب‌سرویس API (سوپر ادمین)
+        Route::get('/api-manage', [ApiAccessController::class, 'adminIndex'])->name('api.admin');
+        Route::post('/api-manage/grant', [ApiAccessController::class, 'adminGrant'])->name('api.admin.grant');
+        Route::post('/api-manage/keys/{apiKey}/toggle', [ApiAccessController::class, 'adminToggleKey'])->name('api.admin.toggle');
     });
 
     // خروج از حساب کاربری طلافروش و بازگشت به سوپرادمین
@@ -163,6 +169,14 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('/subscription/checkout', [SubscriptionController::class, 'checkout'])->middleware('throttle:10,1')->name('subscription.checkout');
     Route::get('/subscription/invoice/{payment}', [SubscriptionController::class, 'invoice'])->name('subscription.invoice');
     Route::get('/subscription/receipt/{payment}', [SubscriptionController::class, 'receipt'])->name('subscription.receipt');
+
+    // وب‌سرویس (API) و کلید دسترسی اختصاصی کاربران
+    Route::get('/api', [ApiAccessController::class, 'index'])->name('api.index');
+    Route::post('/api/keys', [ApiAccessController::class, 'storeKey'])->middleware('throttle:15,1')->name('api.keys.store');
+    Route::put('/api/keys/{apiKey}', [ApiAccessController::class, 'updateKey'])->name('api.keys.update');
+    Route::post('/api/keys/{apiKey}/regenerate', [ApiAccessController::class, 'regenerateKey'])->middleware('throttle:10,1')->name('api.keys.regenerate');
+    Route::delete('/api/keys/{apiKey}', [ApiAccessController::class, 'revokeKey'])->name('api.keys.revoke');
+    Route::post('/api/test', [ApiAccessController::class, 'testEndpoint'])->middleware('throttle:20,1')->name('api.test');
 
     // درخواست تماس و نصب رایگان تلویزیون توسط کارشناس
     Route::post('/request-setup-call', [DashboardController::class, 'requestSetupCall'])->name('request-setup-call');

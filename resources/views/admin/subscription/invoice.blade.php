@@ -4,11 +4,17 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6 pb-12">
+    @php
+        $isApiInvoice = method_exists($payment, 'isApiPayment') && $payment->isApiPayment();
+        $annualDiscountAmount = (int) ($payment->metadata['annual_discount_amount'] ?? 0);
+        $annualDiscountPercent = (int) ($payment->metadata['annual_discount_percent'] ?? 0);
+        $couponDiscountAmount = max(0, (int) $payment->discount_amount - $annualDiscountAmount);
+    @endphp
     {{-- نوار ابزار بالا (تنها در صفحه نمایش - در چاپ مخفی می‌شود) --}}
     <div class="print:hidden flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <a href="{{ route('admin.subscription.index') }}" class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-amber-500 transition-colors">
+        <a href="{{ $isApiInvoice ? route('admin.api.index') : route('admin.subscription.index') }}" class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-amber-500 transition-colors">
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            <span>بازگشت به پرتال اشتراک</span>
+            <span>{{ $isApiInvoice ? 'بازگشت به پنل وب‌سرویس (API)' : 'بازگشت به پرتال اشتراک' }}</span>
         </a>
 
         <div class="flex items-center gap-2.5">
@@ -119,7 +125,11 @@
                                 {{ $planName }}
                             </div>
                             <div class="text-[11px] text-slate-500 mt-0.5">
-                                شامل نرخ لحظه‌ای مظنه طلا و ارز، اتصال هم‌زمان تا ۲ نمایشگر تلویزیون مغازه، فرمول سود گالری و اسلایدر ویترین
+                                @if($isApiInvoice)
+                                    دسترسی وب‌سرویس نرخ خام بازار (طلا، سکه، مثقال، انس جهانی و تتر) با کلید اختصاصی و سقف درخواست مطابق پلن انتخابی
+                                @else
+                                    شامل نرخ لحظه‌ای مظنه طلا و ارز، اتصال هم‌زمان تا ۲ نمایشگر تلویزیون مغازه، فرمول سود گالری و اسلایدر ویترین
+                                @endif
                             </div>
                         </td>
                         <td class="py-4 px-4 text-center font-bold">
@@ -159,9 +169,15 @@
                     <span>جمع کل ناخالص:</span>
                     <span class="font-mono font-bold text-slate-900">{{ number_format($planPrice) }} تومان</span>
                 </div>
+                @if($annualDiscountAmount > 0)
+                    <div class="flex justify-between items-center text-emerald-600 font-bold">
+                        <span>تخفیف {{ $annualDiscountPercent }}٪ مشترکین سالانه تابلو:</span>
+                        <span class="font-mono">- {{ number_format($annualDiscountAmount) }} تومان</span>
+                    </div>
+                @endif
                 <div class="flex justify-between items-center text-emerald-600 font-bold">
                     <span>تخفیف کوپن:</span>
-                    <span class="font-mono">- {{ number_format($payment->discount_amount) }} تومان</span>
+                    <span class="font-mono">- {{ number_format($couponDiscountAmount) }} تومان</span>
                 </div>
                 <div class="flex justify-between items-center text-slate-600">
                     <span>مالیات و عوارض:</span>

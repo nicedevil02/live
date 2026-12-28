@@ -14,6 +14,8 @@ class Payment extends Model
         'plan_name',
         'plan_price',
         'plan_duration_days',
+        'product_type',
+        'api_tier',
         'coupon_id',
         'amount',
         'discount_amount',
@@ -60,6 +62,11 @@ class Payment extends Model
     public function isPaid(): bool
     {
         return $this->status === 'paid';
+    }
+
+    public function isApiPayment(): bool
+    {
+        return ($this->product_type ?? 'board') === 'api' || ($this->plan?->isApiPlan() ?? false);
     }
 
     public function getFormattedAmountAttribute(): string

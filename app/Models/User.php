@@ -27,6 +27,8 @@ class User extends Authenticatable
         'is_super_admin',
         'is_approved',
         'expires_at',
+        'api_tier',
+        'api_expires_at',
     ];
 
     protected $hidden = [
@@ -49,6 +51,7 @@ class User extends Authenticatable
             'is_super_admin' => 'boolean',
             'is_approved' => 'boolean',
             'expires_at' => 'datetime',
+            'api_expires_at' => 'datetime',
         ];
     }
 
@@ -242,9 +245,80 @@ class User extends Authenticatable
         return $this->hasMany(Payment::class, 'user_id')->latest();
     }
 
+    public function hasAnnualBoardSubscription(): bool
+    {
+        if ($this->is_super_admin) {
+            return false;
+        }
+
+        if ($this->isExpired()) {
+            return false;
+        }
+
+        if ($this->expires_at === null) {
+            return true;
+        }
+
+        try {
+            $paidAnnual = $this->payments()
+                ->where('status', 'paid')
+                ->where(function ($q) {
+                    $q->where('product_type', 'board')
+                      ->orWhereNull('product_type');
+                })
+                ->with('plan')
+                ->get()
+                ->contains(function ($p) {
+                    $days = (int) ($p->plan_duration_days ?: ($p->plan?->duration_days ?? 0));
+                    if ($days < 360) {
+                        return false;
+                    }
+                    if ($p->expires_at_after) {
+                        return $p->expires_at_after->isFuture();
+                    }
+                    return $p->paid_at && $p->paid_at->greaterThanOrEqualTo(now()->subDays(370));
+                });
+
+            if ($paidAnnual) {
+                return true;
+            }
+        } catch (\Throwable $e) {
+            return false;
+        }
+
+        return false;
+    }
+
+    public function hasPaidActiveApiSubscription(): bool
+    {
+        return !empty($this->api_tier)
+            && in_array($this->api_tier, ['basic', 'pro'], true)
+            && $this->api_expires_at !== null
+            && $this->api_expires_at->isFuture();
+    }
+
+    public function apiDaysRemaining(): int
+    {
+        if (!$this->api_expires_at || !$this->api_expires_at->isFuture()) {
+            return 0;
+        }
+        $seconds = now()->diffInSeconds($this->api_expires_at, false);
+        return $seconds > 0 ? (int) ceil($seconds / 86400) : 0;
+    }
+
     public function tvDevices()
     {
         return $this->hasMany(TvDevice::class, 'user_id');
+    }
+
+    public function apiKeys()
+    {
+        return $this->hasMany(ApiKey::class, 'user_id');
+    }
+
+    public function apiDailyUsages()
+    {
+        return $this->hasMany(ApiUsageDaily::class, 'user_id');
     }
 }
 

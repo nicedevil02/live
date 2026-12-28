@@ -51,6 +51,21 @@
         </div>
     </div>
 
+    <a href="{{ route('admin.api.index') }}"
+       class="group flex items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 hover:border-amber-500/50 px-4 py-3 text-xs transition-colors shadow-sm">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <i data-lucide="code" class="w-4 h-4"></i>
+            </span>
+            <span class="font-bold text-slate-800 dark:text-slate-200 truncate">
+                نیاز به وب‌سرویس (API) نرخ خام بازار برای سایت، ربات یا نرم‌افزار حسابداری دارید؟
+            </span>
+        </div>
+        <span class="text-amber-600 dark:text-amber-400 font-black whitespace-nowrap shrink-0 group-hover:-translate-x-0.5 transition-transform">
+            ورود به پنل API &larr;
+        </span>
+    </a>
+
     {{-- پیشنهاد ویژه ۷۲ ساعت اول ثبت‌نام --}}
     @if(!empty($isWelcomePeriod))
         <div class="rounded-2xl p-4 sm:p-5 border-2 border-amber-500/60 bg-gradient-to-r from-amber-500/15 via-slate-900 to-amber-950/30 text-white shadow-xl shadow-amber-500/10 flex flex-col md:flex-row items-center justify-between gap-4">

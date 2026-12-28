@@ -206,7 +206,7 @@ class SubscriptionController extends Controller
         $this->ensureTablesExist();
 
         $user = Auth::user();
-        $plans = SubscriptionPlan::active()->get();
+        $plans = SubscriptionPlan::active()->board()->get();
         $payments = $user->payments()->with(['plan', 'coupon'])->latest()->paginate(10);
         
         $daysRemaining = $user->trialDaysRemaining();
@@ -274,23 +274,46 @@ class SubscriptionController extends Controller
 
         $user = Auth::user();
         $plan = SubscriptionPlan::where('is_active', true)->findOrFail($request->plan_id);
+        $isApiPlan = $plan->isApiPlan();
 
         $baseAmount = (int) $plan->price;
+        $annualDiscountPercent = 0;
+        $annualDiscountAmount = 0;
+        $couponDiscountAmount = 0;
         $discountAmount = 0;
         $couponId = null;
 
-        // بررسی سخت‌گیرانه کد تخفیف (جلوگیری از نادیده‌گرفتن بی‌صدای کد نامعتبر)
-        $rawCoupon = trim((string) $request->input('coupon_code', ''));
-        if ($rawCoupon !== '') {
-            $couponResult = $couponService->applyCoupon($rawCoupon, $baseAmount, $user, false);
-            if (!$couponResult['success']) {
-                return back()->withInput()->with('error', $couponResult['message'] ?? 'کد تخفیف واردشده معتبر نیست.');
+        if ($isApiPlan) {
+            $pricing = app(\App\Services\ApiAccessService::class)->computeApiPlanPricing(
+                $plan,
+                $user,
+                (string) $request->input('coupon_code', ''),
+                $couponService,
+                false
+            );
+            if (!empty($pricing['coupon_error'])) {
+                return back()->withInput()->with('error', $pricing['coupon_error']);
             }
-            $discountAmount = (int) $couponResult['discount_amount'];
-            $couponId = $couponResult['coupon']->id;
+            $annualDiscountPercent = (int) $pricing['annual_discount_percent'];
+            $annualDiscountAmount = (int) $pricing['annual_discount_amount'];
+            $couponDiscountAmount = (int) $pricing['coupon_discount_amount'];
+            $discountAmount = (int) $pricing['total_discount_amount'];
+            $couponId = $pricing['coupon_id'];
+            $finalAmount = (int) $pricing['final_amount'];
+        } else {
+            // بررسی سخت‌گیرانه کد تخفیف (جلوگیری از نادیده‌گرفتن بی‌صدای کد نامعتبر)
+            $rawCoupon = trim((string) $request->input('coupon_code', ''));
+            if ($rawCoupon !== '') {
+                $couponResult = $couponService->applyCoupon($rawCoupon, $baseAmount, $user, false);
+                if (!$couponResult['success']) {
+                    return back()->withInput()->with('error', $couponResult['message'] ?? 'کد تخفیف واردشده معتبر نیست.');
+                }
+                $couponDiscountAmount = (int) $couponResult['discount_amount'];
+                $discountAmount = $couponDiscountAmount;
+                $couponId = $couponResult['coupon']->id;
+            }
+            $finalAmount = max(0, $baseAmount - $discountAmount);
         }
-
-        $finalAmount = max(0, $baseAmount - $discountAmount);
 
         // تعیین پسوند امن بر اساس MIME واقعی فایل و ذخیره در مسیر خصوصی غیرعمومی
         $file = $request->file('receipt_image');
@@ -317,6 +340,8 @@ class SubscriptionController extends Controller
             'plan_name'          => $plan->name,
             'plan_price'         => $baseAmount,
             'plan_duration_days' => (int) $plan->duration_days,
+            'product_type'       => $isApiPlan ? 'api' : 'board',
+            'api_tier'           => $isApiPlan ? (string) $plan->api_tier : null,
             'coupon_id'          => $couponId,
             'amount'             => $finalAmount,
             'discount_amount'    => $discountAmount,
@@ -328,11 +353,14 @@ class SubscriptionController extends Controller
             'ip_address'         => $request->ip(),
             'description'        => $request->input('description') ?: "واریز کارت به کارت برای {$plan->name} توسط {$user->name}",
             'metadata'           => [
-                'submitted_at'      => now()->toIso8601String(),
-                'client_ua'         => $request->userAgent(),
-                'terms_version'     => '1.0',
-                'terms_accepted_at' => now()->toIso8601String(),
-                'terms_accepted_ip' => $request->ip(),
+                'submitted_at'            => now()->toIso8601String(),
+                'client_ua'               => $request->userAgent(),
+                'terms_version'           => '1.0',
+                'terms_accepted_at'       => now()->toIso8601String(),
+                'terms_accepted_ip'       => $request->ip(),
+                'annual_discount_percent' => $annualDiscountPercent,
+                'annual_discount_amount'  => $annualDiscountAmount,
+                'coupon_discount_amount'  => $couponDiscountAmount,
             ],
         ]);
 
@@ -454,7 +482,37 @@ class SubscriptionController extends Controller
 
         $plan = SubscriptionPlan::where('is_active', true)->findOrFail($request->plan_id);
         $forOnline = $request->input('method', 'online') === 'online';
-        $result = $couponService->applyCoupon($request->code, (int) $plan->price, Auth::user(), $forOnline);
+        $user = Auth::user();
+
+        if ($plan->isApiPlan()) {
+            $pricing = app(\App\Services\ApiAccessService::class)->computeApiPlanPricing(
+                $plan,
+                $user,
+                (string) $request->code,
+                $couponService,
+                $forOnline
+            );
+            if (!empty($pricing['coupon_error'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $pricing['coupon_error'],
+                ]);
+            }
+            return response()->json([
+                'success'                 => true,
+                'code'                    => $pricing['coupon_code'],
+                'title'                   => $pricing['coupon_title'],
+                'annual_discount_percent' => $pricing['annual_discount_percent'],
+                'annual_discount_amount'  => $pricing['annual_discount_amount'],
+                'discount_amount'         => $pricing['total_discount_amount'],
+                'final_amount'            => $pricing['final_amount'],
+                'formatted_discount'      => number_format($pricing['total_discount_amount']) . ' تومان',
+                'formatted_final'         => number_format($pricing['final_amount']) . ' تومان',
+                'message'                 => 'کد تخفیف با موفقیت اعمال گردید.',
+            ]);
+        }
+
+        $result = $couponService->applyCoupon($request->code, (int) $plan->price, $user, $forOnline);
 
         return response()->json($result);
     }
@@ -491,34 +549,68 @@ class SubscriptionController extends Controller
         }
 
         $user = Auth::user();
+        $isApiPlan = $plan->isApiPlan();
         $baseAmount = (int) $plan->price;
+        $annualDiscountPercent = 0;
+        $annualDiscountAmount = 0;
+        $couponDiscountAmount = 0;
         $discountAmount = 0;
         $appliedCouponCode = '';
         $couponNotice = null;
-
         $requestedCoupon = trim((string) $request->query('coupon_code', ''));
-        if ($requestedCoupon !== '') {
-            $couponResult = $couponService->applyCoupon($requestedCoupon, $baseAmount, $user, true);
-            if ($couponResult['success']) {
-                $discountAmount = (int) $couponResult['discount_amount'];
-                $appliedCouponCode = (string) ($couponResult['coupon']->code ?? $requestedCoupon);
-            } else {
-                $couponNotice = $couponResult['message'] ?? 'کد تخفیف واردشده معتبر نیست.';
+
+        if ($isApiPlan) {
+            $pricing = app(\App\Services\ApiAccessService::class)->computeApiPlanPricing(
+                $plan,
+                $user,
+                $requestedCoupon,
+                $couponService,
+                true
+            );
+            $annualDiscountPercent = (int) $pricing['annual_discount_percent'];
+            $annualDiscountAmount = (int) $pricing['annual_discount_amount'];
+            $couponDiscountAmount = (int) $pricing['coupon_discount_amount'];
+            $discountAmount = (int) $pricing['total_discount_amount'];
+            $appliedCouponCode = (string) $pricing['coupon_code'];
+            $couponNotice = $pricing['coupon_error'];
+            $finalAmount = (int) $pricing['final_amount'];
+
+            $jalaliExpiry = ($user->api_expires_at && $user->api_expires_at->isFuture())
+                ? User::toJalali($user->api_expires_at, false)
+                : ($user->hasAnnualBoardSubscription() ? 'هدیه اشتراک سالانه تابلو' : 'غیرفعال');
+            $baseExpiry = ($user->api_expires_at && $user->api_expires_at->isFuture())
+                ? $user->api_expires_at->copy()
+                : now();
+            $newJalaliExpiry = User::toJalali($baseExpiry->copy()->addDays((int) $plan->duration_days), false);
+        } else {
+            if ($requestedCoupon !== '') {
+                $couponResult = $couponService->applyCoupon($requestedCoupon, $baseAmount, $user, true);
+                if ($couponResult['success']) {
+                    $couponDiscountAmount = (int) $couponResult['discount_amount'];
+                    $discountAmount = $couponDiscountAmount;
+                    $appliedCouponCode = (string) ($couponResult['coupon']->code ?? $requestedCoupon);
+                } else {
+                    $couponNotice = $couponResult['message'] ?? 'کد تخفیف واردشده معتبر نیست.';
+                }
             }
+
+            $finalAmount = max(1000, $baseAmount - $discountAmount);
+
+            $jalaliExpiry = $user->expires_at ? User::toJalali($user->expires_at, false) : ($user->is_super_admin ? 'نامحدود (مدیر)' : 'نامحدود');
+            $baseExpiry = ($user->expires_at && $user->expires_at->isFuture()) ? $user->expires_at->copy() : now();
+            $newJalaliExpiry = $user->expires_at === null && !$user->is_super_admin
+                ? 'نامحدود'
+                : User::toJalali($baseExpiry->copy()->addDays((int) $plan->duration_days), false);
         }
-
-        $finalAmount = max(1000, $baseAmount - $discountAmount);
-
-        $jalaliExpiry = $user->expires_at ? User::toJalali($user->expires_at, false) : ($user->is_super_admin ? 'نامحدود (مدیر)' : 'نامحدود');
-        $baseExpiry = ($user->expires_at && $user->expires_at->isFuture()) ? $user->expires_at->copy() : now();
-        $newJalaliExpiry = $user->expires_at === null && !$user->is_super_admin
-            ? 'نامحدود'
-            : User::toJalali($baseExpiry->copy()->addDays((int) $plan->duration_days), false);
 
         return view('admin.subscription.review', compact(
             'user',
             'plan',
+            'isApiPlan',
             'baseAmount',
+            'annualDiscountPercent',
+            'annualDiscountAmount',
+            'couponDiscountAmount',
             'discountAmount',
             'appliedCouponCode',
             'couponNotice',
@@ -553,6 +645,7 @@ class SubscriptionController extends Controller
 
         $user = Auth::user();
         $plan = SubscriptionPlan::where('is_active', true)->findOrFail($request->plan_id);
+        $isApiPlan = $plan->isApiPlan();
         $gateway = 'zibal';
 
         // جلوگیری از ایجاد فاکتورهای تکراری در اثر کلیک پشت‌سرهم
@@ -568,21 +661,43 @@ class SubscriptionController extends Controller
         }
 
         $baseAmount = (int) $plan->price;
+        $annualDiscountPercent = 0;
+        $annualDiscountAmount = 0;
+        $couponDiscountAmount = 0;
         $discountAmount = 0;
         $couponId = null;
 
-        // جلوگیری از حذف بی‌صدای کد تخفیف نامعتبر و شارژ مبلغ کامل
-        $rawCoupon = trim((string) $request->input('coupon_code', ''));
-        if ($rawCoupon !== '') {
-            $couponResult = $couponService->applyCoupon($rawCoupon, $baseAmount, $user, true);
-            if (!$couponResult['success']) {
-                return back()->withInput()->with('error', ($couponResult['message'] ?? 'کد تخفیف واردشده معتبر نیست.') . ' مبلغ کسر نشد؛ لطفاً کد تخفیف را بررسی یا حذف کنید.');
+        if ($isApiPlan) {
+            $pricing = app(\App\Services\ApiAccessService::class)->computeApiPlanPricing(
+                $plan,
+                $user,
+                (string) $request->input('coupon_code', ''),
+                $couponService,
+                true
+            );
+            if (!empty($pricing['coupon_error'])) {
+                return back()->withInput()->with('error', $pricing['coupon_error'] . ' مبلغ کسر نشد؛ لطفاً کد تخفیف را بررسی یا حذف کنید.');
             }
-            $discountAmount = (int) $couponResult['discount_amount'];
-            $couponId = $couponResult['coupon']->id;
+            $annualDiscountPercent = (int) $pricing['annual_discount_percent'];
+            $annualDiscountAmount = (int) $pricing['annual_discount_amount'];
+            $couponDiscountAmount = (int) $pricing['coupon_discount_amount'];
+            $discountAmount = (int) $pricing['total_discount_amount'];
+            $couponId = $pricing['coupon_id'];
+            $finalAmount = (int) $pricing['final_amount'];
+        } else {
+            // جلوگیری از حذف بی‌صدای کد تخفیف نامعتبر و شارژ مبلغ کامل
+            $rawCoupon = trim((string) $request->input('coupon_code', ''));
+            if ($rawCoupon !== '') {
+                $couponResult = $couponService->applyCoupon($rawCoupon, $baseAmount, $user, true);
+                if (!$couponResult['success']) {
+                    return back()->withInput()->with('error', ($couponResult['message'] ?? 'کد تخفیف واردشده معتبر نیست.') . ' مبلغ کسر نشد؛ لطفاً کد تخفیف را بررسی یا حذف کنید.');
+                }
+                $couponDiscountAmount = (int) $couponResult['discount_amount'];
+                $discountAmount = $couponDiscountAmount;
+                $couponId = $couponResult['coupon']->id;
+            }
+            $finalAmount = max(1000, $baseAmount - $discountAmount); // حداقل ۱۰۰۰ تومان
         }
-
-        $finalAmount = max(1000, $baseAmount - $discountAmount); // حداقل ۱۰۰۰ تومان
 
         // ایجاد تراکنش مالی جدید با اسنپ‌شات بسته و ثبت نسخه و زمان پذیرش قوانین
         $payment = Payment::create([
@@ -592,6 +707,8 @@ class SubscriptionController extends Controller
             'plan_name'          => $plan->name,
             'plan_price'         => $baseAmount,
             'plan_duration_days' => (int) $plan->duration_days,
+            'product_type'       => $isApiPlan ? 'api' : 'board',
+            'api_tier'           => $isApiPlan ? (string) $plan->api_tier : null,
             'coupon_id'          => $couponId,
             'amount'             => $finalAmount,
             'discount_amount'    => $discountAmount,
@@ -600,9 +717,12 @@ class SubscriptionController extends Controller
             'ip_address'         => $request->ip(),
             'description'        => "خرید {$plan->name} توسط {$user->name}",
             'metadata'           => [
-                'terms_version'     => '1.0',
-                'terms_accepted_at' => now()->toIso8601String(),
-                'terms_accepted_ip' => $request->ip(),
+                'terms_version'           => '1.0',
+                'terms_accepted_at'       => now()->toIso8601String(),
+                'terms_accepted_ip'       => $request->ip(),
+                'annual_discount_percent' => $annualDiscountPercent,
+                'annual_discount_amount'  => $annualDiscountAmount,
+                'coupon_discount_amount'  => $couponDiscountAmount,
             ],
         ]);
 
@@ -697,13 +817,16 @@ class SubscriptionController extends Controller
         $outcome = $settlementService->settlePaidPayment($payment, $verifyResult, 'online');
 
         // عدم لاگین خودکار در callback عمومی پرداخت برای جلوگیری از سوءاستفاده سشن
+        $paidMessage = !empty($outcome['is_api'])
+            ? 'پرداخت با موفقیت انجام شد و اشتراک وب‌سرویس (API) شما فعال و تمدید گردید.'
+            : 'پرداخت با موفقیت انجام شد و اعتبار تابلوی شما تمدید گردید.';
         if (Auth::check() && (int) Auth::id() === (int) $outcome['user_id']) {
             return redirect()->route('admin.subscription.invoice', $outcome['payment_id'])
-                ->with('success', 'پرداخت با موفقیت انجام شد و اعتبار تابلوی شما تمدید گردید.');
+                ->with('success', $paidMessage);
         }
 
         return redirect()->route('admin.login')
-            ->with('success', 'پرداخت با موفقیت انجام شد و اعتبار تابلوی شما تمدید گردید. برای مشاهده فاکتور وارد حساب خود شوید.');
+            ->with('success', $paidMessage . ' برای مشاهده فاکتور وارد حساب خود شوید.');
     }
 
     /**
@@ -720,7 +843,8 @@ class SubscriptionController extends Controller
 
         $payment->load(['user', 'plan', 'coupon']);
         $jalaliPaidAt = $payment->paid_at ? User::toJalali($payment->paid_at) : 'ثبت نشده';
-        $expiryRef = $payment->expires_at_after ?? ($payment->status === 'paid' ? $payment->user?->expires_at : null);
+        $fallbackExpiry = $payment->isApiPayment() ? $payment->user?->api_expires_at : $payment->user?->expires_at;
+        $expiryRef = $payment->expires_at_after ?? ($payment->status === 'paid' ? $fallbackExpiry : null);
         $jalaliUserExpiry = $expiryRef ? User::toJalali($expiryRef, false) : ($payment->status === 'paid' ? 'نامحدود' : '---');
 
         return view('admin.subscription.invoice', compact('payment', 'jalaliPaidAt', 'jalaliUserExpiry'));

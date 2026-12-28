@@ -622,115 +622,35 @@ class PublicPageController extends Controller
     }
 
     /**
-     * وب‌سرویس RESTful نرخ لحظه‌ای طلا، سکه و ارز (محافظت‌شده با احراز هویت)
+     * وب‌سرویس RESTful نرخ خام بازار طلا، سکه و ارز (محافظت‌شده با کلید اختصاصی API)
      */
-    public function apiRates(Request $request)
+    public function apiRates(Request $request, \App\Services\ApiAccessService $apiAccessService)
     {
-        if (!$this->hasValidRateApiToken($request)) {
-            return response()->json([
+        $auth = $apiAccessService->authenticateRequest($request);
+        if (empty($auth['ok'])) {
+            $body = [
                 'status'    => 'error',
-                'message'   => 'برای نرخ لحظه‌ای وارد شوید',
+                'message'   => $auth['message'] ?? 'برای نرخ لحظه‌ای وارد شوید',
                 'login_url' => url('/admin/login'),
-            ], 401, [
+            ];
+            if (!empty($auth['detail'])) {
+                $body['detail'] = $auth['detail'];
+            }
+            $headers = array_merge([
                 'Content-Type'  => 'application/json; charset=utf-8',
                 'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
-            ], JSON_UNESCAPED_UNICODE);
+            ], $auth['headers'] ?? []);
+
+            return response()->json($body, (int) ($auth['status'] ?? 401), $headers, JSON_UNESCAPED_UNICODE);
         }
 
-        $ratesData = $this->getRatesData();
-        $rates = $ratesData['rates'];
-
-        return response()->json([
-            'status' => 'success',
-            'attribution' => [
-                'provider' => 'سامانه تابلوی طلای آنلاین طلالایو',
-                'website' => 'https://talalive.ir',
-                'terms' => 'استفاده از این وب‌سرویس صرفاً با دسترسی معتبر مجاز است.'
-            ],
-            'rate_limits' => [
-                'allowed_requests_per_minute' => 60,
-                'throttle_policy' => 'IP-based sliding window'
-            ],
-            'timestamp' => now()->toIso8601String(),
-            'api_time' => $ratesData['apiTime'] ?? 'لحظه‌ای',
-            'currency' => 'IRR (Toman)',
-            'data' => [
-                'gold' => [
-                    'gram_18k' => [
-                        'name' => 'طلای ۱۸ عیار (گرم)',
-                        'price' => (float)$rates['gold18'],
-                        'unit' => 'تومان'
-                    ],
-                    'gram_24k' => [
-                        'name' => 'طلای ۲۴ عیار (گرم)',
-                        'price' => (float)$rates['gold24'],
-                        'unit' => 'تومان'
-                    ],
-                    'mesghal_17k' => [
-                        'name' => 'آبشده',
-                        'price' => (float)$rates['mesghal'],
-                        'unit' => 'تومان'
-                    ],
-                    'ounce_global' => [
-                        'name' => 'انس جهانی طلا',
-                        'price' => (float)$rates['ons'],
-                        'unit' => 'دلار'
-                    ],
-                ],
-                'coins' => [
-                    'emami' => [
-                        'name' => 'سکه تمام طرح جدید (امامی)',
-                        'price' => (float)$rates['coin_emami'],
-                        'unit' => 'تومان'
-                    ],
-                    'bahar' => [
-                        'name' => 'سکه تمام بهار آزادی (طرح قدیم)',
-                        'price' => (float)$rates['coin_bahar'],
-                        'unit' => 'تومان'
-                    ],
-                    'half' => [
-                        'name' => 'نیم سکه بهار آزادی',
-                        'price' => (float)$rates['coin_nim'],
-                        'unit' => 'تومان'
-                    ],
-                    'quarter' => [
-                        'name' => 'ربع سکه بهار آزادی',
-                        'price' => (float)$rates['coin_rob'],
-                        'unit' => 'تومان'
-                    ],
-                    'gerami' => [
-                        'name' => 'سکه گرمی',
-                        'price' => (float)$rates['coin_gerami'],
-                        'unit' => 'تومان'
-                    ],
-                ],
-                'commodities' => [
-                    'usdt' => [
-                        'name' => 'تتر (دلار دیجیتال)',
-                        'price' => (float)($rates['usdt'] ?? 0),
-                        'unit' => 'تومان'
-                    ],
-                    'oil_brent' => [
-                        'name' => 'نفت برنت',
-                        'price' => (float)($rates['oil_brent'] ?? 0),
-                        'unit' => 'دلار'
-                    ],
-                    'silver_ounce' => [
-                        'name' => 'انس جهانی نقره',
-                        'price' => (float)($rates['silver_ounce'] ?? 0),
-                        'unit' => 'دلار'
-                    ],
-                    'global_mesghal' => [
-                        'name' => 'مظنه جهانی طلا',
-                        'price' => (float)($rates['global_mesghal'] ?? 0),
-                        'unit' => 'تومان'
-                    ],
-                ]
-            ]
-        ], 200, [
-            'Content-Type' => 'application/json; charset=utf-8',
+        $payload = $apiAccessService->getRawMarketPayload();
+        $headers = array_merge([
+            'Content-Type'  => 'application/json; charset=utf-8',
             'Cache-Control' => 'private, no-store',
-        ]);
+        ], $auth['headers'] ?? []);
+
+        return response()->json($payload, 200, $headers, JSON_UNESCAPED_UNICODE);
     }
 
     public function apiDocs()

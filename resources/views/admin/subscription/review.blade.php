@@ -22,11 +22,11 @@
                 <i data-lucide="file-check" class="w-5 h-5"></i>
             </div>
             <div>
-                <h1 class="text-base sm:text-lg font-black text-white">پیش‌فاکتور نهایی و تایید قوانین</h1>
+                <h1 class="text-base sm:text-lg font-black text-white">{{ !empty($isApiPlan) ? 'پیش‌فاکتور وب‌سرویس (API) و تایید قوانین' : 'پیش‌فاکتور نهایی و تایید قوانین' }}</h1>
                 <p class="text-[11px] text-slate-400 mt-0.5">اطلاعات سفارش را بررسی و پس از مطالعه قوانین، به درگاه امن زیبال منتقل شوید.</p>
             </div>
         </div>
-        <a href="{{ route('admin.subscription.index') }}"
+        <a href="{{ !empty($isApiPlan) ? route('admin.api.index') : route('admin.subscription.index') }}"
            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0">
             <span>بازگشت و ویرایش بسته</span>
             <span>&rarr;</span>
@@ -84,21 +84,30 @@
                 <span class="font-black text-slate-900 dark:text-white">{{ $plan->name }} ({{ number_format($plan->duration_days) }} روز)</span>
             </div>
             <div class="flex items-center justify-between">
-                <span class="text-slate-500 dark:text-slate-400">انقضای فعلی حساب:</span>
+                <span class="text-slate-500 dark:text-slate-400">{{ !empty($isApiPlan) ? 'انقضای فعلی API:' : 'انقضای فعلی حساب:' }}</span>
                 <span class="font-bold text-slate-700 dark:text-slate-200 tabular-nums">{{ $jalaliExpiry }}</span>
             </div>
             <div class="flex items-center justify-between">
-                <span class="text-slate-500 dark:text-slate-400">تاریخ انقضای جدید پس از پرداخت:</span>
+                <span class="text-slate-500 dark:text-slate-400">{{ !empty($isApiPlan) ? 'تاریخ انقضای جدید API پس از پرداخت:' : 'تاریخ انقضای جدید پس از پرداخت:' }}</span>
                 <span class="font-black text-emerald-600 dark:text-emerald-400 tabular-nums">{{ $newJalaliExpiry }}</span>
             </div>
             <div class="pt-2 border-t border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between">
                 <span class="text-slate-500 dark:text-slate-400">مبلغ پایه بسته:</span>
                 <span class="font-bold text-slate-700 dark:text-slate-200 tabular-nums">{{ number_format($baseAmount) }} تومان</span>
             </div>
-            @if($discountAmount > 0)
+            @if(!empty($annualDiscountAmount) && $annualDiscountAmount > 0)
                 <div class="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
-                    <span>تخفیف ({{ $appliedCouponCode }}):</span>
-                    <span class="font-bold tabular-nums">- {{ number_format($discountAmount) }} تومان</span>
+                    <span>تخفیف {{ $annualDiscountPercent }}٪ مشترکین سالانه تابلو:</span>
+                    <span class="font-bold tabular-nums">- {{ number_format($annualDiscountAmount) }} تومان</span>
+                </div>
+            @endif
+            @php
+                $shownCouponDiscount = isset($couponDiscountAmount) ? (int) $couponDiscountAmount : (int) $discountAmount;
+            @endphp
+            @if($shownCouponDiscount > 0)
+                <div class="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
+                    <span>کد تخفیف ({{ $appliedCouponCode }}):</span>
+                    <span class="font-bold tabular-nums">- {{ number_format($shownCouponDiscount) }} تومان</span>
                 </div>
             @endif
             <div class="pt-2.5 border-t border-slate-200 dark:border-slate-700/60 flex items-center justify-between">
@@ -132,6 +141,14 @@
         </div>
 
         {{-- قوانین خرید، امنیت و حریم خصوصی (نسخه ۱.۰) --}}
+        @if(!empty($isApiPlan))
+            <div class="rounded-xl bg-amber-500/10 border border-amber-500/35 p-3.5 text-xs text-amber-900 dark:text-amber-200 leading-relaxed space-y-1">
+                <div class="font-black">شرایط اختصاصی اشتراک وب‌سرویس (API)</div>
+                <p class="text-[11px]">
+                    خروجی این سرویس فقط شامل نرخ‌های خام بازار است. سقف مجاز برای این پلن حداکثر <strong>{{ (int) ($plan->api_rate_limit_per_min ?? 10) }} درخواست در دقیقه</strong> و <strong>{{ number_format((int) ($plan->api_daily_limit ?? 10000)) }} درخواست در روز</strong> با حداکثر <strong>{{ (int) ($plan->api_max_keys ?? 1) }} کلید فعال</strong> است. بازفروش، اشتراک‌گذاری کلید یا بازنشر عمومی نرخ‌ها بدون مجوز کتبی ممنوع است و این خرید هیچ تغییری در اشتراک یا تلویزیون‌های تابلو ایجاد نمی‌کند.
+                </p>
+            </div>
+        @endif
         <div class="space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
                 <h2 class="font-black text-slate-900 dark:text-white">موافقت‌نامه قوانین، امنیت و حریم خصوصی (۱۴ ماده)</h2>
@@ -162,7 +179,7 @@
 
         {{-- دکمه‌های اقدام نهایی --}}
         <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
-            <a href="{{ route('admin.subscription.index') }}"
+            <a href="{{ !empty($isApiPlan) ? route('admin.api.index') : route('admin.subscription.index') }}"
                class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs text-center">
                 بازگشت و تغییر بسته
             </a>

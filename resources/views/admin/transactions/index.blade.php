@@ -242,6 +242,9 @@
                                 </td>
                                 <td class="py-3.5 px-3 font-bold text-slate-700 dark:text-slate-300">
                                     {{ $payment->plan_name ?: ($payment->plan?->name ?? 'سفارشی') }}
+                                    @if(method_exists($payment, 'isApiPayment') && $payment->isApiPayment())
+                                        <span class="mr-1 px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-500/15 text-amber-700 dark:text-amber-300">API</span>
+                                    @endif
                                 </td>
                                 <td class="py-3.5 px-3 font-bold text-amber-500 text-sm">
                                     {{ number_format($payment->amount) }} <span class="text-[10px] text-slate-400">تومان</span>
@@ -398,7 +401,7 @@
                     <select name="plan_id" @change="updateManualAmount($event.target.value)" required class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-amber-500">
                         <option value="">-- انتخاب بسته --</option>
                         @foreach($plans as $p)
-                            <option value="{{ $p->id }}" data-price="{{ $p->price }}">{{ $p->name }} - {{ number_format($p->price) }} تومان</option>
+                            <option value="{{ $p->id }}" data-price="{{ $p->price }}">{{ ($p->isApiPlan() ? '[API] ' : '') . $p->name }} - {{ number_format($p->price) }} تومان</option>
                         @endforeach
                     </select>
                 </div>
