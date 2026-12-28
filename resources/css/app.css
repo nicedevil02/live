@@ -1339,9 +1339,10 @@ html.dark .tl-admin table tbody tr:hover {
    Warm alabaster canvas, crisp obsidian ink, antique gold accent, matte hairlines
    ========================================================================== */
 body.tl-public {
-    --wc-bg: #f6f4ef;
+    /* White mixed with 0.5% yellow -> rgb(255, 255, 254) = #fffffe */
+    --wc-bg: #fffffe;
     --wc-surface: #ffffff;
-    --wc-surface-subtle: #efece5;
+    --wc-surface-subtle: #faf9f6;
     --wc-ink: #141413;
     --wc-ink-secondary: #4a4741;
     --wc-ink-muted: #656058;
@@ -1352,7 +1353,7 @@ body.tl-public {
     --wc-emerald: #047857;
     --wc-rose: #b91c1c;
     --wc-obsidian: #151513;
-    --wc-obsidian-ink: #f6f4ef;
+    --wc-obsidian-ink: #fffffe;
     --wc-obsidian-muted: #b8b3a8;
     --wc-obsidian-border: rgba(255, 255, 255, 0.14);
     --wc-panel-bg:
@@ -1368,7 +1369,7 @@ body.tl-public {
         0 18px 42px -18px rgba(20, 20, 19, 0.18),
         0 2px 6px rgba(20, 20, 19, 0.04),
         inset 0 1px 0 rgba(255, 255, 255, 0.92);
-    background-color: #f6f4ef !important;
+    background-color: #fffffe !important;
     color: var(--wc-ink);
 }
 
@@ -1708,10 +1709,10 @@ html.dark body.tl-public {
     --vela-ink: #0d0d0c;
     --vela-ink-secondary: rgba(13, 13, 12, 0.64);
     --vela-ink-muted: rgba(13, 13, 12, 0.50);
-    --vela-strip-bg: #fbf6ef;
+    --vela-strip-bg: #fffffe;
     --vela-btn-border: rgba(13, 13, 12, 0.24);
     --vela-btn-hover-bg: #0d0d0c;
-    --vela-btn-hover-ink: #fbf6ef;
+    --vela-btn-hover-ink: #fffffe;
     --vela-tint-0: #d9a71a;
     --vela-tint-1: #e4742d;
     --vela-tint-2: #3aa068;
@@ -2584,9 +2585,9 @@ body.tl-public main details[open] summary svg {
     transform: rotate(180deg);
 }
 
-/* Clean hairline footer matching #F6F4EF / #0F0E0D canvas */
+/* Clean hairline footer matching warm-white (#fffffe) / obsidian (#0f0e0d) canvas */
 body.tl-public footer.tl-site-footer {
-    background-color: var(--wc-surface-subtle) !important;
+    background-color: var(--wc-bg) !important;
     border-top: 1px solid var(--wc-border) !important;
 }
 html.dark body.tl-public footer.tl-site-footer {
