@@ -12,7 +12,7 @@
                 <span>بررسی وضعیت درگاه‌های پیامک (IPPanel Edge و s.api.ir)</span>
             </h1>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                ارسال اصلی OTP، تایید پرداخت، خوش‌آمدگویی و یادآوری انقضا با پترن IPPanel Edge (و پشتیبان خودکار OTP روی s.api.ir)
+                کد ورود (OTP): اولویت اول s.api.ir، اولویت دوم IPPanel Edge و در صورت خطا تماس صوتی CallOTP؛ سایر پیامک‌ها (تایید پرداخت، خوش‌آمدگویی و یادآوری انقضا) روی IPPanel Edge
             </p>
         </div>
         <div class="flex items-center gap-2">
@@ -50,7 +50,7 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <!-- کارت ۱: وضعیت توکن -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
-            <span class="text-xs text-slate-500 dark:text-slate-400 font-bold block">وضعیت توکن پشتیبان (s.api.ir)</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400 font-bold block">وضعیت توکن اصلی OTP (s.api.ir)</span>
             <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full {{ $diag['token_active'] ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500' }}"></span>
                 <span class="text-sm font-black text-slate-800 dark:text-white">
@@ -68,19 +68,19 @@
                     {{ $diag['provider'] }}
                 </span>
             </div>
-            <p class="text-[11px] text-slate-400 font-mono" dir="ltr">{{ !empty($ipp['configured']) ? 'POST /api/send' : 'POST /api/sw1/SmsOTP' }}</p>
+            <p class="text-[11px] text-slate-400 font-mono" dir="ltr">POST /api/sw1/SmsOTP | CallOTP</p>
         </div>
 
         <!-- کارت ۳: شناسه قالب -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
-            <span class="text-xs text-slate-500 dark:text-slate-400 font-bold block">قالب اعتبارسنجی پشتیبان (OTP)</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400 font-bold block">قالب اعتبارسنجی اصلی (OTP)</span>
             <div class="flex items-center gap-2">
                 <span class="text-sm font-mono font-black text-indigo-600 dark:text-indigo-400" dir="ltr">
                     قالب شماره {{ $diag['template'] }}
                 </span>
             </div>
             <p class="text-[11px] text-slate-400">
-                ارسال آنی از خط خدماتی s.api.ir (پشتیبان)
+                اولویت اول ارسال آنی از خط خدماتی s.api.ir
             </p>
         </div>
     </div>
@@ -89,7 +89,7 @@
     <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-                <h2 class="text-sm font-black text-slate-900 dark:text-white">درگاه اصلی: IPPanel Edge (v1)</h2>
+                <h2 class="text-sm font-black text-slate-900 dark:text-white">پیامک‌های خدماتی و پشتیبان OTP: IPPanel Edge (v1)</h2>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5" dir="ltr">{{ $ipp['base_url'] ?? 'https://edge.ippanel.com/v1' }} | {{ $ipp['from_number'] ?? '+983000505' }}</p>
             </div>
             <span class="px-3 py-1 rounded-full text-xs font-black {{ !empty($ipp['configured']) ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30' }}">
@@ -141,7 +141,7 @@
             <span>تست زنده ارسال کد تأیید (پیامک و تماس صوتی CallOTP)</span>
         </h2>
         <p class="text-xs text-slate-500 dark:text-slate-400">
-            شماره موبایل مورد نظر را وارد کنید تا ارسال کد تأیید از طریق پیامک (اولویت IPPanel + پشتیبان <span class="font-mono">SmsOTP</span> + فال‌بک خودکار <span class="font-mono">CallOTP</span>) یا تماس صوتی مستقیم بررسی شود.
+            شماره موبایل مورد نظر را وارد کنید تا ارسال کد تأیید از طریق پیامک (اولویت اول <span class="font-mono">s.api.ir/SmsOTP</span>، اولویت دوم <span class="font-mono">IPPanel</span> و فال‌بک صوتی <span class="font-mono">CallOTP</span>) یا تماس صوتی مستقیم بررسی شود.
         </p>
 
         <form method="GET" action="{{ route('admin.sms-status') }}" class="flex flex-col sm:flex-row gap-3">
