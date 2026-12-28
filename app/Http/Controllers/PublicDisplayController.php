@@ -26,6 +26,19 @@ class PublicDisplayController extends Controller
     {
         $user = \App\Models\User::where('username', $username)->firstOrFail();
 
+        if (config('tv.require_display_token', false) && !$this->hasValidDisplayAccess($user)) {
+            return response($this->renderTvAccountNoticeHtml(
+                'دسترسی به این تابلو محافظت‌شده است',
+                'برای مشاهده نرخ لحظه‌ای و اجرای تابلوی این گالری، لطفاً وارد حساب کاربری شوید یا این نمایشگر را از طریق صفحه اتصال تلویزیون جفت‌سازی کنید.',
+                url('/tv'),
+                'اتصال تلویزیون: talalive.ir/tv',
+                '#f59e0b'
+            ), 403, [
+                'X-Robots-Tag' => 'noindex, nofollow',
+                'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            ]);
+        }
+
         // بررسی تایید بودن اکانت
         if (!$user->is_approved && !$user->is_super_admin) {
             return response($this->renderTvAccountNoticeHtml(
@@ -142,8 +155,18 @@ class PublicDisplayController extends Controller
         return $response;
     }
 
-    public function publicTicker()
+    public function publicTicker(Request $request)
     {
+        if (!$this->hasValidRateApiAccess($request)) {
+            return response()->json([
+                'status'    => 'error',
+                'message'   => 'برای نرخ لحظه‌ای وارد شوید',
+                'login_url' => url('/admin/login'),
+            ], 401, [
+                'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            ], JSON_UNESCAPED_UNICODE);
+        }
+
         try {
             $lastFetch = \App\Models\MarketCache::max('fetched_at');
             $ageSeconds = $lastFetch ? max(0, (int) (now()->timestamp - \Illuminate\Support\Carbon::parse($lastFetch)->timestamp)) : null;
@@ -155,6 +178,8 @@ class PublicDisplayController extends Controller
                 'isStale'        => $ageSeconds === null || $ageSeconds > 300,
                 'serverTime'     => now()->toIso8601String(),
                 'priceFeed'      => $priceFeed,
+            ], 200, [
+                'Cache-Control' => 'private, no-store',
             ]);
         } catch (\Throwable $e) {
             \Log::warning('Public ticker error: ' . $e->getMessage());
@@ -164,38 +189,60 @@ class PublicDisplayController extends Controller
                 'isStale'        => true,
                 'serverTime'     => now()->toIso8601String(),
                 'priceFeed'      => [],
-            ], 200);
+            ], 200, [
+                'Cache-Control' => 'private, no-store',
+            ]);
         }
     }
 
     public function snapshot($username)
     {
-        if ($username === 'admin') {
-            return $this->publicTicker();
-        }
-
         try {
             $user = \App\Models\User::where('username', $username)->first();
         } catch (\Throwable $e) {
-            return $this->publicTicker();
+            \Log::warning('Snapshot user lookup error: ' . $e->getMessage());
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'خطا در بازیابی اطلاعات تابلو.',
+            ], 500, [
+                'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            ]);
         }
 
         if (!$user) {
-            if (request()->wantsJson()) {
-                return $this->publicTicker();
-            }
-            abort(404, 'کاربر مورد نظر یافت نشد.');
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'تابلوی مورد نظر یافت نشد.',
+            ], 404, [
+                'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            ]);
+        }
+
+        if (config('tv.require_display_token', false)) {
+            $this->validateDisplayToken($user);
         }
 
         if (!$user->is_approved && !$user->is_super_admin) {
-            abort(403, 'حساب کاربری در انتظار تایید مدیریت است.');
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'حساب کاربری در انتظار تایید مدیریت است.',
+            ], 403, [
+                'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            ]);
         }
 
         if ($user->expires_at && $user->expires_at->isPast() && !$user->is_super_admin) {
-            abort(402, 'اعتبار زمانی حساب به پایان رسیده است.');
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'اعتبار زمانی حساب به پایان رسیده است.',
+            ], 402, [
+                'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            ]);
         }
 
-        return response()->json($this->buildSnapshot($user));
+        return response()->json($this->buildSnapshot($user), 200, [
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     public function health($username)
@@ -220,16 +267,130 @@ class PublicDisplayController extends Controller
         ]);
     }
 
+    protected function collectCandidateDisplayTokens(?Request $request = null): array
+    {
+        $req = $request ?? request();
+        $candidates = [
+            $req->query('key'),
+            $req->query('device_token'),
+            $req->cookie('display_token'),
+            $req->header('X-Display-Token'),
+            $req->header('X-Device-Token'),
+        ];
+
+        $tokens = [];
+        foreach ($candidates as $raw) {
+            if (is_string($raw)) {
+                $trimmed = trim($raw);
+                if ($trimmed !== '' && !in_array($trimmed, $tokens, true)) {
+                    $tokens[] = $trimmed;
+                }
+            }
+        }
+
+        return $tokens;
+    }
+
+    protected function hasValidDisplayAccess($user, ?Request $request = null): bool
+    {
+        if (auth()->check() && ((int) auth()->id() === (int) $user->id || auth()->user()->is_super_admin)) {
+            return true;
+        }
+
+        $tokens = $this->collectCandidateDisplayTokens($request);
+        if (empty($tokens)) {
+            return false;
+        }
+
+        $expectedDisplayToken = is_string($user->display_token) ? $user->display_token : '';
+        foreach ($tokens as $candidate) {
+            if ($expectedDisplayToken !== '' && hash_equals($expectedDisplayToken, $candidate)) {
+                return true;
+            }
+        }
+
+        try {
+            if (Schema::hasTable('tv_devices')) {
+                return \App\Models\TvDevice::where('user_id', $user->id)
+                    ->whereNull('revoked_at')
+                    ->whereIn('device_token', $tokens)
+                    ->exists();
+            }
+        } catch (\Throwable $e) {
+            \Log::warning('Device token validation error: ' . $e->getMessage());
+        }
+
+        return false;
+    }
+
+    protected function hasValidRateApiAccess(?Request $request = null): bool
+    {
+        $req = $request ?? request();
+
+        $rawCron = $req->query('token') ?? $req->header('X-Cron-Token');
+        $cronToken = is_string($rawCron) ? $rawCron : '';
+        $expectedCron = (string) (config('services.cron.token') ?? '');
+        if ($expectedCron !== '' && $cronToken !== '' && hash_equals($expectedCron, $cronToken)) {
+            return true;
+        }
+
+        if (auth()->check()) {
+            $u = auth()->user();
+            if ($u->is_super_admin || ($u->is_approved && !$u->isExpired())) {
+                return true;
+            }
+        }
+
+        $tokens = $this->collectCandidateDisplayTokens($req);
+        if (empty($tokens)) {
+            return false;
+        }
+
+        $activeUser = \App\Models\User::whereIn('display_token', $tokens)->first();
+        if ($activeUser && ($activeUser->is_super_admin || ($activeUser->is_approved && !$activeUser->isExpired()))) {
+            return true;
+        }
+
+        try {
+            if (Schema::hasTable('tv_devices')) {
+                $deviceUserIds = \App\Models\TvDevice::whereNull('revoked_at')
+                    ->whereIn('device_token', $tokens)
+                    ->pluck('user_id')
+                    ->unique()
+                    ->all();
+                if (!empty($deviceUserIds)) {
+                    $deviceUsers = \App\Models\User::whereIn('id', $deviceUserIds)->get();
+                    foreach ($deviceUsers as $du) {
+                        if ($du->is_super_admin || ($du->is_approved && !$du->isExpired())) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            \Log::warning('Rate API token check error: ' . $e->getMessage());
+        }
+
+        return false;
+    }
+
     protected function validateDisplayToken($user): void
     {
-        if (auth()->check() && auth()->id() === $user->id) {
+        if ($this->hasValidDisplayAccess($user)) {
             return;
         }
 
-        $key = request()->query('key') ?? request()->cookie('display_token') ?? request()->header('X-Display-Token');
-        if (!$key || $key !== $user->display_token) {
-            abort(403, 'شما دسترسی به این تابلوی نمایشی را ندارید.');
+        if (request()->expectsJson() || request()->is('api/*')) {
+            abort(response()->json([
+                'status'    => 'error',
+                'message'   => 'برای نرخ لحظه‌ای وارد شوید',
+                'login_url' => url('/admin/login'),
+            ], 403, [
+                'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            ], JSON_UNESCAPED_UNICODE));
         }
+
+        abort(403, 'برای نرخ لحظه‌ای وارد شوید.');
     }
 
     private function buildSnapshot($user)
@@ -479,7 +640,7 @@ class PublicDisplayController extends Controller
             'switchItems'        => $resolved['switchItems'],
         ])->header('X-Frame-Options', 'SAMEORIGIN');
 
-        if ($isEmbed || $isTv || $username === 'demo') {
+        if ($isEmbed || $isTv) {
             $response->header('X-Robots-Tag', 'noindex, follow');
         }
 
@@ -512,7 +673,7 @@ class PublicDisplayController extends Controller
     }
 
     /**
-     * اعتبارسنجی کاربر و نماد برای صفحه نمودار (پشتیبانی از حالت دمو و گالری‌های ثبت‌شده)
+     * اعتبارسنجی کاربر و نماد برای صفحه نمودار (فقط گالری‌های ثبت‌شده و مجاز)
      */
     private function resolveChartTarget(string $username, string $symbol): array
     {
@@ -520,27 +681,11 @@ class PublicDisplayController extends Controller
             abort(404, 'نماد مورد نظر یافت نشد.');
         }
 
-        if ($username === 'demo') {
-            $switchItems = [];
-            foreach (\App\Services\MarketHistoryService::SYMBOL_META as $key => $meta) {
-                if ($key === 'buy_gold') {
-                    continue;
-                }
-                $switchItems[] = ['key' => $key, 'label' => $meta['label']];
-            }
-
-            return [
-                'user'               => null,
-                'galleryDisplayName' => 'گالری نمونه طلالایو',
-                'cityFullDisplay'    => 'پیش‌نمایش زنده',
-                'backUrl'            => url('/demo'),
-                'defaultTheme'       => 'dark-glass',
-                'customLabel'        => null,
-                'switchItems'        => $switchItems,
-            ];
-        }
-
         $user = \App\Models\User::where('username', $username)->firstOrFail();
+
+        if (config('tv.require_display_token', false)) {
+            $this->validateDisplayToken($user);
+        }
 
         if (!$user->is_approved && !$user->is_super_admin) {
             abort(403, 'حساب کاربری این گالری هنوز تأیید نشده است.');
@@ -1113,7 +1258,7 @@ class PublicDisplayController extends Controller
         }
 
         $baseUrl = rtrim(config('app.url', url('/')), '/');
-        $boardUrl = $baseUrl . '/' . $device->username . '?tv=1';
+        $boardUrl = $baseUrl . '/' . $device->username . '?tv=1&key=' . urlencode($device->device_token);
         $tvConfig = config('tv', []);
 
         return response()->json([

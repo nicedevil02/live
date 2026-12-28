@@ -76,26 +76,30 @@
             محاسبه دوطرفه آنی با نرخ لحظه‌ای اتحادیه و بازار بزرگ تهران
         </p>
         <div class="pt-2">
-            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl tl-neu-inset text-xs text-stone-600 dark:text-stone-300">
-                <span>مظنه پایه بازار در سامانه:</span>
-                <strong class="text-amber-700 dark:text-amber-400 font-mono font-bold">{{ number_format($rates['mesghal']) }} تومان</strong>
-                <span class="text-stone-400 text-[11px]">(بروزرسانی: {{ $lastUpdated }})</span>
-            </span>
+            @if(!empty($hasRealRates))
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl tl-neu-inset text-xs text-stone-600 dark:text-stone-300">
+                    <span>مظنه پایه بازار در سامانه:</span>
+                    <strong class="text-amber-700 dark:text-amber-400 font-mono font-bold">{{ number_format($rates['mesghal']) }} تومان</strong>
+                    <span class="text-stone-400 text-[11px]">(بروزرسانی: {{ $lastUpdated }})</span>
+                </span>
+            @else
+                @include('partials.rate-gate-notice', ['compact' => true])
+            @endif
         </div>
     </div>
 
     {{-- ویجت آلپاین تبدیل مظنه با شاسی نئومورفیک و محاسبه تعاملی دوطرفه --}}
     <div x-data="{
-        mesghal: {{ $rates['mesghal'] > 0 ? $rates['mesghal'] : 19500000 }},
+        mesghal: {{ !empty($hasRealRates) && $rates['mesghal'] > 0 ? $rates['mesghal'] : "''" }},
         factor: 4.3318,
-        get gram18() { return (this.mesghal || 0) > 0 ? Math.round(this.mesghal / this.factor) : 0; },
-        setFromGram(val) { this.mesghal = Math.round((parseFloat(val) || 0) * this.factor); }
+        get gram18() { var m = parseFloat(this.mesghal) || 0; return m > 0 ? Math.round(m / this.factor) : ''; },
+        setFromGram(val) { var g = parseFloat(val) || 0; this.mesghal = g > 0 ? Math.round(g * this.factor) : ''; }
     }" class="tl-neu-card rounded-3xl p-6 sm:p-10 space-y-8">
         
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
             <div class="space-y-2">
                 <label for="mesghal-input" class="block text-xs font-bold text-stone-700 dark:text-stone-300">مظنه ۱ مثقال طلای ۱۷ عیار (تومان):</label>
-                <input id="mesghal-input" type="number" step="1000" x-model.number="mesghal" class="min-h-11 w-full px-4 py-2.5 rounded-2xl tl-neu-inset text-stone-900 dark:text-white font-mono font-bold text-lg focus:outline-none focus:ring-2 focus:ring-amber-500/40 transition-all tabular-nums">
+                <input id="mesghal-input" type="number" step="1000" x-model.number="mesghal" placeholder="مبلغ مثقال ۱۷ عیار" class="min-h-11 w-full px-4 py-2.5 rounded-2xl tl-neu-inset text-stone-900 dark:text-white font-mono font-bold text-lg focus:outline-none focus:ring-2 focus:ring-amber-500/40 transition-all tabular-nums">
             </div>
 
             <div class="space-y-2">

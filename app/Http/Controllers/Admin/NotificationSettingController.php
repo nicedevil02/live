@@ -102,7 +102,7 @@ class NotificationSettingController extends Controller
             '📱 شماره موبایل: 09120000000',
             '📍 شهر: تهران',
             '👤 نام کاربری: @demo_gallery',
-            '🔗 لینک تابلو: ' . rtrim((string) config('app.url', 'https://talalive.ir'), '/') . '/demo',
+            '🔗 لینک پنل: ' . rtrim((string) config('app.url', 'https://talalive.ir'), '/') . '/admin/dashboard',
             '🕒 زمان تست: ' . User::toJalali(now()->setTimezone('Asia/Tehran'), true),
         ]);
 

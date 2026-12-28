@@ -190,8 +190,8 @@
             'subtitle' => 'تنظیم آسان درصد سود فروش و حاشیه خرید برای هر ویترین از طریق پنل مدیریت ابری طلالایو با نمایش زنده روی تلویزیون مغازه.',
             'buttonText' => 'تست رایگان ۱۴ روزه تابلوی طلالایو',
             'buttonUrl' => route('admin.register'),
-            'secondaryText' => 'مشاهده دموی سامانه',
-            'secondaryUrl' => url('/demo')
+            'secondaryText' => 'مشاهده تعرفه‌ها',
+            'secondaryUrl' => route('public.pricing')
         ])
 
         {{-- بخش H2 چهارم: مرجع قانونی و مصوبه اتحادیه --}}

@@ -109,8 +109,8 @@
     {{-- هدر صفحه و تعریف ۴۰ کلمه‌ای منبع حقیقت --}}
     <div class="relative z-10 text-center space-y-4 max-w-3xl mx-auto">
         <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full tl-glass-badge text-amber-800 dark:text-amber-300 text-xs font-bold">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>
-            <span>متصل به نرخ‌های زنده سامانه طلالایو (آخرین بروزرسانی: {{ $lastUpdated }})</span>
+            <span class="w-2 h-2 rounded-full {{ !empty($hasRealRates) ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-amber-600' }}"></span>
+            <span>{{ !empty($hasRealRates) ? 'متصل به نرخ‌های زنده سامانه طلالایو (آخرین بروزرسانی: ' . $lastUpdated . ')' : 'محاسبه دقیق با فرمول رسمی اتحادیه و ورود دستی نرخ' }}</span>
         </div>
         <h1 class="text-3xl sm:text-5xl font-black text-stone-900 dark:text-stone-50 leading-tight">
             ماشین حساب طلا و ابزارهای آنلاین محاسبات صنف طلا
@@ -120,7 +120,8 @@
         </p>
     </div>
 
-    {{-- نوار زنده نرخ‌های بازار نئومورفیک --}}
+    {{-- نوار نرخ‌های بازار (فقط برای کاربران واردشده) یا اعلان ورود --}}
+    @if(!empty($hasRealRates))
     <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3.5">
         <div class="p-4 rounded-2xl tl-neu-card-gold text-center">
             <div class="text-[11px] font-semibold text-stone-600 dark:text-stone-300">طلای ۱۸ عیار (۷۵۰)</div>
@@ -153,6 +154,13 @@
             </div>
         </div>
     </div>
+    @else
+    <div class="relative z-10">
+        @include('partials.rate-gate-notice', [
+            'note' => 'در تمامی ماشین‌حساب‌ها می‌توانید نرخ دلخواه را دستی وارد کنید یا پس از ورود به حساب، نرخ لحظه‌ای دریافت نمایید.'
+        ])
+    </div>
+    @endif
 
     {{-- کارت‌های هفت ابزار تخصصی (Hub Grid) --}}
     <div class="relative z-10 space-y-6">

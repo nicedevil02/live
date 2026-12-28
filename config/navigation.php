@@ -13,10 +13,7 @@ return [
                 'public.gold-board-without-device',
                 'public.online-gold-price-board',
                 'public.silver-bullion-board',
-                'public.demo',
                 'public.app',
-                'public.api-docs',
-                'public.widget*',
                 'display.tv',
                 'public.led-vs-smart-board',
             ],
@@ -54,21 +51,8 @@ return [
                     'badge' => 'به‌زودی',
                 ],
             ],
-            'tools_heading' => 'وب‌سرویس، ابزارها و مقایسه',
+            'tools_heading' => 'اتصال تلویزیون و مقایسه',
             'web_tools' => [
-                [
-                    'route' => 'public.api-docs',
-                    'icon'  => 'code',
-                    'title' => 'وب‌سرویس و API نرخ لحظه‌ای',
-                    'desc'  => 'مستندات REST API رایگان طلا و سکه',
-                    'badge' => 'رایگان',
-                ],
-                [
-                    'route' => 'public.widget',
-                    'icon'  => 'puzzle',
-                    'title' => 'ویجت نرخ طلا برای سایت‌ها',
-                    'desc'  => 'تولید کد اختصاصی آی‌فریم آنلاین',
-                ],
                 [
                     'route' => 'display.tv',
                     'icon'  => 'tv',
@@ -91,10 +75,10 @@ return [
             ],
             'footer_items' => [
                 [
-                    'route'        => 'public.demo',
-                    'icon'         => 'play',
-                    'title'        => 'مشاهده پیش‌نمایش زنده تابلوی مغازه (/demo)',
-                    'mobile_title' => 'پیش‌نمایش زنده تابلو',
+                    'route'        => 'public.pricing',
+                    'icon'         => 'receipt',
+                    'title'        => 'مشاهده تعرفه‌ها و پلن‌های اشتراک',
+                    'mobile_title' => 'تعرفه‌ها و اشتراک',
                     'class'        => 'text-amber-700 dark:text-amber-400 font-bold',
                 ],
                 [
@@ -196,7 +180,7 @@ return [
         [
             'key'            => 'guides',
             'label'          => 'آموزش و شهرها',
-            'mobile_heading' => 'آموزش، شهرها و API',
+            'mobile_heading' => 'آموزش و شهرها',
             'width'          => 'w-64',
             'active_routes'  => [
                 'public.guides*',
@@ -231,38 +215,10 @@ return [
                     'route'        => 'public.cities.index',
                     'icon'         => 'map-pin',
                     'title'        => 'شهرهای فعال بازار طلا',
-                    'mobile_title' => 'شهرهای فعال بازار طلا (۱۰ شهر)',
+                    'mobile_title' => 'شهرهای فعال بازار طلا',
                     'desc'         => 'تهران، مشهد، اصفهان، همدان و...',
                     'highlight'    => true,
                     'mobile_order' => 2,
-                ],
-            ],
-        ],
-        [
-            'key'            => 'dev',
-            'label'          => 'API و ویجت',
-            'mobile_heading' => 'آموزش، شهرها و API',
-            'width'          => 'w-64',
-            'active_routes'  => [
-                'public.widget*',
-                'public.api-docs',
-            ],
-            'items' => [
-                [
-                    'route'        => 'public.widget',
-                    'icon'         => 'puzzle',
-                    'title'        => 'ویجت نرخ طلا برای سایت‌ها',
-                    'mobile_title' => 'ویجت قیمت طلا برای سایت‌ها',
-                    'desc'         => 'تولید کد اختصاصی iframe',
-                    'mobile_order' => 5,
-                ],
-                [
-                    'route'        => 'public.api-docs',
-                    'icon'         => 'code',
-                    'title'        => 'وب‌سرویس و API نرخ لحظه‌ای',
-                    'mobile_title' => 'وب‌سرویس و API عمومی نرخ',
-                    'desc'         => 'مستندات REST API و نمونه کدها',
-                    'mobile_order' => 6,
                 ],
             ],
         ],

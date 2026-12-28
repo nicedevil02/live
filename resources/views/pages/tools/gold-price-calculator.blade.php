@@ -78,16 +78,20 @@
             ماشین‌حساب آنلاین محاسبه قیمت طلا <br>
             <span class="text-amber-700 dark:text-amber-400">با اجرت ساخت، سود ۷٪ و مالیات ۹٪</span>
         </h1>
-        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl tl-neu-inset text-xs sm:text-sm text-stone-700 dark:text-stone-300">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>نرخ لحظه‌ای پایه: <strong class="text-amber-700 dark:text-amber-400 tabular-nums">{{ number_format($rates['gold18']) }}</strong> تومان (بروزرسانی: {{ $lastUpdated }})</span>
-        </div>
+        @if(!empty($hasRealRates))
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl tl-neu-inset text-xs sm:text-sm text-stone-700 dark:text-stone-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>نرخ لحظه‌ای پایه: <strong class="text-amber-700 dark:text-amber-400 tabular-nums">{{ number_format($rates['gold18']) }}</strong> تومان (بروزرسانی: {{ $lastUpdated }})</span>
+            </div>
+        @else
+            @include('partials.rate-gate-notice', ['compact' => true])
+        @endif
     </div>
 
     {{-- شاسی نئومورفیک محاسبه‌گر آلپاین با نمایشگر OLED فاکتور --}}
     <div x-data="{
         weight: 4.5,
-        ratePerGram: {{ $rates['gold18'] > 0 ? $rates['gold18'] : 4500000 }},
+        ratePerGram: {{ !empty($hasRealRates) && $rates['gold18'] > 0 ? $rates['gold18'] : "''" }},
         ojratPercent: 18,
         profitPercent: 7,
         vatPercent: 9,
@@ -105,7 +109,7 @@
             </div>
             <div class="space-y-2">
                 <label for="input-rate" class="block text-xs font-bold text-stone-700 dark:text-stone-300">قیمت هر گرم طلای ۱۸ عیار (تومان):</label>
-                <input id="input-rate" type="number" step="1000" x-model.number="ratePerGram" class="min-h-11 w-full px-4 py-3 rounded-2xl tl-neu-inset text-stone-900 dark:text-stone-50 font-bold text-base tabular-nums focus:outline-none">
+                <input id="input-rate" type="number" step="1000" x-model.number="ratePerGram" placeholder="نرخ هر گرم ۱۸ عیار را وارد کنید" class="min-h-11 w-full px-4 py-3 rounded-2xl tl-neu-inset text-stone-900 dark:text-stone-50 font-bold text-base tabular-nums focus:outline-none">
             </div>
             <div class="space-y-2">
                 <label for="input-ojrat" class="block text-xs font-bold text-stone-700 dark:text-stone-300">درصد اجرت ساخت (%):</label>

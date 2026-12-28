@@ -470,6 +470,24 @@
         var IS_EMBED = {{ $isEmbed ? 'true' : 'false' }};
         var IS_TV = {{ $isTv ? 'true' : 'false' }};
         var RANGES = ['1d', '7d', '30d', '1y'];
+        var DISPLAY_KEY = (function() {
+            try {
+                var qs = window.location.search || '';
+                if (qs.charAt(0) === '?') qs = qs.substring(1);
+                var parts = qs ? qs.split('&') : [];
+                for (var i = 0; i < parts.length; i++) {
+                    var kv = parts[i].split('=');
+                    if (decodeURIComponent(kv[0] || '') === 'key') {
+                        return decodeURIComponent((kv[1] || '').replace(/\+/g, ' '));
+                    }
+                }
+            } catch (e) {}
+            try {
+                return localStorage.getItem('display_token') || '';
+            } catch (e2) {
+                return '';
+            }
+        })();
 
         var currentRange = INITIAL_DATA.range || '7d';
         var seriesCache = Object.create(null);
@@ -554,6 +572,7 @@
                 if (IS_EMBED) target += '&embed=1';
                 if (THEME_KEY) target += '&theme=' + encodeURIComponent(THEME_KEY);
                 if (IS_TV) target += '&tv=1';
+                if (DISPLAY_KEY) target += '&key=' + encodeURIComponent(DISPLAY_KEY);
                 window.location.href = target;
             });
         }
@@ -922,7 +941,8 @@
             var stage = document.getElementById('chartStage');
             if (stage) stage.style.opacity = '0.72';
 
-            fetch(API_URL + '?range=' + encodeURIComponent(nextRange), {
+            var chartApiUrl = API_URL + '?range=' + encodeURIComponent(nextRange) + (DISPLAY_KEY ? '&key=' + encodeURIComponent(DISPLAY_KEY) : '');
+            fetch(chartApiUrl, {
                 headers: { 'Accept': 'application/json' },
                 cache: 'no-store'
             })

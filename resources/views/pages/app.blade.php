@@ -189,8 +189,8 @@
                                 <a href="{{ route('display.tv') }}" class="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 font-bold">
                                     <span>اتصال با کد ۶ رقمی (/tv)</span>
                                 </a>
-                                <a href="{{ url('/demo') }}" class="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl tl-neu-btn text-stone-800 dark:text-stone-200 font-bold">
-                                    <span>مشاهده دموی زنده</span>
+                                <a href="{{ route('public.pricing') }}" class="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl tl-neu-btn text-stone-800 dark:text-stone-200 font-bold">
+                                    <span>تعرفه‌ها و پلن‌ها</span>
                                     @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
                                 </a>
                             </div>
@@ -578,8 +578,8 @@
                     <span>ثبت‌نام گالری طلا (۱۴ روز رایگان)</span>
                     @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-4 h-4'])
                 </a>
-                <a href="{{ url('/demo') }}" class="min-h-11 px-5 py-3 rounded-xl tl-neu-btn text-stone-800 dark:text-stone-100 font-bold text-xs inline-flex items-center gap-1.5">
-                    <span>مشاهده دموی زنده تابلو</span>
+                <a href="{{ route('display.tv') }}" class="min-h-11 px-5 py-3 rounded-xl tl-neu-btn text-stone-800 dark:text-stone-100 font-bold text-xs inline-flex items-center gap-1.5">
+                    <span>اتصال به تلویزیون (/tv)</span>
                 </a>
             </div>
         </div>

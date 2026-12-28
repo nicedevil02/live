@@ -746,8 +746,8 @@
                 <button type="button" id="refreshCodeBtn" class="tv-btn tv-btn-primary" tabindex="0">
                     دریافت کد جدید
                 </button>
-                <a href="{{ url('/demo') }}" id="demoBoardBtn" class="tv-btn" tabindex="0">
-                    مشاهده تابلوی نمونه
+                <a href="{{ route('admin.register') }}" id="registerBoardBtn" class="tv-btn" tabindex="0">
+                    شروع تست رایگان ۱۴ روزه
                 </a>
                 <a href="{{ url('/?home=1') }}" id="homeSiteBtn" class="tv-btn" tabindex="0">
                     صفحه اصلی سایت

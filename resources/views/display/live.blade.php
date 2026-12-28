@@ -2974,9 +2974,12 @@
                     try {
                         const username = this.snapshotData?.username || 'admin';
                         const urlParams = new URLSearchParams(window.location.search);
-                        const displayToken = urlParams.get('key') || '';
+                        let displayToken = urlParams.get('key') || '';
+                        if (!displayToken) {
+                            try { displayToken = localStorage.getItem('display_token') || ''; } catch (e) {}
+                        }
                         const previewTheme = urlParams.get('preview_theme') || '';
-                        const res = await fetch('/api/display/snapshot/' + username + '?key=' + displayToken + (previewTheme ? '&preview_theme=' + encodeURIComponent(previewTheme) : '') + '&t=' + Date.now());
+                        const res = await fetch('/api/display/snapshot/' + encodeURIComponent(username) + '?key=' + encodeURIComponent(displayToken) + (previewTheme ? '&preview_theme=' + encodeURIComponent(previewTheme) : '') + '&t=' + Date.now());
                         if (res.status === 402 || res.status === 403) {
                             // پایان اعتبار یا انتظار تایید: رفرش صفحه تا اعلان رسمی نمایش داده شود
                             window.location.reload();
@@ -3229,7 +3232,13 @@
                     const uname = this.snapshotData?.username || '{{ $username }}';
                     const th = encodeURIComponent(this.themeKey || 'dark-glass');
                     const tvParam = this.isForcedTvByUrl ? '&tv=1' : '';
-                    this.activeChartUrl = '/' + encodeURIComponent(uname) + '/chart/' + encodeURIComponent(symbol) + '?embed=1&theme=' + th + tvParam;
+                    let keyParam = '';
+                    try {
+                        const p = new URLSearchParams(window.location.search);
+                        const k = p.get('key') || localStorage.getItem('display_token') || '';
+                        if (k) keyParam = '&key=' + encodeURIComponent(k);
+                    } catch (e) {}
+                    this.activeChartUrl = '/' + encodeURIComponent(uname) + '/chart/' + encodeURIComponent(symbol) + '?embed=1&theme=' + th + tvParam + keyParam;
                     if (window.TalaLiveApp && typeof window.TalaLiveApp.postMessage === 'function') {
                         try { window.TalaLiveApp.postMessage('chartOpen'); } catch (e) {}
                     }

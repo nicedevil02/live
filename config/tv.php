@@ -15,6 +15,8 @@ return [
     ],
     'heartbeat_interval_seconds' => (int) env('TV_HEARTBEAT_INTERVAL', 30),
     'max_active_devices'         => (int) env('TV_MAX_ACTIVE_DEVICES', 2),
+    // Default false until deployed Flutter v1.2.0 / Legacy v1.0.0 APKs send X-Device-Token on snapshot/chart calls
+    'require_display_token'      => (bool) env('TV_REQUIRE_DISPLAY_TOKEN', false),
     'render_mode'                => env('TV_RENDER_MODE', 'web'), // web | native | auto
 ];
 

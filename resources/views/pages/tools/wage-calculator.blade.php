@@ -77,15 +77,19 @@
         <p class="text-stone-600 dark:text-stone-300 text-sm sm:text-base leading-relaxed text-justify sm:text-center">
             محاسبه اجرت طلا فرآیند تعیین هزینه ساخت، تراش و طراحی مصنوعات زینتی علاوه بر ارزش خام طلا است که به‌صورت درصدی یا مبلغ ثابت به ازای هر گرم بر فاکتور خرید افزوده می‌شود.
         </p>
-        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl tl-neu-inset text-xs text-stone-600 dark:text-stone-300">
-            <span>نرخ مبنای هر گرم طلای ۱۸ عیار در سامانه: <strong class="text-amber-700 dark:text-amber-400 tabular-nums">{{ number_format($rates['gold18']) }}</strong> تومان (بروزرسانی: {{ $lastUpdated }})</span>
-        </div>
+        @if(!empty($hasRealRates))
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl tl-neu-inset text-xs text-stone-600 dark:text-stone-300">
+                <span>نرخ مبنای هر گرم طلای ۱۸ عیار در سامانه: <strong class="text-amber-700 dark:text-amber-400 tabular-nums">{{ number_format($rates['gold18']) }}</strong> تومان (بروزرسانی: {{ $lastUpdated }})</span>
+            </div>
+        @else
+            @include('partials.rate-gate-notice', ['compact' => true])
+        @endif
     </div>
 
     {{-- شاسی نئومورفیک محاسبه‌گر اجرت آلپاین با نمایشگر OLED --}}
     <div x-data="{
         weight: 5.2,
-        ratePerGram: {{ $rates['gold18'] > 0 ? $rates['gold18'] : 4500000 }},
+        ratePerGram: {{ !empty($hasRealRates) && $rates['gold18'] > 0 ? $rates['gold18'] : "''" }},
         wageType: 'percent',
         wagePercent: 16,
         wageFixedPerGram: 600000,
@@ -151,7 +155,7 @@
             {{-- قیمت هر گرم طلای ۱۸ عیار --}}
             <div class="space-y-2">
                 <label for="wage-rate-input" class="block text-xs font-bold text-stone-700 dark:text-stone-300">قیمت هر گرم طلای ۱۸ عیار (تومان):</label>
-                <input id="wage-rate-input" type="number" step="1000" min="10000" x-model.number="ratePerGram" class="w-full min-h-11 px-4 py-3 rounded-2xl tl-neu-inset text-stone-900 dark:text-stone-50 font-bold text-base focus:outline-none tabular-nums">
+                <input id="wage-rate-input" type="number" step="1000" min="10000" x-model.number="ratePerGram" placeholder="نرخ هر گرم ۱۸ عیار" class="w-full min-h-11 px-4 py-3 rounded-2xl tl-neu-inset text-stone-900 dark:text-stone-50 font-bold text-base focus:outline-none tabular-nums">
             </div>
 
             {{-- روش محاسبه اجرت ساخت در ریل کوپرتینو --}}

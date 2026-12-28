@@ -78,11 +78,15 @@
             محاسبه آنی ارزش ریالی بر اساس نرخ روز طلای ۱۸ عیار و تابلوی بازار بنکداران
         </p>
         <div class="pt-2">
-            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl tl-neu-inset text-xs text-stone-600 dark:text-stone-300">
-                <span>نرخ تابلوی هر گرم طلای ۱۸ عیار:</span>
-                <strong class="text-amber-700 dark:text-amber-400 font-mono font-bold">{{ number_format($rates['gold18']) }} تومان</strong>
-                <span class="text-stone-400 text-[11px]">(بروزرسانی: {{ $lastUpdated }})</span>
-            </span>
+            @if(!empty($hasRealRates))
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl tl-neu-inset text-xs text-stone-600 dark:text-stone-300">
+                    <span>نرخ تابلوی هر گرم طلای ۱۸ عیار:</span>
+                    <strong class="text-amber-700 dark:text-amber-400 font-mono font-bold">{{ number_format($rates['gold18']) }} تومان</strong>
+                    <span class="text-stone-400 text-[11px]">(بروزرسانی: {{ $lastUpdated }})</span>
+                </span>
+            @else
+                @include('partials.rate-gate-notice', ['compact' => true])
+            @endif
         </div>
     </div>
 
@@ -90,7 +94,7 @@
     <div x-data="{
         rawWeight: 50.25,
         engKarat: 735,
-        gold18Rate: {{ $rates['gold18'] > 0 ? $rates['gold18'] : 4500000 }},
+        gold18Rate: {{ !empty($hasRealRates) && $rates['gold18'] > 0 ? $rates['gold18'] : "''" }},
         get conditionalWeight() {
             const w = parseFloat(this.rawWeight) || 0;
             const k = parseFloat(this.engKarat) || 750;
@@ -117,7 +121,7 @@
 
             <div class="space-y-2">
                 <label for="gold18-rate-input" class="block text-xs font-bold text-stone-700 dark:text-stone-300">قیمت هر گرم ۱۸ عیار (تومان):</label>
-                <input id="gold18-rate-input" type="number" step="1000" min="10000" x-model.number="gold18Rate" class="min-h-11 w-full px-4 py-2.5 rounded-2xl tl-neu-inset text-stone-900 dark:text-white font-mono font-bold text-base focus:outline-none focus:ring-2 focus:ring-amber-500/40 transition-all tabular-nums">
+                <input id="gold18-rate-input" type="number" step="1000" min="10000" x-model.number="gold18Rate" placeholder="نرخ هر گرم ۱۸ عیار" class="min-h-11 w-full px-4 py-2.5 rounded-2xl tl-neu-inset text-stone-900 dark:text-white font-mono font-bold text-base focus:outline-none focus:ring-2 focus:ring-amber-500/40 transition-all tabular-nums">
             </div>
         </div>
 

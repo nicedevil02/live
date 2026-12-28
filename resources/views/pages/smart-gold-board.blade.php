@@ -117,9 +117,9 @@
                 <span>تست رایگان و ثبت‌نام گالری</span>
                 @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-4 h-4'])
             </a>
-            <a href="{{ url('/demo') }}" class="w-full sm:w-auto min-h-11 px-8 py-3.5 rounded-xl tl-neu-btn text-stone-800 dark:text-stone-100 font-bold text-sm inline-flex items-center justify-center gap-2">
+            <a href="{{ route('display.tv') }}" class="w-full sm:w-auto min-h-11 px-8 py-3.5 rounded-xl tl-neu-btn text-stone-800 dark:text-stone-100 font-bold text-sm inline-flex items-center justify-center gap-2">
                 @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400'])
-                <span>مشاهده پیش‌نمایش زنده تابلو</span>
+                <span>اتصال به تلویزیون (/tv)</span>
             </a>
         </div>
     </header>

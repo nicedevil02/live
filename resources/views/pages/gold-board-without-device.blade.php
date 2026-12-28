@@ -161,8 +161,8 @@
             <a href="{{ route('admin.register') }}" class="min-h-11 px-7 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm shadow-sm transition-colors inline-flex items-center justify-center">
                 شروع تست ۱۴ روزه رایگان
             </a>
-            <a href="{{ route('public.demo') }}" class="min-h-11 px-6 py-3 rounded-xl bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-850 text-stone-800 dark:text-stone-200 font-bold text-sm border border-stone-300 dark:border-stone-700 transition-colors shadow-sm inline-flex items-center justify-center">
-                مشاهده نمونه زنده تابلو
+            <a href="{{ route('display.tv') }}" class="min-h-11 px-6 py-3 rounded-xl bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-850 text-stone-800 dark:text-stone-200 font-bold text-sm border border-stone-300 dark:border-stone-700 transition-colors shadow-sm inline-flex items-center justify-center">
+                اتصال به تلویزیون (/tv)
             </a>
         </div>
     </header>
@@ -317,12 +317,12 @@
 
         {{-- بنر فراخوان میانی --}}
         @include('partials.cta-inline', [
-            'title' => 'اول نمونه زنده را روی تلویزیون مغازه تست کنید',
-            'subtitle' => 'می‌توانید همین حالا پیش‌نمایش تابلوی طلالایو را ببینید یا با ۱۴ روز تست رایگان بدون ثبت کارت بانکی، خوانایی و سازگاری آن را روی نمایشگر واقعی فروشگاه بررسی کنید.',
-            'buttonText' => 'مشاهده نمونه زنده تابلو',
-            'buttonUrl' => route('public.demo'),
-            'secondaryText' => 'شروع تست ۱۴ روزه رایگان',
-            'secondaryUrl' => route('admin.register'),
+            'title' => 'اول تابلو را روی تلویزیون مغازه تست کنید',
+            'subtitle' => 'می‌توانید همین حالا با ۱۴ روز تست رایگان بدون ثبت کارت بانکی، خوانایی و سازگاری تابلو را روی نمایشگر واقعی فروشگاه بررسی کنید.',
+            'buttonText' => 'شروع تست ۱۴ روزه رایگان',
+            'buttonUrl' => route('admin.register'),
+            'secondaryText' => 'اتصال به تلویزیون (/tv)',
+            'secondaryUrl' => route('display.tv'),
         ])
 
         {{-- بخش ۴: ۷ معیار بررسی پیش از انتخاب --}}
@@ -413,7 +413,7 @@
                 <span>طلالایو را چگونه برای مغازه خود بررسی کنیم؟</span>
             </h2>
             <p class="text-sm sm:text-base">
-                اگر به دنبال راه‌اندازی تابلو قیمت طلا روی تلویزیون هستید، نقطه شروع منطقی مشاهده <a href="{{ route('public.demo') }}" class="font-semibold underline text-amber-700 dark:text-amber-400">نمونه زنده تابلوی طلالایو</a> و تطبیق روش اجرا (مرورگر تلویزیون یا اپلیکیشن اندروید) با نمایشگر فعلی مغازه است.
+                اگر به دنبال راه‌اندازی تابلو قیمت طلا روی تلویزیون هستید، نقطه شروع منطقی بررسی <a href="{{ route('public.tv-setup-guide') }}" class="font-semibold underline text-amber-700 dark:text-amber-400">راهنمای اتصال تلویزیون طلالایو</a> و تطبیق روش اجرا (مرورگر تلویزیون یا اپلیکیشن اندروید) با نمایشگر فعلی مغازه است.
             </p>
             <p class="text-sm sm:text-base">
                 پیشنهاد می‌کنیم پیش از تصمیم نهایی، مدل تلویزیون، نرخ‌های موردنیاز فروشگاه و شرایط اینترنت مغازه را با <a href="{{ route('public.contact') }}" class="font-semibold underline text-amber-700 dark:text-amber-400">پشتیبانی طلالایو</a> مطرح کنید، شرایط و <a href="{{ route('public.pricing') }}" class="font-semibold underline text-amber-700 dark:text-amber-400">تعرفه‌های جاری</a> را ببینید و با تست ۱۴ روزه رایگان عملکرد تابلو را روی نمایشگر خودتان بسنجید؛ نه صرفاً بر اساس ظاهر یک تصویر تبلیغاتی.
@@ -494,8 +494,8 @@
             <a href="{{ route('admin.register') }}" class="min-h-11 px-8 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm transition-colors shadow-sm inline-flex items-center justify-center">
                 شروع تست ۱۴ روزه رایگان
             </a>
-            <a href="{{ route('public.demo') }}" class="min-h-11 px-6 py-3.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-bold text-sm border border-stone-700 transition-colors inline-flex items-center justify-center">
-                مشاهده پیش‌نمایش زنده
+            <a href="{{ route('display.tv') }}" class="min-h-11 px-6 py-3.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-bold text-sm border border-stone-700 transition-colors inline-flex items-center justify-center">
+                اتصال به تلویزیون (/tv)
             </a>
         </div>
     </div>

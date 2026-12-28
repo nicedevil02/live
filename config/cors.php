@@ -19,7 +19,10 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    'allowed_origins' => [
+        'https://talalive.ir',
+        'https://www.talalive.ir',
+    ],
 
     'allowed_origins_patterns' => [],
 

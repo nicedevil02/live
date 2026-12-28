@@ -109,22 +109,26 @@
         <p class="text-stone-600 dark:text-stone-300 text-sm sm:text-base leading-relaxed text-justify sm:text-center">
             حباب سنج سکه ابزاری برای محاسبه مابه‌التفاوت قیمت معامله‌شده مسکوکات در بازار با ارزش ذاتی طلای خام موجود در آن‌ها بر اساس وزن، عیار ۹۰۰ و نرخ لحظه‌ای طلای ۱۸ عیار است.
         </p>
-        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl tl-neu-inset text-xs text-stone-600 dark:text-stone-300">
-            <span>نرخ مبنای طلای ۱۸ عیار در تابلوی طلالایو: <strong class="text-amber-700 dark:text-amber-400 tabular-nums">{{ number_format($rates['gold18']) }}</strong> تومان (بروزرسانی: {{ $lastUpdated }})</span>
-        </div>
+        @if(!empty($hasRealRates))
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl tl-neu-inset text-xs text-stone-600 dark:text-stone-300">
+                <span>نرخ مبنای طلای ۱۸ عیار در تابلوی طلالایو: <strong class="text-amber-700 dark:text-amber-400 tabular-nums">{{ number_format($rates['gold18']) }}</strong> تومان (بروزرسانی: {{ $lastUpdated }})</span>
+            </div>
+        @else
+            @include('partials.rate-gate-notice', ['compact' => true])
+        @endif
     </div>
 
-    {{-- داده‌های محاسباتی سکه‌ها --}}
+    {{-- داده‌های محاسباتی سکه‌ها (فقط برای کاربران واردشده) --}}
     @php
-        $gold18Val = (float)$rates['gold18'] > 0 ? (float)$rates['gold18'] : 4500000;
-        
+        $hasLive = !empty($hasRealRates);
+        $gold18Val = $hasLive ? (float) ($rates['gold18'] ?? 0) : 0.0;
         $coins = [
             [
                 'id' => 'emami',
                 'name' => 'سکه امامی (طرح جدید)',
                 'weight' => 8.133,
-                'equiv18k' => 8.133 * 1.2, // 9.7596 گرم ۱۸ عیار
-                'marketPrice' => (float)($rates['coin_emami'] ?? 0),
+                'equiv18k' => 8.133 * 1.2,
+                'marketPrice' => $hasLive ? (float) ($rates['coin_emami'] ?? 0) : 0.0,
                 'mintCost' => 200000,
             ],
             [
@@ -132,44 +136,45 @@
                 'name' => 'سکه تمام بهار آزادی (طرح قدیم)',
                 'weight' => 8.133,
                 'equiv18k' => 8.133 * 1.2,
-                'marketPrice' => (float)($rates['coin_bahar'] ?? 0),
+                'marketPrice' => $hasLive ? (float) ($rates['coin_bahar'] ?? 0) : 0.0,
                 'mintCost' => 200000,
             ],
             [
                 'id' => 'nim',
                 'name' => 'نیم سکه بهار آزادی',
                 'weight' => 4.066,
-                'equiv18k' => 4.066 * 1.2, // 4.8792 گرم ۱۸ عیار
-                'marketPrice' => (float)($rates['coin_nim'] ?? $rates['coin_half'] ?? 0),
+                'equiv18k' => 4.066 * 1.2,
+                'marketPrice' => $hasLive ? (float) ($rates['coin_nim'] ?? $rates['coin_half'] ?? 0) : 0.0,
                 'mintCost' => 150000,
             ],
             [
                 'id' => 'rob',
                 'name' => 'ربع سکه بهار آزادی',
                 'weight' => 2.033,
-                'equiv18k' => 2.033 * 1.2, // 2.4396 گرم ۱۸ عیار
-                'marketPrice' => (float)($rates['coin_rob'] ?? $rates['coin_quarter'] ?? 0),
+                'equiv18k' => 2.033 * 1.2,
+                'marketPrice' => $hasLive ? (float) ($rates['coin_rob'] ?? $rates['coin_quarter'] ?? 0) : 0.0,
                 'mintCost' => 100000,
             ],
             [
                 'id' => 'gerami',
                 'name' => 'سکه گرمی بانک مرکزی',
                 'weight' => 1.016,
-                'equiv18k' => 1.016 * 1.2, // 1.2192 گرم ۱۸ عیار
-                'marketPrice' => (float)($rates['coin_gerami'] ?? 0),
+                'equiv18k' => 1.016 * 1.2,
+                'marketPrice' => $hasLive ? (float) ($rates['coin_gerami'] ?? 0) : 0.0,
                 'mintCost' => 80000,
             ],
         ];
     @endphp
 
-    {{-- کارت‌های ۵ گانه حباب سنج انواع سکه نئومورفیک --}}
+    @if($hasLive && $gold18Val > 0)
+    {{-- کارت‌های ۵ گانه حباب سنج انواع سکه --}}
     <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @foreach($coins as $c)
             @php
                 $intrinsic = round($c['equiv18k'] * $gold18Val) + $c['mintCost'];
-                $market = $c['marketPrice'] > 0 ? $c['marketPrice'] : round($intrinsic * 1.18);
-                $bubbleAmount = $market - $intrinsic;
-                $bubblePercent = $intrinsic > 0 ? ($bubbleAmount / $intrinsic) * 100 : 0;
+                $market = $c['marketPrice'];
+                $bubbleAmount = $market > 0 ? ($market - $intrinsic) : 0;
+                $bubblePercent = ($market > 0 && $intrinsic > 0) ? ($bubbleAmount / $intrinsic) * 100 : 0;
             @endphp
             <div class="rounded-3xl {{ $c['id'] === 'emami' ? 'tl-neu-card-gold' : 'tl-neu-card' }} p-6 space-y-4">
                 <div class="flex items-center justify-between">
@@ -182,7 +187,7 @@
                 <div class="space-y-2.5 pt-3 border-t border-stone-300/60 dark:border-stone-800 text-xs">
                     <div class="flex justify-between text-stone-600 dark:text-stone-400">
                         <span>قیمت روز معامله در بازار:</span>
-                        <strong class="text-stone-900 dark:text-stone-50 text-sm tabular-nums">{{ number_format($market) }} تومان</strong>
+                        <strong class="text-stone-900 dark:text-stone-50 text-sm tabular-nums">{{ $market > 0 ? number_format($market) . ' تومان' : 'ثبت نشده' }}</strong>
                     </div>
                     <div class="flex justify-between text-stone-600 dark:text-stone-400">
                         <span>ارزش ذاتی طلای خالص:</span>
@@ -191,25 +196,32 @@
                     <div class="flex justify-between items-center pt-2.5 border-t border-dashed border-stone-300/60 dark:border-stone-700">
                         <span class="font-bold text-stone-700 dark:text-stone-300">مبلغ حباب سکه:</span>
                         <span class="font-black tabular-nums {{ $bubbleAmount >= 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400' }}">
-                            {{ $bubbleAmount >= 0 ? '+' : '' }}{{ number_format($bubbleAmount) }} تومان
+                            {{ $market > 0 ? (($bubbleAmount >= 0 ? '+' : '') . number_format($bubbleAmount) . ' تومان') : '---' }}
                         </span>
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="font-bold text-stone-700 dark:text-stone-300">درصد حباب قیمتی:</span>
                         <span class="px-2.5 py-1 rounded-xl text-xs font-black tabular-nums tl-neu-inset {{ $bubblePercent > 10 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400' }}">
-                            {{ number_format($bubblePercent, 1) }}%
+                            {{ $market > 0 ? number_format($bubblePercent, 1) . '%' : '---' }}
                         </span>
                     </div>
                 </div>
             </div>
         @endforeach
     </div>
+    @else
+    <div class="relative z-10">
+        @include('partials.rate-gate-notice', [
+            'note' => 'برای مشاهده قیمت و حباب لحظه‌ای ۵ نوع سکه بانکی وارد حساب شوید. در کادر زیر می‌توانید محاسبه را به‌صورت دستی انجام دهید.'
+        ])
+    </div>
+    @endif
 
-    {{-- شاسی نئومورفیک محاسبه‌گر تعاملی حباب گیر دستی با پنل OLED --}}
+    {{-- شاسی محاسبه‌گر تعاملی حباب گیر دستی --}}
     <div x-data="{
-        gold18Rate: {{ $gold18Val }},
+        gold18Rate: {{ $hasLive && $gold18Val > 0 ? $gold18Val : "''" }},
         selectedWeight: 8.133,
-        marketPrice: {{ $coins[0]['marketPrice'] > 0 ? $coins[0]['marketPrice'] : round((8.133 * 1.2 * $gold18Val) * 1.18) }},
+        marketPrice: {{ $hasLive && $coins[0]['marketPrice'] > 0 ? $coins[0]['marketPrice'] : "''" }},
         mintCost: 200000,
         coinTitle: 'سکه امامی',
 
@@ -217,24 +229,30 @@
             this.coinTitle = title;
             this.selectedWeight = weight;
             this.mintCost = cost;
-            this.marketPrice = defPrice;
+            if (defPrice !== '' && defPrice !== null && Number(defPrice) > 0) {
+                this.marketPrice = defPrice;
+            }
         },
 
         get intrinsicValue() {
             const w = parseFloat(this.selectedWeight) || 0;
             const r = parseFloat(this.gold18Rate) || 0;
             const c = parseFloat(this.mintCost) || 0;
+            if (r <= 0) return 0;
             return Math.round((w * 1.2 * r) + c);
         },
         get bubbleToman() {
             const m = parseFloat(this.marketPrice) || 0;
+            if (m <= 0 || this.intrinsicValue <= 0) return 0;
             return Math.round(m - this.intrinsicValue);
         },
         get bubblePercent() {
-            return this.intrinsicValue > 0 ? ((this.bubbleToman / this.intrinsicValue) * 100).toFixed(1) : 0;
+            const m = parseFloat(this.marketPrice) || 0;
+            if (m <= 0 || this.intrinsicValue <= 0) return '0.0';
+            return ((this.bubbleToman / this.intrinsicValue) * 100).toFixed(1);
         },
         formatNumber(num) {
-            return (num || 0).toLocaleString('fa-IR');
+            return (Number(num) || 0).toLocaleString('fa-IR');
         }
     }" class="relative z-10 rounded-3xl tl-neu-card p-6 sm:p-10 space-y-8">
         
@@ -246,33 +264,33 @@
                 <span>ماشین‌حساب هوشمند و حباب گیر دستی انواع سکه طلا</span>
             </h2>
             <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1.5">
-                سکه مورد نظر خود را انتخاب کرده یا ارقام قیمت بازار را به‌دلخواه تغییر دهید تا کارکرد حباب گیر آنلاین را تجربه کنید:
+                سکه مورد نظر خود را انتخاب کرده و ارقام قیمت بازار را وارد کنید تا ارزش ذاتی و حباب محاسبه شود:
             </p>
         </div>
 
-        {{-- ریل انتخابگر کوپرتینو برای ۵ نوع سکه --}}
+        {{-- ریل انتخابگر برای ۵ نوع سکه --}}
         <div class="p-1.5 rounded-2xl tl-neu-track grid grid-cols-2 sm:grid-cols-5 gap-2">
-            <button type="button" @click="setCoin('سکه امامی', 8.133, 200000, {{ $coins[0]['marketPrice'] > 0 ? $coins[0]['marketPrice'] : round((8.133 * 1.2 * $gold18Val) * 1.18) }})"
+            <button type="button" @click="setCoin('سکه امامی', 8.133, 200000, {{ $hasLive && $coins[0]['marketPrice'] > 0 ? $coins[0]['marketPrice'] : "''" }})"
                     :class="selectedWeight === 8.133 && coinTitle === 'سکه امامی' ? 'tl-btn-bullion font-black' : 'text-stone-700 dark:text-stone-300 font-bold hover:text-amber-700 dark:hover:text-amber-400'"
                     class="min-h-11 py-2.5 px-3 rounded-xl text-xs transition-all cursor-pointer inline-flex items-center justify-center">
                 سکه امامی
             </button>
-            <button type="button" @click="setCoin('سکه بهار آزادی', 8.133, 200000, {{ $coins[1]['marketPrice'] > 0 ? $coins[1]['marketPrice'] : round((8.133 * 1.2 * $gold18Val) * 1.08) }})"
+            <button type="button" @click="setCoin('سکه بهار آزادی', 8.133, 200000, {{ $hasLive && $coins[1]['marketPrice'] > 0 ? $coins[1]['marketPrice'] : "''" }})"
                     :class="selectedWeight === 8.133 && coinTitle === 'سکه بهار آزادی' ? 'tl-btn-bullion font-black' : 'text-stone-700 dark:text-stone-300 font-bold hover:text-amber-700 dark:hover:text-amber-400'"
                     class="min-h-11 py-2.5 px-3 rounded-xl text-xs transition-all cursor-pointer inline-flex items-center justify-center">
                 تمام بهار آزادی
             </button>
-            <button type="button" @click="setCoin('نیم سکه', 4.066, 150000, {{ $coins[2]['marketPrice'] > 0 ? $coins[2]['marketPrice'] : round((4.066 * 1.2 * $gold18Val) * 1.22) }})"
+            <button type="button" @click="setCoin('نیم سکه', 4.066, 150000, {{ $hasLive && $coins[2]['marketPrice'] > 0 ? $coins[2]['marketPrice'] : "''" }})"
                     :class="selectedWeight === 4.066 ? 'tl-btn-bullion font-black' : 'text-stone-700 dark:text-stone-300 font-bold hover:text-amber-700 dark:hover:text-amber-400'"
                     class="min-h-11 py-2.5 px-3 rounded-xl text-xs transition-all cursor-pointer inline-flex items-center justify-center">
                 نیم سکه
             </button>
-            <button type="button" @click="setCoin('ربع سکه', 2.033, 100000, {{ $coins[3]['marketPrice'] > 0 ? $coins[3]['marketPrice'] : round((2.033 * 1.2 * $gold18Val) * 1.36) }})"
+            <button type="button" @click="setCoin('ربع سکه', 2.033, 100000, {{ $hasLive && $coins[3]['marketPrice'] > 0 ? $coins[3]['marketPrice'] : "''" }})"
                     :class="selectedWeight === 2.033 ? 'tl-btn-bullion font-black' : 'text-stone-700 dark:text-stone-300 font-bold hover:text-amber-700 dark:hover:text-amber-400'"
                     class="min-h-11 py-2.5 px-3 rounded-xl text-xs transition-all cursor-pointer inline-flex items-center justify-center">
                 ربع سکه
             </button>
-            <button type="button" @click="setCoin('سکه گرمی', 1.016, 80000, {{ $coins[4]['marketPrice'] > 0 ? $coins[4]['marketPrice'] : round((1.016 * 1.2 * $gold18Val) * 1.45) }})"
+            <button type="button" @click="setCoin('سکه گرمی', 1.016, 80000, {{ $hasLive && $coins[4]['marketPrice'] > 0 ? $coins[4]['marketPrice'] : "''" }})"
                     :class="selectedWeight === 1.016 ? 'tl-btn-bullion font-black' : 'text-stone-700 dark:text-stone-300 font-bold hover:text-amber-700 dark:hover:text-amber-400'"
                     class="min-h-11 py-2.5 px-3 rounded-xl text-xs transition-all cursor-pointer col-span-2 sm:col-span-1 inline-flex items-center justify-center">
                 سکه گرمی
@@ -282,11 +300,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div class="space-y-2">
                 <label for="gold18-rate-input" class="block text-xs font-bold text-stone-700 dark:text-stone-300">قیمت هر گرم طلای ۱۸ عیار خام (تومان):</label>
-                <input id="gold18-rate-input" type="number" step="1000" x-model.number="gold18Rate" class="min-h-11 w-full px-4 py-3 rounded-2xl tl-neu-inset text-stone-900 dark:text-stone-50 font-bold text-base tabular-nums focus:outline-none">
+                <input id="gold18-rate-input" type="number" step="1000" x-model.number="gold18Rate" placeholder="نرخ هر گرم ۱۸ عیار را وارد کنید" class="min-h-11 w-full px-4 py-3 rounded-2xl tl-neu-inset text-stone-900 dark:text-stone-50 font-bold text-base tabular-nums focus:outline-none">
             </div>
             <div class="space-y-2">
                 <label for="market-price-input" class="block text-xs font-bold text-stone-700 dark:text-stone-300">قیمت معامله سکه در بازار (تومان):</label>
-                <input id="market-price-input" type="number" step="10000" x-model.number="marketPrice" class="min-h-11 w-full px-4 py-3 rounded-2xl tl-neu-inset text-stone-900 dark:text-stone-50 font-bold text-base tabular-nums focus:outline-none">
+                <input id="market-price-input" type="number" step="10000" x-model.number="marketPrice" placeholder="قیمت معامله سکه را وارد کنید" class="min-h-11 w-full px-4 py-3 rounded-2xl tl-neu-inset text-stone-900 dark:text-stone-50 font-bold text-base tabular-nums focus:outline-none">
             </div>
         </div>
 

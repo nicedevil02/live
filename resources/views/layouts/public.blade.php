@@ -170,7 +170,7 @@
                 overflow-x: hidden;
             }
         }
-        html { scroll-padding-top: 7.5rem; }
+        html { scroll-padding-top: 6rem; }
         body {
             font-family: var(--font-sans);
             background-color: var(--tl-bg);
@@ -215,61 +215,7 @@
              @if($isSeamlessHero) :class="{ 'is-hdr-scrolled': !isAtHeroTop }" @endif>
             <div class="{{ $isSeamlessHero ? 'max-w-7xl mx-auto' : '' }}">
             
-            {{-- ردیف ۱: نوار تیکر نرخ زنده بازار و ابزارهای سریع --}}
-            @unless($isTv ?? false)
-            <div class="h-10 flex items-center justify-between gap-2 sm:gap-3 text-xs select-none transition-colors duration-200"
-                 :class="isScrolledDown ? 'border-b border-transparent' : 'border-b border-stone-900/10 dark:border-white/10'">
-                {{-- نوار نرخ زنده لحظه‌ای --}}
-                <div class="min-w-0 flex-1 overflow-x-auto snap-x scrollbar-none flex items-center tl-ticker-mask">
-                    @include('partials.rate-ticker')
-                </div>
-
-                {{-- ابزارهای سریع سربرگ --}}
-                <div class="flex items-center gap-2 shrink-0">
-                    {{-- شماره تماس پشتیبانی --}}
-                    <a href="tel:09001114025"
-                       aria-label="تماس تلفنی با پشتیبانی طلالایو"
-                       dir="ltr"
-                       class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/60 dark:hover:bg-white/5 text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-400 transition-colors text-xs font-semibold"
-                       title="تماس تلفنی با پشتیبانی: ۰۹۰۰۱۱۱۴۰۲۵">
-                        @include('partials.ui-icon', ['name' => 'phone', 'class' => 'w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0'])
-                        <bdi dir="ltr" class="tabular-nums">0900 111 4025</bdi>
-                    </a>
-
-                    {{-- دانلود اپ تلویزیون --}}
-                    <a href="{{ route('public.app') }}" 
-                       class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg tl-neu-btn text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 text-xs font-semibold whitespace-nowrap">
-                        @include('partials.ui-icon', ['name' => 'smartphone', 'class' => 'w-3.5 h-3.5 text-amber-700 dark:text-amber-400'])
-                        <span>دانلود اپ تلویزیون</span>
-                    </a>
-
-                    {{-- اتصال دستگاه --}}
-                    <a href="{{ route('display.tv') }}"
-                       class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg tl-glass-badge text-amber-900 dark:text-amber-300 hover:brightness-105 text-xs font-semibold transition-all whitespace-nowrap"
-                       title="اتصال تلویزیون مغازه به سامانه طلالایو">
-                        @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-3.5 h-3.5 text-amber-700 dark:text-amber-400'])
-                        <span>اتصال دستگاه</span>
-                    </a>
-
-                    {{-- دکمه نئومورفیک تغییر تم تاریک / روشن با ناحیه لمسی ۴۸×۴۸ پیکسل (R-03) --}}
-                    <button onclick="toggleAppTheme()" 
-                            type="button"
-                            id="themeToggleBtn"
-                            aria-label="تغییر تم تاریک و روشن"
-                            class="relative w-8 h-8 rounded-xl tl-neu-btn flex items-center justify-center text-stone-700 dark:text-amber-400 cursor-pointer shrink-0 after:content-[''] after:absolute after:-inset-2"
-                            title="تغییر تم تاریک / روشن">
-                        <svg aria-hidden="true" class="w-4 h-4 text-amber-400 theme-sun-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                        </svg>
-                        <svg aria-hidden="true" class="w-4 h-4 text-stone-700 dark:text-stone-300 theme-moon-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-            @endunless
-
-            {{-- ردیف ۲: نوار ناوبری اصلی و برند (جمع‌شونده نرم هنگام اسکرول به پایین) --}}
+            {{-- نوار ناوبری تک‌ردیفه شفاف روی هیرو / کپسول شیشه‌ای هنگام اسکرول --}}
             <div class="tl-header-row2 h-16 sm:h-[4.25rem] flex items-center justify-between gap-3 xl:gap-5"
                  :class="isScrolledDown ? 'tl-header-row2-collapsed' : ''">
                 {{-- لوگو و نام برند در گوی نئومورفیک --}}
@@ -298,8 +244,22 @@
                     </a>
                 </nav>
 
-                {{-- دکمه‌های ورود نئومورفیک، ثبت‌نام شمش طلا و منوی موبایل --}}
+                {{-- دکمه تغییر تم، ورود، ثبت‌نام و منوی موبایل --}}
                 <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="toggleAppTheme()" 
+                            type="button"
+                            id="themeToggleBtn"
+                            aria-label="تغییر تم تاریک و روشن"
+                            class="relative w-9 h-9 rounded-xl tl-neu-btn flex items-center justify-center text-stone-700 dark:text-amber-400 cursor-pointer shrink-0 after:content-[''] after:absolute after:-inset-1.5"
+                            title="تغییر تم تاریک / روشن">
+                        <svg aria-hidden="true" class="w-4 h-4 text-amber-400 theme-sun-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <svg aria-hidden="true" class="w-4 h-4 text-stone-700 dark:text-stone-300 theme-moon-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+
                     <a href="{{ route('admin.login') }}"
                        class="hidden sm:inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-xl tl-neu-btn text-stone-800 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 font-semibold text-xs whitespace-nowrap">
                         @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-3.5 h-3.5 text-amber-700 dark:text-amber-400'])
@@ -368,7 +328,7 @@
 
     {{-- نگهدارنده ثابت ارتفاع هدر شناور (در هیرو یکپارچه صفحه اصلی حذف می‌شود تا رنگ هیرو از y=0 شروع شود) --}}
     @unless($isSeamlessHero)
-    <div class="{{ ($isTv ?? false) ? 'h-[78px] sm:h-[90px]' : 'h-[116px] sm:h-[128px]' }} pointer-events-none shrink-0" aria-hidden="true"></div>
+    <div class="h-[78px] sm:h-[90px] pointer-events-none shrink-0" aria-hidden="true"></div>
     @endunless
 
     {{-- محتوای اصلی صفحه --}}
@@ -431,7 +391,6 @@
                     <li><a href="{{ route('public.online-gold-price-board') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors">تابلو آنلاین قیمت لحظه‌ای طلا</a></li>
                     <li><a href="{{ route('public.gold-rate-display-system') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors">سیستم اعلام نرخ طلا و ارز</a></li>
                     <li><a href="{{ route('public.silver-bullion-board') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors inline-flex items-center gap-1.5"><span>تابلوی شمش و آبشده نقره</span><span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 leading-tight">به‌زودی</span></a></li>
-                    <li><a href="{{ route('public.demo') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors">دموی آنلاین تابلوی طلا</a></li>
                     <li><a href="{{ route('public.app') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors">اپلیکیشن اندروید تی‌وی و موبایل</a></li>
                 </ul>
             </div>
@@ -476,13 +435,11 @@
             <div class="space-y-3">
                 <div class="font-bold text-stone-900 dark:text-stone-100 text-sm flex items-center gap-2">
                     @include('partials.ui-icon', ['name' => 'city', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400'])
-                    <span>شهرها، وب‌سرویس و قوانین</span>
+                    <span>شهرها، دانشنامه و قوانین</span>
                 </div>
                 <ul class="space-y-2 text-xs">
                     <li><a href="{{ route('public.cities.index') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors font-semibold text-stone-800 dark:text-stone-200">تابلو طلا در شهرهای ایران</a></li>
                     <li><a href="{{ route('public.guides') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors">پایگاه دانش و مقالات طلا</a></li>
-                    <li><a href="{{ route('public.widget') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors">ویجت نرخ طلا برای سایت‌ها</a></li>
-                    <li><a href="{{ route('public.api-docs') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors">وب‌سرویس و API عمومی نرخ</a></li>
                     <li><a href="{{ route('public.about') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors">درباره سامانه طلالایو</a></li>
                     <li><a href="{{ route('public.contact') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors">تماس با ما و پشتیبانی</a></li>
                     <li><a href="{{ route('public.terms') }}" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors">قوانین و مقررات استفاده</a></li>

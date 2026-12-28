@@ -99,7 +99,7 @@
                 </p>
             </div>
             <div class="pt-4 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between text-xs font-bold text-amber-600 dark:text-amber-400">
-                <span>مشاهده نرخ زنده و بازارهای {{ $c['name'] }}</span>
+                <span>مشاهده راهنمای بازار {{ $c['name'] }}</span>
                 <span class="rtl:rotate-180 transform group-hover:translate-x-1 transition-transform">&larr;</span>
             </div>
         </a>
@@ -118,8 +118,8 @@
             <a href="{{ route('admin.register') }}" class="min-h-11 inline-flex items-center justify-center px-8 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-black text-sm transition-all shadow-sm">
                 شروع تست ۱۴ روزه رایگان
             </a>
-            <a href="{{ route('public.demo') }}" class="min-h-11 inline-flex items-center justify-center px-8 py-3 rounded-2xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-200 font-bold text-sm hover:bg-stone-100 dark:hover:bg-stone-700 transition-all">
-                مشاهده دموی زنده تابلو
+            <a href="{{ route('display.tv') }}" class="min-h-11 inline-flex items-center justify-center px-8 py-3 rounded-2xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-200 font-bold text-sm hover:bg-stone-100 dark:hover:bg-stone-700 transition-all">
+                اتصال به تلویزیون (/tv)
             </a>
         </div>
     </div>

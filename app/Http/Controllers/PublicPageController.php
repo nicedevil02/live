@@ -24,192 +24,7 @@ class PublicPageController extends Controller
      */
     public function home()
     {
-        $data = $this->getRatesData();
-        $data['goldSparkline'] = $this->getHomeSparkline((float) ($data['rates']['gold18'] ?? 0));
-        return view('pages.home', $data);
-    }
-
-    /**
-     * سری واقعی کوتاه‌مدت طلای ۱۸ عیار برای اسپارک‌لاین صفحه اصلی (بدون درخواست HTTP خارجی)
-     */
-    protected function getHomeSparkline(float $liveGold18): array
-    {
-        $cacheKey = 'public_home_gold_sparkline_v1';
-        $cached = Cache::get($cacheKey);
-        if (is_array($cached) && array_key_exists('available', $cached)) {
-            return $cached;
-        }
-
-        $empty = [
-            'available'    => false,
-            'hasDelta'     => false,
-            'deltaPercent' => 0.0,
-            'deltaDir'     => 'flat',
-            'periodLabel'  => '',
-            'pointCount'   => 0,
-            'minPrice'     => 0.0,
-            'maxPrice'     => 0.0,
-            'linePath'     => '',
-            'areaPath'     => '',
-            'lastX'        => 0.0,
-            'lastY'        => 0.0,
-        ];
-
-        $values = [];
-        $periodLabel = '';
-        $fetchFailed = false;
-
-        try {
-            if (Schema::hasTable('market_price_points')) {
-                $rows = DB::table('market_price_points')
-                    ->where('symbol', 'gold18')
-                    ->where('recorded_at', '>=', now()->subHours(24))
-                    ->orderBy('recorded_at', 'asc')
-                    ->pluck('price');
-                foreach ($rows as $raw) {
-                    $p = (float) $raw;
-                    if ($p > 0) {
-                        $values[] = $p;
-                    }
-                }
-                if (count($values) >= 6) {
-                    $periodLabel = '۲۴ ساعت گذشته';
-                } else {
-                    $values = [];
-                }
-            }
-
-            if (empty($values) && Schema::hasTable('market_hourly_points')) {
-                $rows = DB::table('market_hourly_points')
-                    ->where('symbol', 'gold18')
-                    ->where('bucket_at', '>=', now()->subDays(7))
-                    ->orderBy('bucket_at', 'asc')
-                    ->pluck('price');
-                foreach ($rows as $raw) {
-                    $p = (float) $raw;
-                    if ($p > 0) {
-                        $values[] = $p;
-                    }
-                }
-                if (count($values) >= 4) {
-                    $periodLabel = '۷ روز گذشته';
-                } else {
-                    $values = [];
-                }
-            }
-
-            if (empty($values) && Schema::hasTable('market_daily_candles')) {
-                $rows = DB::table('market_daily_candles')
-                    ->where('symbol', 'gold18')
-                    ->orderBy('trade_date', 'desc')
-                    ->limit(14)
-                    ->get(['trade_date', 'close_price'])
-                    ->reverse()
-                    ->values();
-                foreach ($rows as $row) {
-                    $p = (float) $row->close_price;
-                    if ($p > 0) {
-                        $values[] = $p;
-                    }
-                }
-                if (count($values) >= 2) {
-                    $daySpan = max(1, count($values));
-                    $periodLabel = $daySpan . ' روز گذشته';
-                } else {
-                    $values = [];
-                }
-            }
-        } catch (\Throwable $e) {
-            $fetchFailed = true;
-            $values = [];
-        }
-
-        if ($liveGold18 > 0 && !empty($values)) {
-            $lastVal = $values[count($values) - 1];
-            if (abs($lastVal - $liveGold18) > 0.001) {
-                $values[] = $liveGold18;
-            }
-        }
-
-        if (count($values) < 2) {
-            if (!$fetchFailed) {
-                Cache::put($cacheKey, $empty, 60);
-            }
-            return $empty;
-        }
-
-        $firstPrice = $values[0];
-        $lastPrice = $values[count($values) - 1];
-        $minPrice = min($values);
-        $maxPrice = max($values);
-
-        $hasDelta = ($firstPrice > 0);
-        $deltaPercent = $hasDelta ? round((($lastPrice - $firstPrice) / $firstPrice) * 100, 2) : 0.0;
-        $deltaDir = 'flat';
-        if ($deltaPercent > 0.001) {
-            $deltaDir = 'up';
-        } elseif ($deltaPercent < -0.001) {
-            $deltaDir = 'down';
-        }
-
-        $maxOut = 36;
-        $totalCount = count($values);
-        if ($totalCount > $maxOut) {
-            $sampled = [];
-            for ($i = 0; $i < $maxOut; $i++) {
-                $idx = (int) round($i * ($totalCount - 1) / ($maxOut - 1));
-                $sampled[] = $values[$idx];
-            }
-            $values = $sampled;
-        }
-
-        $width = 320.0;
-        $height = 76.0;
-        $padX = 4.0;
-        $padTop = 10.0;
-        $padBottom = 10.0;
-        $usableW = $width - ($padX * 2);
-        $usableH = $height - $padTop - $padBottom;
-        $range = $maxPrice - $minPrice;
-        $n = count($values);
-
-        $coords = [];
-        foreach ($values as $idx => $val) {
-            $x = $padX + ($usableW * $idx / max(1, $n - 1));
-            $y = ($range > 0.0001)
-                ? ($padTop + (1.0 - (($val - $minPrice) / $range)) * $usableH)
-                : ($height / 2.0);
-            $coords[] = [round($x, 2), round($y, 2)];
-        }
-
-        $linePath = sprintf('M %.2f %.2f', $coords[0][0], $coords[0][1]);
-        for ($i = 1; $i < $n; $i++) {
-            $prev = $coords[$i - 1];
-            $curr = $coords[$i];
-            $cpX = round(($prev[0] + $curr[0]) / 2.0, 2);
-            $linePath .= sprintf(' C %.2f %.2f, %.2f %.2f, %.2f %.2f', $cpX, $prev[1], $cpX, $curr[1], $curr[0], $curr[1]);
-        }
-
-        $lastCoord = $coords[$n - 1];
-        $areaPath = $linePath . sprintf(' L %.2f %.2f L %.2f %.2f Z', $lastCoord[0], $height, $coords[0][0], $height);
-
-        $result = [
-            'available'    => true,
-            'hasDelta'     => $hasDelta,
-            'deltaPercent' => $deltaPercent,
-            'deltaDir'     => $deltaDir,
-            'periodLabel'  => $periodLabel,
-            'pointCount'   => $totalCount,
-            'minPrice'     => $minPrice,
-            'maxPrice'     => $maxPrice,
-            'linePath'     => $linePath,
-            'areaPath'     => $areaPath,
-            'lastX'        => $lastCoord[0],
-            'lastY'        => $lastCoord[1],
-        ];
-
-        Cache::put($cacheKey, $result, 300);
-        return $result;
+        return view('pages.home');
     }
 
     /**
@@ -361,7 +176,7 @@ class PublicPageController extends Controller
      */
     public function goldCalculator()
     {
-        $data = $this->getRatesData();
+        $data = $this->getGatedRatesData();
         return view('pages.gold-calculator', $data);
     }
 
@@ -370,7 +185,7 @@ class PublicPageController extends Controller
      */
     public function toolGoldPrice()
     {
-        $data = $this->getRatesData();
+        $data = $this->getGatedRatesData();
         return view('pages.tools.gold-price-calculator', $data);
     }
 
@@ -379,7 +194,7 @@ class PublicPageController extends Controller
      */
     public function toolCoinBubble()
     {
-        $data = $this->getRatesData();
+        $data = $this->getGatedRatesData();
         return view('pages.tools.coin-bubble', $data);
     }
 
@@ -388,7 +203,7 @@ class PublicPageController extends Controller
      */
     public function toolMesghal()
     {
-        $data = $this->getRatesData();
+        $data = $this->getGatedRatesData();
         return view('pages.tools.mesghal', $data);
     }
 
@@ -397,7 +212,7 @@ class PublicPageController extends Controller
      */
     public function toolMeltedGold()
     {
-        $data = $this->getRatesData();
+        $data = $this->getGatedRatesData();
         return view('pages.tools.melted-gold', $data);
     }
 
@@ -406,7 +221,7 @@ class PublicPageController extends Controller
      */
     public function toolKaratConverter()
     {
-        $data = $this->getRatesData();
+        $data = $this->getGatedRatesData();
         return view('pages.tools.karat-converter', $data);
     }
 
@@ -415,7 +230,7 @@ class PublicPageController extends Controller
      */
     public function toolWageCalculator()
     {
-        $data = $this->getRatesData();
+        $data = $this->getGatedRatesData();
         return view('pages.tools.wage-calculator', $data);
     }
 
@@ -424,7 +239,7 @@ class PublicPageController extends Controller
      */
     public function toolSecondHandGold()
     {
-        $data = $this->getRatesData();
+        $data = $this->getGatedRatesData();
         return view('pages.tools.second-hand-gold', $data);
     }
 
@@ -433,7 +248,7 @@ class PublicPageController extends Controller
      */
     public function toolStoryMaker()
     {
-        $data = $this->getRatesData();
+        $data = $this->getGatedRatesData();
         $tehranNow = now('Asia/Tehran');
         $data['jalaliToday'] = \App\Models\User::toJalali($tehranNow, false);
         $data['tehranTime'] = $tehranNow->format('H:i');
@@ -558,7 +373,6 @@ class PublicPageController extends Controller
         return view('pages.cities.index', [
             'cities' => $featuredCities,
             'totalCityCount' => count($allCities),
-            'rates' => $this->getRatesData()['rates'],
         ]);
     }
 
@@ -573,11 +387,125 @@ class PublicPageController extends Controller
             abort(404, 'شهر مورد نظر یافت نشد.');
         }
 
-        return view('pages.cities.hub', [
+        $ratesData = $this->getGatedRatesData();
+
+        return view('pages.cities.hub', array_merge($ratesData, [
             'city' => $city,
             'info' => $cityData[$city],
-            'rates' => $this->getRatesData()['rates'],
-        ]);
+        ]));
+    }
+
+    protected function hasLiveRateAccess(): bool
+    {
+        $user = auth()->user();
+        if (!$user) {
+            return false;
+        }
+        if ($user->is_super_admin) {
+            return true;
+        }
+        return (bool) $user->is_approved && !$user->isExpired();
+    }
+
+    protected function hasValidRateApiToken(Request $request): bool
+    {
+        $rawCron = $request->query('token') ?? $request->header('X-Cron-Token');
+        $cronToken = is_string($rawCron) ? $rawCron : '';
+        $expectedCron = (string) (config('services.cron.token') ?? '');
+        if ($expectedCron !== '' && $cronToken !== '' && hash_equals($expectedCron, $cronToken)) {
+            return true;
+        }
+
+        if ($this->hasLiveRateAccess()) {
+            return true;
+        }
+
+        $candidates = [
+            $request->query('key'),
+            $request->query('device_token'),
+            $request->cookie('display_token'),
+            $request->header('X-Display-Token'),
+            $request->header('X-Device-Token'),
+        ];
+
+        $tokens = [];
+        foreach ($candidates as $raw) {
+            if (is_string($raw)) {
+                $trimmed = trim($raw);
+                if ($trimmed !== '' && !in_array($trimmed, $tokens, true)) {
+                    $tokens[] = $trimmed;
+                }
+            }
+        }
+
+        if (empty($tokens)) {
+            return false;
+        }
+
+        $activeUser = \App\Models\User::whereIn('display_token', $tokens)->first();
+        if ($activeUser && ($activeUser->is_super_admin || ($activeUser->is_approved && !$activeUser->isExpired()))) {
+            return true;
+        }
+
+        try {
+            if (Schema::hasTable('tv_devices')) {
+                $userIds = \App\Models\TvDevice::whereNull('revoked_at')
+                    ->whereIn('device_token', $tokens)
+                    ->pluck('user_id')
+                    ->unique()
+                    ->all();
+                if (!empty($userIds)) {
+                    $users = \App\Models\User::whereIn('id', $userIds)->get();
+                    foreach ($users as $u) {
+                        if ($u->is_super_admin || ($u->is_approved && !$u->isExpired())) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            \Log::warning('Public rate API token check error: ' . $e->getMessage());
+        }
+
+        return false;
+    }
+
+    protected function getEmptyRatesData(): array
+    {
+        return [
+            'hasRealRates' => false,
+            'isRateGated'  => true,
+            'rates'        => [
+                'gold18'         => 0.0,
+                'gold24'         => 0.0,
+                'mesghal'        => 0.0,
+                'ons'            => 0.0,
+                'usdt'           => 0.0,
+                'oil_brent'      => 0.0,
+                'silver_ounce'   => 0.0,
+                'global_mesghal' => 0.0,
+                'coin_emami'     => 0.0,
+                'coin_bahar'     => 0.0,
+                'coin_nim'       => 0.0,
+                'coin_half'      => 0.0,
+                'coin_rob'       => 0.0,
+                'coin_quarter'   => 0.0,
+                'coin_gerami'    => 0.0,
+            ],
+            'lastUpdated' => '',
+            'apiTime'     => '',
+        ];
+    }
+
+    protected function getGatedRatesData(): array
+    {
+        if (!$this->hasLiveRateAccess()) {
+            return $this->getEmptyRatesData();
+        }
+
+        $data = $this->getRatesData();
+        $data['isRateGated'] = false;
+        return $data;
     }
 
     /**
@@ -638,8 +566,8 @@ class PublicPageController extends Controller
             'mesghal'        => $mesghal > 0 ? $mesghal : round($gold18 * MarketService::MESGHAL_TO_GRAM_18K),
             'ons'            => $ons,
             'usdt'           => $usdt,
-            'oil_brent'      => $oilBrent > 0 ? $oilBrent : 98.32,
-            'silver_ounce'   => $silverOunce > 0 ? $silverOunce : 31.45,
+            'oil_brent'      => $oilBrent,
+            'silver_ounce'   => $silverOunce,
             'global_mesghal' => $globalMesghal,
             'coin_emami'     => $coinEmami,
             'coin_bahar'     => $coinBahar,
@@ -669,111 +597,46 @@ class PublicPageController extends Controller
     }
 
     /**
-     * صفحه پیش‌نمایش زنده تابلو بدون نیاز به ثبت‌نام (دموی عمومی آنلاین)
+     * مسیرهای مسدودشده دموی عمومی، ویجت امبد و مستندات API
      */
     public function demo()
     {
-        $ratesData = $this->getRatesData();
-        
-        $demoSetting = [
-            'shop_name' => 'گالری نمونه طلالایو',
-            'phone' => '۰۹۰۰۱۱۱۴۰۲۵',
-            'instagram' => 'talalive.ir',
-            'rubika' => 'talalive',
-            'theme_mode' => 'light-modern',
-            'slider_interval_sec' => 8,
-            'show_weight' => true,
-            'show_labor' => true,
-            'show_profit' => true,
-            'show_weather' => true,
-            'show_weather_bg' => true,
-            'qr_link' => 'https://talalive.ir',
-            'qr_label' => 'اسکن تابلوی زنده',
-            'qr_desc' => 'مشاهده روی گوشی همراه',
-            'published_at' => now()->toIso8601String(),
-        ];
-
-        $demoFeed = [
-            ['symbol' => 'gold18', 'name' => 'طلای ۱۸ عیار', 'value' => $ratesData['rates']['gold18'] ?: 3650000, 'unit' => 'تومان', 'direction' => 'flat', 'is_stale' => false],
-            ['symbol' => 'mesghal17', 'name' => 'آبشده', 'value' => $ratesData['rates']['mesghal'] ?: 15800000, 'unit' => 'تومان', 'direction' => 'flat', 'is_stale' => false],
-            ['symbol' => 'coin_emami', 'name' => 'سکه امامی', 'value' => $ratesData['rates']['coin_emami'] ?: 43500000, 'unit' => 'تومان', 'direction' => 'flat', 'is_stale' => false],
-            ['symbol' => 'coin_bahar', 'name' => 'تمام بهار آزادی', 'value' => $ratesData['rates']['coin_bahar'] ?: 39800000, 'unit' => 'تومان', 'direction' => 'flat', 'is_stale' => false],
-            ['symbol' => 'coin_nim', 'name' => 'نیم سکه', 'value' => $ratesData['rates']['coin_nim'] ?: 23800000, 'unit' => 'تومان', 'direction' => 'flat', 'is_stale' => false],
-            ['symbol' => 'coin_rob', 'name' => 'ربع سکه', 'value' => $ratesData['rates']['coin_rob'] ?: 15200000, 'unit' => 'تومان', 'direction' => 'flat', 'is_stale' => false],
-            ['symbol' => 'coin_gerami', 'name' => 'سکه گرمی', 'value' => $ratesData['rates']['coin_gerami'] ?: 7200000, 'unit' => 'تومان', 'direction' => 'flat', 'is_stale' => false],
-            ['symbol' => 'ounce', 'name' => 'انس جهانی طلا', 'value' => $ratesData['rates']['ons'] ?: 2720, 'unit' => 'دلار', 'direction' => 'flat', 'is_stale' => false],
-            ['symbol' => 'usdt', 'name' => 'تتر (دلار دیجیتال)', 'value' => $ratesData['rates']['usdt'] ?: 89500, 'unit' => 'تومان', 'direction' => 'flat', 'is_stale' => false],
-            ['symbol' => 'oil_brent', 'name' => 'نفت برنت', 'value' => $ratesData['rates']['oil_brent'] ?: 98.32, 'unit' => 'دلار', 'direction' => 'flat', 'is_stale' => false],
-            ['symbol' => 'silver_ounce', 'name' => 'انس جهانی نقره', 'value' => $ratesData['rates']['silver_ounce'] ?: 31.45, 'unit' => 'دلار', 'direction' => 'flat', 'is_stale' => false],
-            ['symbol' => 'global_mesghal', 'name' => 'مظنه جهانی طلا', 'value' => $ratesData['rates']['global_mesghal'] ?: 26150000, 'unit' => 'تومان', 'direction' => 'flat', 'is_stale' => false],
-        ];
-
-        $demoItems = [
-            ['key' => 'gold18', 'label' => 'طلای ۱۸ عیار', 'enabled' => true, 'order' => 1],
-            ['key' => 'mesghal17', 'label' => 'آبشده', 'enabled' => true, 'order' => 2],
-            ['key' => 'coin_emami', 'label' => 'سکه امامی', 'enabled' => true, 'order' => 3],
-            ['key' => 'coin_bahar', 'label' => 'تمام بهار آزادی', 'enabled' => true, 'order' => 4],
-            ['key' => 'coin_nim', 'label' => 'نیم سکه', 'enabled' => true, 'order' => 5],
-            ['key' => 'coin_rob', 'label' => 'ربع سکه', 'enabled' => true, 'order' => 6],
-            ['key' => 'coin_gerami', 'label' => 'سکه گرمی', 'enabled' => true, 'order' => 7],
-            ['key' => 'ounce', 'label' => 'انس جهانی طلا', 'enabled' => true, 'order' => 8],
-            ['key' => 'usdt', 'label' => 'تتر (دلار دیجیتال)', 'enabled' => true, 'order' => 9],
-            ['key' => 'oil_brent', 'label' => 'نفت برنت', 'enabled' => true, 'order' => 10],
-            ['key' => 'silver_ounce', 'label' => 'انس جهانی نقره', 'enabled' => true, 'order' => 11],
-            ['key' => 'global_mesghal', 'label' => 'مظنه جهانی طلا', 'enabled' => true, 'order' => 12],
-        ];
-
-        $snapshot = [
-            'username' => 'demo',
-            'updatedAt' => now()->toIso8601String(),
-            'apiTime' => $ratesData['apiTime'] ?? 'لحظه‌ای',
-            'refreshIntervalSeconds' => 10,
-            'displayItems' => $demoItems,
-            'priceFeed' => $demoFeed,
-            'products' => [],
-            'settings' => (object)$demoSetting,
-            'weather' => app(\App\Services\WeatherService::class)->getWeatherForCity('tehran', 'تهران'),
-        ];
-
-        return view('pages.demo', array_merge($ratesData, [
-            'snapshot' => $snapshot,
-        ]));
+        return redirect()->route('admin.register', [], 301);
     }
 
-    /**
-     * صفحه راهنما و سازنده کد ویجت امبد نرخ طلا
-     */
     public function widgetGuide()
     {
-        $ratesData = $this->getRatesData();
-        return view('pages.widget', $ratesData);
+        return redirect()->route('public.pricing', [], 301);
     }
 
-    /**
-     * رندر مستقیم ویجت امبدشده داخل آی‌فریم
-     */
-    public function widgetEmbed(\Illuminate\Http\Request $request)
+    public function widgetEmbed(Request $request)
     {
-        $ratesData = $this->getRatesData();
-        $theme = $request->query('theme', 'dark');
-        $size = $request->query('size', 'box');
+        $loginUrl = e(route('admin.login'));
+        $html = "<!DOCTYPE html><html lang='fa' dir='rtl'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta name='robots' content='noindex,nofollow'><title>برای نرخ لحظه‌ای وارد شوید | طلالایو</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#fffffe;color:#0d0d0c;font-family:Vazirmatn,Tahoma,sans-serif;text-align:center}.box{max-width:340px;width:100%;padding:20px;border:1px solid #e7e2d9;border-radius:16px;background:#faf9f6}h1{margin:0 0 8px;font-size:15px;font-weight:700}p{margin:0 0 14px;font-size:12px;color:#57534e;line-height:1.7}a{display:inline-block;padding:8px 18px;border-radius:10px;background:#0d0d0c;color:#fffffe;text-decoration:none;font-size:12px;font-weight:700}</style></head><body><div class='box'><h1>برای نرخ لحظه‌ای وارد شوید</h1><p>نمایش نرخ‌های زنده طلا و سکه ویژه کاربران عضو طلالایو است.</p><a href='{$loginUrl}' target='_top'>ورود به حساب</a></div></body></html>";
 
-        $content = view('pages.widget-embed', array_merge($ratesData, [
-            'theme' => $theme,
-            'size'  => $size,
-        ]))->render();
-
-        return response($content, 200, [
-            'Content-Type'    => 'text/html; charset=utf-8',
-            'X-Frame-Options' => 'ALLOWALL',
+        return response($html, 403, [
+            'Content-Type'  => 'text/html; charset=utf-8',
+            'X-Robots-Tag'  => 'noindex, nofollow',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
         ]);
     }
 
     /**
-     * وب‌سرویس عمومی RESTful نرخ لحظه‌ای طلا، سکه و ارز
+     * وب‌سرویس RESTful نرخ لحظه‌ای طلا، سکه و ارز (محافظت‌شده با احراز هویت)
      */
     public function apiRates(Request $request)
     {
+        if (!$this->hasValidRateApiToken($request)) {
+            return response()->json([
+                'status'    => 'error',
+                'message'   => 'برای نرخ لحظه‌ای وارد شوید',
+                'login_url' => url('/admin/login'),
+            ], 401, [
+                'Content-Type'  => 'application/json; charset=utf-8',
+                'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            ], JSON_UNESCAPED_UNICODE);
+        }
+
         $ratesData = $this->getRatesData();
         $rates = $ratesData['rates'];
 
@@ -782,7 +645,7 @@ class PublicPageController extends Controller
             'attribution' => [
                 'provider' => 'سامانه تابلوی طلای آنلاین طلالایو',
                 'website' => 'https://talalive.ir',
-                'terms' => 'استفاده از این وب‌سرویس منوط به درج لینک مستقیم و فعال به talalive.ir به عنوان منبع داده است.'
+                'terms' => 'استفاده از این وب‌سرویس صرفاً با دسترسی معتبر مجاز است.'
             ],
             'rate_limits' => [
                 'allowed_requests_per_minute' => 60,
@@ -866,18 +729,13 @@ class PublicPageController extends Controller
             ]
         ], 200, [
             'Content-Type' => 'application/json; charset=utf-8',
-            'Access-Control-Allow-Origin' => '*',
-            'Cache-Control' => 'public, max-age=15',
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 
-    /**
-     * صفحه مستندات جامع وب‌سرویس عمومی و API نرخ لحظه‌ای طلا
-     */
     public function apiDocs()
     {
-        $ratesData = $this->getRatesData();
-        return view('pages.api-docs', $ratesData);
+        return redirect()->route('public.pricing', [], 301);
     }
 
     /**
@@ -885,7 +743,6 @@ class PublicPageController extends Controller
      */
     public function appLanding()
     {
-        $ratesData = $this->getRatesData();
-        return view('pages.app', $ratesData);
+        return view('pages.app');
     }
 }

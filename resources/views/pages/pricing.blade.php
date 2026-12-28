@@ -60,9 +60,9 @@
                 <span>شروع تست رایگان ۱۴ روزه</span>
                 @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-4 h-4'])
             </a>
-            <a href="{{ url('/demo') }}" class="min-h-11 inline-flex items-center gap-2 px-5 py-2.5 tl-wc-btn-ghost text-xs sm:text-sm font-semibold">
+            <a href="{{ route('display.tv') }}" class="min-h-11 inline-flex items-center gap-2 px-5 py-2.5 tl-wc-btn-ghost text-xs sm:text-sm font-semibold">
                 @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4 tl-wc-gold'])
-                <span>پیش‌نمایش زنده تابلو (/demo)</span>
+                <span>اتصال به تلویزیون (/tv)</span>
             </a>
         </div>
     </header>

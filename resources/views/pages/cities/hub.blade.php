@@ -86,53 +86,54 @@
         </p>
     </div>
 
-    {{-- بخش ۱: نرخ زنده طلا و مسکوکات در بازار --}}
+    {{-- بخش ۱: نرخ لحظه‌ای طلا و مسکوکات (محافظت‌شده با احراز هویت) --}}
     <div class="space-y-6">
         <div class="flex items-center justify-between">
             <h2 class="text-xl sm:text-2xl font-black text-stone-900 dark:text-white flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
-                <span>نرخ زنده و لحظه‌ای بازار طلا و مسکوکات در {{ $info['name'] }}</span>
+                <span class="w-3 h-3 rounded-full bg-amber-600"></span>
+                <span>نرخ لحظه‌ای بازار طلا و مسکوکات در {{ $info['name'] }}</span>
             </h2>
-            <span class="text-xs text-stone-500 font-mono" dir="ltr">{{ date('H:i') }}</span>
+            @if(!empty($hasRealRates))
+                <span class="text-xs text-stone-500 font-mono" dir="ltr">{{ date('H:i') }}</span>
+            @endif
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {{-- طلای ۱۸ عیار --}}
-            <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-1 text-right">
-                <span class="text-[11px] text-stone-500 dark:text-stone-400 font-bold block">طلای ۱۸ عیار (گرم)</span>
-                <span class="text-base sm:text-xl font-black text-amber-600 dark:text-amber-400 font-mono block tabular-nums" dir="ltr">
-                    {{ !empty($rates['gold18']) && $rates['gold18'] > 0 ? number_format($rates['gold18']) : '۴,۶۵۰,۰۰۰' }}
-                </span>
-                <span class="text-[10px] text-stone-400">تومان</span>
+        @if(!empty($hasRealRates))
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-1 text-right">
+                    <span class="text-[11px] text-stone-500 dark:text-stone-400 font-bold block">طلای ۱۸ عیار (گرم)</span>
+                    <span class="text-base sm:text-xl font-black text-amber-600 dark:text-amber-400 font-mono block tabular-nums" dir="ltr">
+                        {{ $rates['gold18'] > 0 ? number_format($rates['gold18']) : '---' }}
+                    </span>
+                    <span class="text-[10px] text-stone-400">تومان</span>
+                </div>
+                <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-1 text-right">
+                    <span class="text-[11px] text-stone-500 dark:text-stone-400 font-bold block">مظنه مثقال ۱۷</span>
+                    <span class="text-base sm:text-xl font-black text-stone-800 dark:text-stone-200 font-mono block tabular-nums" dir="ltr">
+                        {{ $rates['mesghal'] > 0 ? number_format($rates['mesghal']) : '---' }}
+                    </span>
+                    <span class="text-[10px] text-stone-400">تومان</span>
+                </div>
+                <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-1 text-right">
+                    <span class="text-[11px] text-stone-500 dark:text-stone-400 font-bold block">سکه تمام امامی</span>
+                    <span class="text-base sm:text-xl font-black text-amber-600 dark:text-amber-400 font-mono block tabular-nums" dir="ltr">
+                        {{ $rates['coin_emami'] > 0 ? number_format($rates['coin_emami']) : '---' }}
+                    </span>
+                    <span class="text-[10px] text-stone-400">تومان</span>
+                </div>
+                <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-1 text-right">
+                    <span class="text-[11px] text-stone-500 dark:text-stone-400 font-bold block">انس جهانی طلا</span>
+                    <span class="text-base sm:text-xl font-black text-stone-800 dark:text-stone-200 font-mono block tabular-nums" dir="ltr">
+                        {{ $rates['ons'] > 0 ? '$ ' . number_format($rates['ons'], 1) : '---' }}
+                    </span>
+                    <span class="text-[10px] text-stone-400">دلار</span>
+                </div>
             </div>
-
-            {{-- مثقال ۱۷ عیار --}}
-            <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-1 text-right">
-                <span class="text-[11px] text-stone-500 dark:text-stone-400 font-bold block">مظنه مثقال ۱۷</span>
-                <span class="text-base sm:text-xl font-black text-stone-800 dark:text-stone-200 font-mono block tabular-nums" dir="ltr">
-                    {{ !empty($rates['mesghal']) && $rates['mesghal'] > 0 ? number_format($rates['mesghal']) : '۲۰,۱۴۰,۰۰۰' }}
-                </span>
-                <span class="text-[10px] text-stone-400">تومان</span>
-            </div>
-
-            {{-- سکه امامی --}}
-            <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-1 text-right">
-                <span class="text-[11px] text-stone-500 dark:text-stone-400 font-bold block">سکه تمام امامی</span>
-                <span class="text-base sm:text-xl font-black text-amber-600 dark:text-amber-400 font-mono block tabular-nums" dir="ltr">
-                    {{ !empty($rates['coin_emami']) && $rates['coin_emami'] > 0 ? number_format($rates['coin_emami']) : '۵۲,۸۰۰,۰۰۰' }}
-                </span>
-                <span class="text-[10px] text-stone-400">تومان</span>
-            </div>
-
-            {{-- انس طلا --}}
-            <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-1 text-right">
-                <span class="text-[11px] text-stone-500 dark:text-stone-400 font-bold block">انس جهانی طلا</span>
-                <span class="text-base sm:text-xl font-black text-stone-800 dark:text-stone-200 font-mono block tabular-nums" dir="ltr">
-                    {{ !empty($rates['ons']) && $rates['ons'] > 0 ? '$ ' . number_format($rates['ons'], 1) : '$ ۲,۷۳۵.۵' }}
-                </span>
-                <span class="text-[10px] text-stone-400">دلار</span>
-            </div>
-        </div>
+        @else
+            @include('partials.rate-gate-notice', [
+                'note' => 'نمایش نرخ‌های لحظه‌ای بازار طلا و سکه در ' . $info['name'] . ' ویژه کاربران عضو سامانه طلالایو است.'
+            ])
+        @endif
     </div>
 
     {{-- بخش ۲: بلوک نرخ اتحادیه طلا و جواهر شهر (فقط در صورت وجود محتوای اختصاصی) --}}

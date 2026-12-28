@@ -30,10 +30,6 @@ class SitemapController extends Controller
                 'loc' => 'https://talalive.ir/sitemap-cities.xml',
                 'lastmod' => $this->getViewLastMod('pages.cities.hub'),
             ],
-            [
-                'loc' => 'https://talalive.ir/sitemap-shops.xml',
-                'lastmod' => $this->getShopsLastMod(),
-            ],
         ];
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
@@ -104,40 +100,11 @@ class SitemapController extends Controller
     }
 
     /**
-     * نقشه گالری‌های طلا فعال و معتبر
+     * غیرفعال‌سازی انتشار فهرست نام کاربری گالری‌ها برای جلوگیری از استخراج نرخ‌ها
      */
     public function shops(): Response
     {
-        try {
-            $activeUsers = User::query()
-                ->where('is_approved', true)
-                ->where(function ($q) {
-                    $q->whereNull('expires_at')
-                      ->orWhere('expires_at', '>', now());
-                })
-                ->where(function ($q) {
-                    $q->whereHas('productSlides')
-                      ->orWhereHas('displaySetting', function ($sq) {
-                          $sq->whereNotNull('shop_name')->where('shop_name', '!=', '');
-                      });
-                })
-                ->select(['username', 'updated_at'])
-                ->limit(500)
-                ->get();
-        } catch (\Throwable $e) {
-            $activeUsers = collect();
-        }
-
-        $urls = [];
-        foreach ($activeUsers as $user) {
-            $lastmod = $user->updated_at ? Carbon::parse($user->updated_at)->toDateString() : date('Y-m-d');
-            $urls[] = [
-                'url' => "https://talalive.ir/{$user->username}",
-                'lastmod' => $lastmod,
-            ];
-        }
-
-        return $this->renderUrlset($urls);
+        return $this->renderUrlset([]);
     }
 
     /**
@@ -190,9 +157,6 @@ class SitemapController extends Controller
             ['url' => 'https://talalive.ir/contact', 'lastmod' => $this->getViewLastMod('pages.contact')],
             ['url' => 'https://talalive.ir/terms', 'lastmod' => $this->getViewLastMod('pages.terms')],
             ['url' => 'https://talalive.ir/privacy', 'lastmod' => $this->getViewLastMod('pages.privacy')],
-            ['url' => 'https://talalive.ir/demo', 'lastmod' => $this->getViewLastMod('pages.demo')],
-            ['url' => 'https://talalive.ir/widget', 'lastmod' => $this->getViewLastMod('pages.widget')],
-            ['url' => 'https://talalive.ir/api-docs', 'lastmod' => $this->getViewLastMod('pages.api-docs')],
             ['url' => 'https://talalive.ir/app', 'lastmod' => $this->getViewLastMod('pages.app')],
         ];
     }

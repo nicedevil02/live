@@ -268,15 +268,11 @@ Route::get('/guides/{slug}', [PublicPageController::class, 'guideShow'])->name('
 Route::get('/cities', [PublicPageController::class, 'citiesIndex'])->name('public.cities.index');
 Route::get('/cities/{city}', [PublicPageController::class, 'cityHub'])->name('public.cities.hub');
 
-// پیش‌نمایش آنلاین و دموی زنده تابلوی طلافروشی بدون نیاز به ثبت‌نام
-Route::get('/demo', [PublicPageController::class, 'demo'])->name('public.demo');
-
-// ویجت امبدشدنی نرخ طلا برای وب‌سایت‌ها و وبلاگ‌ها
-Route::get('/widget', [PublicPageController::class, 'widgetGuide'])->name('public.widget');
-Route::get('/widget/embed', [PublicPageController::class, 'widgetEmbed'])->name('public.widget.embed');
-
-// مستندات وب‌سرویس عمومی و API نرخ لحظه‌ای طلا
-Route::get('/api-docs', [PublicPageController::class, 'apiDocs'])->name('public.api-docs');
+// مسیرهای عمومی نمایش رایگان نرخ‌ها مسدود و به ثبت‌نام/تعرفه‌ها هدایت می‌شوند
+Route::redirect('/demo', '/admin/register', 301);
+Route::redirect('/widget', '/pricing', 301);
+Route::get('/widget/embed', [PublicPageController::class, 'widgetEmbed'])->middleware('noindex');
+Route::redirect('/api-docs', '/pricing', 301);
 
 // صفحه فرود اپلیکیشن موبایل و تلویزیون هوشمند طلالایو
 Route::get('/app', [PublicPageController::class, 'appLanding'])->name('public.app');

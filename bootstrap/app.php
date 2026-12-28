@@ -22,6 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\SecurityHeadersMiddleware::class);
         $middleware->web(\App\Http\Middleware\FetchMarketDataMiddleware::class);
 
+        $middleware->encryptCookies(except: [
+            'display_token',
+        ]);
+
         $middleware->validateCsrfTokens(except: [
             'admin/logout',
             'payment/callback/*',

@@ -76,11 +76,15 @@
             قیمت‌گذاری طلای دست دوم فرآیند تعیین بهای وزنی مصنوعات کارکرده یا مستعمل بر مبنای نرخ خام طلای ۱۸ عیار روز پس از اعمال کسر افت، ناخالصی نگین و عیارسنجی کارگاهی است.
         </p>
         <div class="pt-2">
-            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl tl-neu-inset text-xs text-stone-600 dark:text-stone-300">
-                <span>نرخ مبنای طلای ۱۸ عیار در تابلو:</span>
-                <strong class="text-amber-700 dark:text-amber-400 tabular-nums font-black">{{ number_format($rates['gold18']) }} تومان</strong>
-                <span class="text-stone-400 text-[11px]">(بروزرسانی: {{ $lastUpdated }})</span>
-            </span>
+            @if(!empty($hasRealRates))
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl tl-neu-inset text-xs text-stone-600 dark:text-stone-300">
+                    <span>نرخ مبنای طلای ۱۸ عیار در تابلو:</span>
+                    <strong class="text-amber-700 dark:text-amber-400 tabular-nums font-black">{{ number_format($rates['gold18']) }} تومان</strong>
+                    <span class="text-stone-400 text-[11px]">(بروزرسانی: {{ $lastUpdated }})</span>
+                </span>
+            @else
+                @include('partials.rate-gate-notice', ['compact' => true])
+            @endif
         </div>
     </div>
 
@@ -92,7 +96,7 @@
         discountType: 'fixed', // 'fixed' (تومان زیر تابلو) or 'percent' (درصد کسر متفرقه)
         fixedDiscountPerGram: 35000,
         percentDiscount: 1.5,
-        ratePerGram: {{ $rates['gold18'] > 0 ? $rates['gold18'] : 4500000 }},
+        ratePerGram: {{ !empty($hasRealRates) && $rates['gold18'] > 0 ? $rates['gold18'] : "''" }},
 
         get netKarat750Weight() {
             const gw = parseFloat(this.grossWeight) || 0;
@@ -164,7 +168,7 @@
             {{-- قیمت هر گرم طلای ۱۸ عیار روز --}}
             <div class="space-y-2">
                 <label for="second-hand-rate" class="block text-xs font-bold text-stone-700 dark:text-stone-300">نرخ تابلوی هر گرم طلای ۱۸ عیار (تومان):</label>
-                <input id="second-hand-rate" type="number" step="1000" min="10000" x-model.number="ratePerGram" class="w-full min-h-11 px-4 py-2.5 rounded-2xl tl-neu-inset text-stone-900 dark:text-white font-bold text-base focus:outline-none focus:ring-2 focus:ring-amber-500/40 transition-all tabular-nums">
+                <input id="second-hand-rate" type="number" step="1000" min="10000" x-model.number="ratePerGram" placeholder="نرخ هر گرم ۱۸ عیار" class="w-full min-h-11 px-4 py-2.5 rounded-2xl tl-neu-inset text-stone-900 dark:text-white font-bold text-base focus:outline-none focus:ring-2 focus:ring-amber-500/40 transition-all tabular-nums">
             </div>
 
             {{-- مدل حاشیه کسر خرید متفرقه با ترک کوپرتینویی --}}

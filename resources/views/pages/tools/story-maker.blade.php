@@ -95,20 +95,21 @@
 
 @section('content')
 @php
-    $g18 = (float) ($rates['gold18'] ?? 0);
-    $buyGold = $g18 > 0 ? round($g18 * 740 / 750) : 0;
+    $hasLive = !empty($hasRealRates);
+    $g18 = $hasLive ? (float) ($rates['gold18'] ?? 0) : 0.0;
+    $buyGold = ($hasLive && $g18 > 0) ? round($g18 * 740 / 750) : 0.0;
     $initialStoryItems = [
         ['key' => 'gold18', 'label' => 'طلای ۱۸ عیار (گرم)', 'unit' => 'تومان', 'value' => $g18, 'enabled' => true],
         ['key' => 'buy_gold', 'label' => 'گرم خرید ۱۸ عیار', 'unit' => 'تومان', 'value' => $buyGold, 'enabled' => true],
-        ['key' => 'gold24', 'label' => 'طلای ۲۴ عیار (گرم)', 'unit' => 'تومان', 'value' => (float) ($rates['gold24'] ?? 0), 'enabled' => false],
-        ['key' => 'mesghal', 'label' => 'مظنه مثقال ۱۷ عیار', 'unit' => 'تومان', 'value' => (float) ($rates['mesghal'] ?? 0), 'enabled' => true],
-        ['key' => 'coin_emami', 'label' => 'سکه تمام امامی', 'unit' => 'تومان', 'value' => (float) ($rates['coin_emami'] ?? 0), 'enabled' => true],
-        ['key' => 'coin_bahar', 'label' => 'سکه بهار آزادی', 'unit' => 'تومان', 'value' => (float) ($rates['coin_bahar'] ?? 0), 'enabled' => false],
-        ['key' => 'coin_nim', 'label' => 'نیم سکه', 'unit' => 'تومان', 'value' => (float) ($rates['coin_nim'] ?? 0), 'enabled' => true],
-        ['key' => 'coin_rob', 'label' => 'ربع سکه', 'unit' => 'تومان', 'value' => (float) ($rates['coin_rob'] ?? 0), 'enabled' => true],
-        ['key' => 'coin_gerami', 'label' => 'سکه گرمی', 'unit' => 'تومان', 'value' => (float) ($rates['coin_gerami'] ?? 0), 'enabled' => false],
-        ['key' => 'ons', 'label' => 'انس جهانی طلا', 'unit' => 'دلار', 'value' => (float) ($rates['ons'] ?? 0), 'enabled' => true],
-        ['key' => 'usdt', 'label' => 'تتر (دلار دیجیتال)', 'unit' => 'تومان', 'value' => (float) ($rates['usdt'] ?? 0), 'enabled' => true],
+        ['key' => 'gold24', 'label' => 'طلای ۲۴ عیار (گرم)', 'unit' => 'تومان', 'value' => $hasLive ? (float) ($rates['gold24'] ?? 0) : 0.0, 'enabled' => false],
+        ['key' => 'mesghal', 'label' => 'مظنه مثقال ۱۷ عیار', 'unit' => 'تومان', 'value' => $hasLive ? (float) ($rates['mesghal'] ?? 0) : 0.0, 'enabled' => true],
+        ['key' => 'coin_emami', 'label' => 'سکه تمام امامی', 'unit' => 'تومان', 'value' => $hasLive ? (float) ($rates['coin_emami'] ?? 0) : 0.0, 'enabled' => true],
+        ['key' => 'coin_bahar', 'label' => 'سکه بهار آزادی', 'unit' => 'تومان', 'value' => $hasLive ? (float) ($rates['coin_bahar'] ?? 0) : 0.0, 'enabled' => false],
+        ['key' => 'coin_nim', 'label' => 'نیم سکه', 'unit' => 'تومان', 'value' => $hasLive ? (float) ($rates['coin_nim'] ?? 0) : 0.0, 'enabled' => true],
+        ['key' => 'coin_rob', 'label' => 'ربع سکه', 'unit' => 'تومان', 'value' => $hasLive ? (float) ($rates['coin_rob'] ?? 0) : 0.0, 'enabled' => true],
+        ['key' => 'coin_gerami', 'label' => 'سکه گرمی', 'unit' => 'تومان', 'value' => $hasLive ? (float) ($rates['coin_gerami'] ?? 0) : 0.0, 'enabled' => false],
+        ['key' => 'ons', 'label' => 'انس جهانی طلا', 'unit' => 'دلار', 'value' => $hasLive ? (float) ($rates['ons'] ?? 0) : 0.0, 'enabled' => true],
+        ['key' => 'usdt', 'label' => 'تتر (دلار دیجیتال)', 'unit' => 'تومان', 'value' => $hasLive ? (float) ($rates['usdt'] ?? 0) : 0.0, 'enabled' => true],
     ];
 @endphp
 
@@ -252,10 +253,14 @@
             <div class="tl-neu-card rounded-3xl p-5 sm:p-6 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="text-base font-bold text-stone-900 dark:text-stone-50">۳. نرخ‌های نمایشی (تا ۸ ردیف هم‌زمان)</h2>
-                    <button type="button" @click="resetLiveRates()"
-                            class="text-xs font-bold text-amber-800 dark:text-amber-400 hover:underline cursor-pointer">
-                        بازنشانی به نرخ زنده بازار
-                    </button>
+                    @if($hasLive)
+                        <button type="button" @click="resetLiveRates()"
+                                class="text-xs font-bold text-amber-800 dark:text-amber-400 hover:underline cursor-pointer">
+                            بازنشانی به نرخ زنده بازار
+                        </button>
+                    @else
+                        @include('partials.rate-gate-notice', ['compact' => true])
+                    @endif
                 </div>
 
                 <div class="space-y-2.5">
@@ -271,7 +276,8 @@
                             </label>
                             <div class="flex items-center gap-1.5 shrink-0" dir="ltr">
                                 <input type="number" step="any" min="0"
-                                       :value="item.value"
+                                       :value="item.value > 0 ? item.value : ''"
+                                       placeholder="وارد کنید"
                                        @input="updateItemValue(idx, $event.target.value)"
                                        :aria-label="'نرخ ' + item.label"
                                        class="w-32 min-h-9 px-2.5 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs font-mono font-bold text-stone-900 dark:text-white text-right focus:outline-none focus:border-amber-600">
@@ -287,7 +293,7 @@
         </div>
 
         {{-- ستون پیش‌نمایش زنده و دانلود (۵ ستون) --}}
-        <div class="lg:col-span-5 lg:sticky lg:top-32 space-y-4">
+        <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
             <div class="tl-glass-deck rounded-3xl p-4 sm:p-5 space-y-4">
                 <div class="flex items-center justify-between text-xs font-bold text-stone-700 dark:text-stone-300">
                     <span>پیش‌نمایش زنده خروجی</span>
@@ -331,8 +337,8 @@
                         <span>تست ۱۴ روزه رایگان</span>
                         @include('partials.ui-icon', ['name' => 'arrow-left', 'class' => 'w-3.5 h-3.5'])
                     </a>
-                    <a href="{{ route('public.demo') }}" class="min-h-11 px-4 py-2 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">
-                        دموی زنده
+                    <a href="{{ route('display.tv') }}" class="min-h-11 px-4 py-2 rounded-xl tl-neu-btn text-stone-900 dark:text-stone-100 text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">
+                        اتصال تلویزیون
                     </a>
                 </div>
             </div>
@@ -382,7 +388,7 @@
                 ['title' => 'ماشین حساب جامع طلا و سکه', 'desc' => 'مجموعه کامل محاسبه‌گرهای فاکتور، اجرت، حباب سکه و آبشده.', 'url' => route('public.gold-calculator')],
                 ['title' => 'سیستم و دستگاه اعلام نرخ طلا و ارز', 'desc' => 'نمایش زنده نرخ‌ها روی تلویزیون مغازه بدون خرید باکس اختصاصی.', 'url' => route('public.gold-rate-display-system')],
                 ['title' => 'محاسبه آنلاین حباب انواع سکه', 'desc' => 'ارزش ذاتی و حباب سکه امامی، بهار آزادی، نیم، ربع و گرمی.', 'url' => route('public.tools.coin-bubble')],
-                ['title' => 'ویجت رایگان قیمت طلا برای سایت', 'desc' => 'درج تابلوی زنده نرخ طلا در وب‌سایت فروشگاهی و خبری.', 'url' => route('public.widget')],
+                ['title' => 'ماشین‌حساب محاسبه اجرت ساخت طلا', 'desc' => 'محاسبه درصدی و تومانی اجرت ساخت به همراه جدول درصد اجرت انواع مصنوعات.', 'url' => route('public.tools.wage-calculator')],
             ]
         ])
     </div>

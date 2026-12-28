@@ -314,7 +314,7 @@
                     if (!root) return;
 
                     root.innerHTML =
-                        '<div id="paired-quick-bar" class="relative z-40 mt-[108px] sm:mt-[114px] bg-stone-100 dark:bg-stone-900 border-b border-amber-500/30 text-stone-900 dark:text-stone-100 px-4 py-2.5 transition-colors" dir="rtl">' +
+                        '<div id="paired-quick-bar" class="relative z-40 mt-[72px] sm:mt-[82px] bg-stone-100 dark:bg-stone-900 border-b border-amber-500/30 text-stone-900 dark:text-stone-100 px-4 py-2.5 transition-colors" dir="rtl">' +
                             '<div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">' +
                                 '<div class="flex items-center gap-2.5 font-semibold">' +
                                     '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>' +
@@ -366,11 +366,6 @@
 
     <div class="tl-wc-home">
         @php
-            $hasReal = !empty($hasRealRates);
-            $g18 = (float) ($rates['gold18'] ?? 0);
-            $sp = $goldSparkline ?? ['available' => false, 'hasDelta' => false];
-            $spDir = $sp['deltaDir'] ?? 'flat';
-            $spColorClass = $spDir === 'up' ? 'tl-wc-emerald' : ($spDir === 'down' ? 'tl-wc-rose' : 'tl-wc-muted');
             $velaSlots = [
                 ['word' => 'نرخ لحظه‌ای', 'icon' => asset('images/hero-icons/icon-coin.webp'), 'tint' => 'var(--vela-tint-0)'],
                 ['word' => 'ویترین عکس', 'icon' => asset('images/hero-icons/icon-ring.webp'), 'tint' => 'var(--vela-tint-1)'],
@@ -392,7 +387,7 @@
                 <div class="tl-vela-grain" aria-hidden="true"></div>
 
                 {{-- محتوای اصلی هیرو (با فاصله بالا برای هدر یکپارچه و شفاف) --}}
-                <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[126px] sm:pt-[142px] lg:pt-[152px] pb-20 sm:pb-24 lg:pb-24 flex-1 flex flex-col justify-between gap-10">
+                <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[96px] sm:pt-[110px] lg:pt-[118px] pb-20 sm:pb-24 lg:pb-24 flex-1 flex flex-col justify-between gap-10">
                     <div class="space-y-6 sm:space-y-8 my-auto">
                         <div class="space-y-1 text-right">
                             <span class="block text-sm sm:text-base font-semibold tl-vela-secondary mb-3">
@@ -443,9 +438,9 @@
                                         @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4 tl-vela-btn-icon'])
                                         <span>راه‌اندازی روی تلویزیون (/tv)</span>
                                     </a>
-                                    <a href="{{ url('/demo') }}"
+                                    <a href="{{ route('public.pricing') }}"
                                        class="min-h-11 px-5 py-2 tl-vela-btn-outline text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
-                                        <span>مشاهده دموی زنده</span>
+                                        <span>تعرفه‌ها و پلن‌ها</span>
                                     </a>
                                 </div>
                             </div>
@@ -493,19 +488,8 @@
                     </div>
 
                     <div class="col-span-2 sm:col-span-1 lg:col-span-3 text-right space-y-1">
-                        <div class="flex items-baseline gap-2 flex-wrap">
-                            <span class="text-3xl sm:text-4xl font-bold tl-vela-ink tabular-nums tracking-tight" dir="ltr">
-                                {{ $g18 > 0 ? number_format($g18) : '---' }}
-                            </span>
-                            @if(!empty($sp['available']) && !empty($sp['hasDelta']))
-                                <span class="text-xs font-bold tabular-nums {{ $spColorClass }}" dir="ltr">
-                                    {{ $spDir === 'up' ? '▲' : ($spDir === 'down' ? '▼' : '·') }} {{ number_format(abs((float) $sp['deltaPercent']), 2) }}%
-                                </span>
-                            @endif
-                        </div>
-                        <div class="text-xs sm:text-sm tl-vela-secondary">
-                            طلای ۱۸ عیار (تومان)@if(!empty($sp['available']) && !empty($sp['periodLabel'])) · {{ $sp['periodLabel'] }}@endif
-                        </div>
+                        <div class="text-3xl sm:text-4xl font-bold tl-vela-ink tabular-nums tracking-tight">تا ۲ نمایشگر</div>
+                        <div class="text-xs sm:text-sm tl-vela-secondary">اتصال هم‌زمان با هر اشتراک</div>
                     </div>
 
                     <div class="col-span-1 lg:col-span-2 text-right space-y-1">
