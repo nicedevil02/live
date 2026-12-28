@@ -117,7 +117,7 @@
                         ['r' => 'admin.api.index', 'l' => 'وب‌سرویس (API)', 'i' => 'code'],
                         ['r' => 'admin.transactions.index', 'l' => 'تراکنش‌ها و مالی', 'i' => 'wallet', 'super_only' => true],
                         ['r' => 'admin.users.index', 'l' => 'مدیریت کاربران', 'i' => 'users', 'super_only' => true],
-                        ['r' => 'admin.sms-status', 'l' => 'درگاه پیامک (SMS.ir)', 'i' => 'message-square', 'super_only' => true],
+                        ['r' => 'admin.sms-status', 'l' => 'درگاه پیامک (IPPanel)', 'i' => 'message-square', 'super_only' => true],
                         ['r' => 'admin.notifications', 'l' => 'ربات بله و تلگرام', 'i' => 'send', 'super_only' => true],
                         ['r' => 'admin.sources', 'l' => 'منابع دریافت API', 'i' => 'rss', 'super_only' => true],
                         ['r' => 'admin.api.admin', 'l' => 'مدیریت وب‌سرویس', 'i' => 'key', 'super_only' => true],

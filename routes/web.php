@@ -86,8 +86,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
             abort(403, 'دسترسی غیرمجاز');
         }
         try {
-            cache()->forget('smsir_default_line');
-            cache()->forget('smsir_default_template_id');
+            cache()->forget('ippanel_credit_mine');
             \Illuminate\Support\Facades\Artisan::call('cache:clear');
             \Illuminate\Support\Facades\Artisan::call('config:clear');
             \Illuminate\Support\Facades\Artisan::call('route:clear');
@@ -96,7 +95,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
                 <h3 style='color: #34d399; margin-top: 0;'>✅ تمامی کش‌های سیستم با موفقیت پاک شدند:</h3>
                 <ul style='color: #f8fafc; font-size: 14px; line-height: 1.8;'>
                     <li>کش عمومی برنامه (Cache) پاک شد.</li>
-                    <li>کش خطوط و قالب‌های پیامکی SMS.ir بازنشانی شد.</li>
+                    <li>کش اعتبار درگاه پیامک IPPanel Edge بازنشانی شد.</li>
                     <li>تنظیمات پیکربندی (Config) پاک شد.</li>
                     <li>مسیرها و روت‌های کش شده (Routes) پاک شد.</li>
                     <li>تمپلیت‌های کامپایل شده (Views) پاک شد.</li>
