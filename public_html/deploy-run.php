@@ -109,6 +109,7 @@ $criticalSyncFiles = [
     'config/api_access.php',
     'config/analytics.php',
     'config/session.php',
+    'config/logging.php',
     'app/Console/Commands/PruneAnalytics.php',
     'app/Console/Commands/FetchBingWallpaper.php',
     'app/Console/Commands/AuditSeoRoutes.php',
@@ -828,13 +829,41 @@ if (file_exists("$targetDir/vendor/autoload.php") && file_exists("$targetDir/boo
     }
 }
 
-// 11. Read recent Laravel log errors if any
+// 11. Read tail of newest Laravel log (max 64 KB) without loading full file into RAM
 $recentErrors = [];
+$activeLogMeta = ['file' => null, 'size_bytes' => 0];
+$dailyLogs = @glob("$targetDir/storage/logs/laravel-*.log") ?: [];
 $logPath = "$targetDir/storage/logs/laravel.log";
-if (file_exists($logPath)) {
-    $lines = @file($logPath);
-    if (!empty($lines)) {
-        $recentErrors = array_slice($lines, -120);
+if (!empty($dailyLogs)) {
+    usort($dailyLogs, function ($a, $b) {
+        return (@filemtime($b) ?: 0) <=> (@filemtime($a) ?: 0);
+    });
+    $logPath = $dailyLogs[0];
+}
+if (is_file($logPath) && is_readable($logPath)) {
+    $fp = @fopen($logPath, 'rb');
+    if ($fp !== false) {
+        $stat = @fstat($fp);
+        $fileSize = isset($stat['size']) ? (int) $stat['size'] : 0;
+        $activeLogMeta = ['file' => basename($logPath), 'size_bytes' => $fileSize];
+        $maxBytes = 65536;
+        $offset = max(0, $fileSize - $maxBytes);
+        if ($offset > 0) {
+            @fseek($fp, $offset, SEEK_SET);
+        }
+        $chunk = (string) @stream_get_contents($fp);
+        @fclose($fp);
+        if ($offset > 0) {
+            $firstNewline = strpos($chunk, "\n");
+            if ($firstNewline !== false) {
+                $chunk = substr($chunk, $firstNewline + 1);
+            }
+        }
+        $lines = preg_split('/\r\n|\n|\r/', $chunk);
+        if (is_array($lines)) {
+            $lines = array_values(array_filter($lines, fn($l) => $l !== ''));
+            $recentErrors = array_slice($lines, -120);
+        }
     }
 }
 
@@ -856,6 +885,7 @@ echo json_encode([
         'apk_status' => $apkStatus,
     ],
     'log' => $log,
+    'active_log' => $activeLogMeta,
     'recent_log_tail' => array_map('trim', $recentErrors),
     'git' => $gitOutput ? trim($gitOutput) : 'Synchronized from master repository',
     'timestamp' => date('Y-m-d H:i:s T')

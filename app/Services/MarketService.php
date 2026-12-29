@@ -172,7 +172,7 @@ class MarketService
 
             return true;
         } catch (\Exception $e) {
-            \Log::warning('Fetch from Bale Primary (talaliveir) failed: ' . $e->getMessage());
+            $this->logFetchErrorThrottled('bale_primary', 'Fetch from Bale Primary (talaliveir) failed: ' . $e->getMessage());
             if ($config) {
                 $config->update([
                     'last_status' => 'error',
@@ -285,7 +285,7 @@ class MarketService
 
         // بررسی اینکه آیا حداقل یکی از نرخ‌های پایه طلا (مثقال یا طلای ۱۸) استخراج شده است یا خیر
         if (!isset($rates['mesghal17']) && !isset($rates['raw_gold18'])) {
-            \Log::warning('MarketService: Bale primary content parsed without core gold rates (mesghal/gold18).');
+            $this->logFetchErrorThrottled('bale_primary_parse', 'MarketService: Bale primary content parsed without core gold rates (mesghal/gold18).');
             return [];
         }
 
@@ -456,7 +456,7 @@ class MarketService
 
             return empty($rates) ? null : $rates;
         } catch (\Exception $e) {
-            \Log::error('Bale fallback fetch failed: ' . $e->getMessage());
+            $this->logFetchErrorThrottled('bale_backup', 'Bale fallback fetch failed: ' . $e->getMessage());
             $baleConfig = $config ?? ApiSourceConfig::where('key', 'bale_backup')->first();
             if ($baleConfig) {
                 $baleConfig->update([
@@ -619,7 +619,7 @@ class MarketService
                 }
             } catch (\Throwable $nobiEx) {}
 
-            \Log::warning('USDT fetch failed: ' . $e->getMessage());
+            $this->logFetchErrorThrottled('usdt', 'USDT fetch failed: ' . $e->getMessage());
             if ($usdtConfig) {
                 $usdtConfig->update([
                     'last_status' => 'error',
@@ -962,5 +962,37 @@ class MarketService
         $config->update([
             'last_logs' => $logs
         ]);
+    }
+
+    /**
+     * ثبت کنترل‌شده خطاهای دریافت نرخ تا در صورت اختلال موقت شبکه فایل لاگ باد نکند
+     */
+    protected function logFetchErrorThrottled(string $channelKey, string $message, int $cooldownSeconds = 300): void
+    {
+        try {
+            $bucket = 'other';
+            if (preg_match('/cURL error (\d+)/i', $message, $m)) {
+                $bucket = 'curl_' . $m[1];
+            } elseif (str_contains($message, 'without core gold rates')) {
+                $bucket = 'parse_empty';
+            }
+
+            $windowKey = "market_err_log_{$channelKey}_{$bucket}";
+            $countKey = "market_err_suppressed_{$channelKey}_{$bucket}";
+
+            if (Cache::add($windowKey, now()->timestamp, $cooldownSeconds)) {
+                $suppressed = (int) Cache::pull($countKey, 0);
+                $suffix = $suppressed > 0
+                    ? " ({$suppressed} مورد مشابه در بازه قبلی فشرده‌سازی شد)"
+                    : '';
+                \Log::warning($message . $suffix);
+                return;
+            }
+
+            $currentCount = (int) Cache::get($countKey, 0);
+            Cache::put($countKey, $currentCount + 1, $cooldownSeconds * 2);
+        } catch (\Throwable $e) {
+            // نادیده گرفتن خطای کش در مسیر لاگ تا دریافت نرخ متوقف نشود
+        }
     }
 }
