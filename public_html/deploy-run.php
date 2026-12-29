@@ -262,6 +262,7 @@ $criticalSyncFiles = [
     'database/migrations/2026_12_28_000002_create_tv_connect_links_table.php',
     'database/migrations/2026_12_29_000001_create_analytics_tables.php',
     'database/migrations/2026_12_29_000002_set_default_clarity_project_id.php',
+    'database/migrations/2026_12_29_000003_seed_tala3680_annual_coupon.php',
     'public_html/uploads/receipts/.htaccess',
     'app/Models/DisplayItem.php',
     'public_html/vendor/sortable.min.js',
