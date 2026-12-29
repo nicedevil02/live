@@ -5,19 +5,141 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\AuditLog;
+use App\Services\SmsService;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
 class UserController extends Controller
 {
     /**
+     * دسته‌بندی کاربران بر اساس وضعیت واقعی اشتراک فعال
+     *
+     * @return array<string, array{users: \Illuminate\Support\Collection, phones: array<int, string>}>
+     */
+    private function buildPhoneGroups(\Illuminate\Support\Collection $users): array
+    {
+        $nonSuper = $users->filter(fn (User $u) => !$u->is_super_admin);
+
+        $isActiveSub = fn (User $u): bool => $u->isSubscribed() && !$u->isExpired();
+
+        $buckets = [
+            'no_active_sub' => $nonSuper->reject($isActiveSub)->values(),
+            'expired'       => $nonSuper->filter(fn (User $u) => $u->isExpired())->values(),
+            'trial'         => $nonSuper->filter(fn (User $u) => $u->isTrial() && !$u->isExpired())->values(),
+            'active_sub'    => $nonSuper->filter($isActiveSub)->values(),
+        ];
+
+        $result = [];
+        foreach ($buckets as $key => $list) {
+            $phones = [];
+            foreach ($list as $u) {
+                $raw = trim((string) ($u->phone ?? ''));
+                if ($raw === '') {
+                    continue;
+                }
+                $norm = SmsService::normalizeMobile($raw);
+                if (preg_match('/^09\d{9}$/', $norm) && !in_array($norm, $phones, true)) {
+                    $phones[] = $norm;
+                }
+            }
+            $result[$key] = [
+                'users'  => $list,
+                'phones' => $phones,
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
      * نمایش لیست کاربران
      */
     public function index()
     {
         // نمایش تمام طلافروشان به جز خود سوپرادمین
-        $users = User::where('id', '!=', auth()->id())->latest()->get();
-        return view('admin.users.index', compact('users'));
+        $users = User::with('payments:id,user_id,status')
+            ->where('id', '!=', auth()->id())
+            ->latest()
+            ->get();
+
+        $phoneGroups = $this->buildPhoneGroups($users);
+
+        return view('admin.users.index', compact('users', 'phoneGroups'));
+    }
+
+    /**
+     * دانلود فهرست شماره‌های موبایل کاربران بر اساس وضعیت اشتراک (مخصوص سوپرادمین)
+     */
+    public function exportPhones(Request $request)
+    {
+        $group = (string) $request->query('group', 'no_active_sub');
+        $format = strtolower((string) $request->query('format', 'txt')) === 'csv' ? 'csv' : 'txt';
+
+        $users = User::with('payments:id,user_id,status')
+            ->where('id', '!=', auth()->id())
+            ->latest()
+            ->get();
+
+        $groups = $this->buildPhoneGroups($users);
+        if (!isset($groups[$group])) {
+            $group = 'no_active_sub';
+        }
+
+        $selected = $groups[$group];
+        $filename = "talalive-users-{$group}-" . now()->format('Y-m-d') . ".{$format}";
+
+        if ($format === 'txt') {
+            $content = implode("\n", $selected['phones']) . ($selected['phones'] ? "\n" : '');
+            return response($content, 200, [
+                'Content-Type'        => 'text/plain; charset=utf-8',
+                'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+                'Cache-Control'       => 'no-store, no-cache, must-revalidate, max-age=0',
+                'X-Robots-Tag'        => 'noindex, nofollow',
+            ]);
+        }
+
+        $safeCell = function (?string $val): string {
+            $s = (string) ($val ?? '');
+            if ($s !== '' && in_array($s[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                $s = "'" . $s;
+            }
+            return '"' . str_replace('"', '""', $s) . '"';
+        };
+
+        $lines = ["\xEF\xBB\xBF" . '"نام گالری","شماره موبایل","نام کاربری","وضعیت اشتراک","تاریخ انقضا"'];
+        foreach ($selected['users'] as $u) {
+            $phone = SmsService::normalizeMobile((string) ($u->phone ?? ''));
+            if (!preg_match('/^09\d{9}$/', $phone)) {
+                continue;
+            }
+            if ($u->expires_at === null) {
+                $status = 'دائمی فعال';
+                $expiry = 'نامحدود';
+            } elseif ($u->isExpired()) {
+                $status = 'منقضی‌شده';
+                $expiry = User::toJalali($u->expires_at, false);
+            } elseif ($u->isSubscribed()) {
+                $status = 'اشتراک فعال';
+                $expiry = User::toJalali($u->expires_at, false);
+            } else {
+                $status = 'تست رایگان';
+                $expiry = User::toJalali($u->expires_at, false);
+            }
+            $lines[] = implode(',', [
+                $safeCell($u->name),
+                $safeCell($phone),
+                $safeCell($u->username),
+                $safeCell($status),
+                $safeCell($expiry),
+            ]);
+        }
+
+        return response(implode("\r\n", $lines) . "\r\n", 200, [
+            'Content-Type'        => 'text/csv; charset=utf-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Cache-Control'       => 'no-store, no-cache, must-revalidate, max-age=0',
+            'X-Robots-Tag'        => 'noindex, nofollow',
+        ]);
     }
 
     /**

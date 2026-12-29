@@ -88,6 +88,68 @@
         </div>
     </div>
 
+    {{-- کارت استخراج و کپی سریع شماره‌های موبایل کاربران بر اساس وضعیت اشتراک --}}
+    @php
+        $pg = $phoneGroups ?? [];
+        $pgPayload = [
+            'no_active_sub' => $pg['no_active_sub']['phones'] ?? [],
+            'expired'       => $pg['expired']['phones'] ?? [],
+            'trial'         => $pg['trial']['phones'] ?? [],
+            'active_sub'    => $pg['active_sub']['phones'] ?? [],
+        ];
+        $pgTabs = [
+            'no_active_sub' => 'بدون اشتراک فعال (تست + منقضی)',
+            'expired'       => 'فقط منقضی‌شده',
+            'trial'         => 'فقط تست رایگان',
+            'active_sub'    => 'دارای اشتراک فعال',
+        ];
+    @endphp
+    <div x-data="{ group: 'no_active_sub', copied: false, data: @js($pgPayload), get currentPhones() { return this.data[this.group] || []; }, get text() { return this.currentPhones.join('\n'); } }"
+         class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+                <h3 class="text-sm sm:text-base font-black text-slate-800 dark:text-slate-100">لیست و خروجی شماره‌های موبایل کاربران</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    شماره‌های یکتا و استانداردشده (<span class="font-mono" dir="ltr">09...</span>) بدون سوپرادمین‌ها، آماده کپی یا خروجی اکسل/پیامک.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button"
+                        @click="navigator.clipboard?.writeText(text); copied = true; setTimeout(() => copied = false, 2000)"
+                        :disabled="currentPhones.length === 0"
+                        class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer disabled:opacity-50 whitespace-nowrap">
+                    <span x-text="copied ? 'کپی شد ✓' : ('کپی شماره‌ها (' + currentPhones.length + ')')"></span>
+                </button>
+                <a :href="'{{ route('admin.users.export-phones') }}?format=txt&group=' + group"
+                   class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                    دانلود TXT
+                </a>
+                <a :href="'{{ route('admin.users.export-phones') }}?format=csv&group=' + group"
+                   class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                    دانلود CSV (اکسل)
+                </a>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            @foreach($pgTabs as $tabKey => $tabLabel)
+                <button type="button"
+                        @click="group = '{{ $tabKey }}'; copied = false"
+                        :class="group === '{{ $tabKey }}' ? 'bg-slate-900 dark:bg-slate-100 text-amber-400 dark:text-slate-950 border-slate-900 dark:border-slate-100' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'"
+                        class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap">
+                    {{ $tabLabel }} (<span class="font-mono" x-text="(data['{{ $tabKey }}'] || []).length"></span>)
+                </button>
+            @endforeach
+        </div>
+
+        <textarea readonly
+                  rows="4"
+                  dir="ltr"
+                  x-text="text || 'شماره‌ای در این گروه یافت نشد.'"
+                  @focus="$event.target.select()"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 p-3.5 text-xs sm:text-sm font-mono text-slate-800 dark:text-amber-300 focus:outline-none focus:border-amber-500"></textarea>
+    </div>
+
     {{-- Users Table --}}
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
         <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-800">
