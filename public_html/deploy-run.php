@@ -108,6 +108,7 @@ $criticalSyncFiles = [
     'config/services.php',
     'config/api_access.php',
     'config/analytics.php',
+    'config/session.php',
     'app/Console/Commands/PruneAnalytics.php',
     'app/Console/Commands/FetchBingWallpaper.php',
     'app/Console/Commands/AuditSeoRoutes.php',

@@ -620,6 +620,16 @@
                         </div>
                     </div>
 
+                    <input type="hidden" name="remember" value="0">
+                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-stone-700 dark:text-stone-300 cursor-pointer select-none pt-1">
+                        <input type="checkbox"
+                               name="remember"
+                               value="1"
+                               checked
+                               class="w-4 h-4 rounded border-stone-300 dark:border-stone-600 text-amber-600 focus:ring-amber-500">
+                        <span>مرا در این دستگاه به خاطر بسپار (ورود طولانی‌مدت)</span>
+                    </label>
+
                     <button type="submit"
                             :disabled="isSubmittingLogin"
                             class="w-full min-h-12 rounded-xl tl-btn-bullion font-bold text-sm sm:text-base cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2 mt-2">

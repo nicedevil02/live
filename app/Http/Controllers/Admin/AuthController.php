@@ -112,7 +112,8 @@ class AuthController extends Controller
                 return back()->withInput($request->only('email'))->withErrors(['email' => 'حساب کاربری شما در انتظار تأیید است. جهت فعال‌سازی فوری با پشتیبانی فنی طلالایو تماس بگیرید: ۰۹۰۰۱۱۱۴۰۲۵']);
             }
 
-            Auth::login($user, $request->boolean('remember'));
+            $remember = $request->has('remember') ? $request->boolean('remember') : true;
+            Auth::login($user, $remember);
             $request->session()->regenerate();
 
             // اگر اشتراک منقضی شده باشد، مستقیم به صفحه تمدید هدایت شود تا امکان خرید آنلاین فراهم باشد
@@ -842,7 +843,7 @@ class AuthController extends Controller
 
         // ورود خودکار طلافروش به پنل بدون معطلی
         session()->forget('verified_register_phone');
-        Auth::login($user);
+        Auth::login($user, true);
         $request->session()->regenerate();
 
         if ($this->handlePendingPairing($user)) {
