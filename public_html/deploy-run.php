@@ -128,6 +128,7 @@ $criticalSyncFiles = [
     'app/Models/AnalyticsView.php',
     'app/Models/AnalyticsEvent.php',
     'app/Models/AnalyticsSetting.php',
+    'app/Models/SpecialOffer.php',
     'app/Http/Middleware/AdminMiddleware.php',
     'app/Http/Controllers/PublicDisplayController.php',
     'app/Http/Controllers/PublicPageController.php',
@@ -173,6 +174,8 @@ $criticalSyncFiles = [
     'resources/views/partials/tile-highlight-fx.blade.php',
     'resources/views/partials/rate-gate-notice.blade.php',
     'resources/views/partials/analytics-tracker.blade.php',
+    'resources/views/partials/special-offer-bar.blade.php',
+    'resources/views/partials/special-offer-modal.blade.php',
     'resources/views/pages/home.blade.php',
     'resources/views/pages/about.blade.php',
     'resources/views/pages/pricing.blade.php',
@@ -264,6 +267,7 @@ $criticalSyncFiles = [
     'database/migrations/2026_12_29_000002_set_default_clarity_project_id.php',
     'database/migrations/2026_12_29_000003_seed_tala3680_annual_coupon.php',
     'database/migrations/2026_12_29_000004_switch_coupon_to_nibo21.php',
+    'database/migrations/2026_12_29_000005_create_special_offers_table.php',
     'public_html/uploads/receipts/.htaccess',
     'app/Models/DisplayItem.php',
     'public_html/vendor/sortable.min.js',
@@ -784,6 +788,7 @@ if (file_exists("$targetDir/vendor/autoload.php") && file_exists("$targetDir/boo
         $tableStatus['tv_devices'] = \Illuminate\Support\Facades\Schema::hasTable('tv_devices');
         $tableStatus['tv_connect_links'] = \Illuminate\Support\Facades\Schema::hasTable('tv_connect_links');
         $tableStatus['analytics_views'] = \Illuminate\Support\Facades\Schema::hasTable('analytics_views');
+        $tableStatus['special_offers'] = \Illuminate\Support\Facades\Schema::hasTable('special_offers');
         $tableStatus['tv_sessions'] = \Illuminate\Support\Facades\Schema::hasTable('tv_sessions');
         $tableStatus['market_daily_candles'] = \Illuminate\Support\Facades\Schema::hasTable('market_daily_candles');
         $tableStatus['market_price_points'] = \Illuminate\Support\Facades\Schema::hasTable('market_price_points');

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Coupon;
 use App\Models\Payment;
+use App\Models\SpecialOffer;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Services\Payment\PaymentSettlementService;
@@ -102,6 +103,7 @@ class TransactionController extends Controller
         $plans = SubscriptionPlan::where('is_active', true)->get();
         $users = User::where('is_super_admin', false)->orderBy('name')->get();
         $coupons = Coupon::latest()->get();
+        $specialOffer = SpecialOffer::current();
 
         return view('admin.transactions.index', compact(
             'payments',
@@ -112,7 +114,8 @@ class TransactionController extends Controller
             'activeSubscribersCount',
             'plans',
             'users',
-            'coupons'
+            'coupons',
+            'specialOffer'
         ));
     }
 
@@ -283,8 +286,97 @@ class TransactionController extends Controller
     public function toggleCoupon(Coupon $coupon)
     {
         $coupon->update(['is_active' => !$coupon->is_active]);
+        SpecialOffer::flushCache();
         $status = $coupon->is_active ? 'فعال' : 'غیرفعال';
         return back()->with('success', "کد تخفیف {$coupon->code} {$status} شد.");
+    }
+
+    /**
+     * تنظیم و فعال/غیرفعال‌سازی کمپین پیشنهاد ویژه (نوار اعلان، کارت تعرفه، مودال)
+     */
+    public function updateSpecialOffer(Request $request)
+    {
+        $couponCode = strtoupper(trim((string) $request->input('coupon_code', '')));
+        $ctaUrl = trim((string) $request->input('cta_url', '/admin/subscription'));
+
+        if ($ctaUrl === '') {
+            $ctaUrl = '/admin/subscription';
+        }
+        $isSafeUrl = (str_starts_with($ctaUrl, '/') && !str_starts_with($ctaUrl, '//'))
+            || (bool) preg_match('#^https://(www\.)?talalive\.ir(/|$)#i', $ctaUrl);
+        if (!$isSafeUrl) {
+            return back()->with('error', 'لینک دکمه باید مسیر داخلی (شروع با /) یا آدرس معتبر talalive.ir باشد.');
+        }
+
+        $validated = $request->validate([
+            'badge_text'       => ['required', 'string', 'max:60'],
+            'title'            => ['required', 'string', 'max:160'],
+            'subtitle'         => ['nullable', 'string', 'max:255'],
+            'target_plan_slug' => ['nullable', 'string', 'max:40'],
+            'original_price'   => ['nullable', 'integer', 'min:0'],
+            'target_price'     => ['nullable', 'integer', 'min:0'],
+            'cta_text'         => ['required', 'string', 'max:60'],
+            'ends_at'          => ['nullable', 'date'],
+        ], [
+            'badge_text.required' => 'متن نشان تخفیف الزامی است.',
+            'title.required'      => 'عنوان پیشنهاد ویژه الزامی است.',
+            'cta_text.required'   => 'متن دکمه اقدام الزامی است.',
+        ]);
+
+        if ($couponCode !== '' && !Coupon::where('code', $couponCode)->exists()) {
+            return back()->withInput()->with('error', "کد تخفیف {$couponCode} در لیست کوپن‌ها وجود ندارد. ابتدا کد تخفیف را بسازید.");
+        }
+
+        $endsAt = null;
+        if (!empty($validated['ends_at'])) {
+            $endsAt = \Illuminate\Support\Carbon::parse($validated['ends_at'], 'Asia/Tehran');
+        }
+
+        $payload = [
+            'is_enabled'       => $request->boolean('is_enabled'),
+            'badge_text'       => trim($validated['badge_text']),
+            'title'            => trim($validated['title']),
+            'subtitle'         => isset($validated['subtitle']) && trim($validated['subtitle']) !== '' ? trim($validated['subtitle']) : null,
+            'coupon_code'      => $couponCode !== '' ? $couponCode : null,
+            'target_plan_slug' => !empty($validated['target_plan_slug']) ? trim($validated['target_plan_slug']) : '12-months',
+            'original_price'   => isset($validated['original_price']) && $validated['original_price'] !== null ? (int) $validated['original_price'] : null,
+            'target_price'     => isset($validated['target_price']) && $validated['target_price'] !== null ? (int) $validated['target_price'] : null,
+            'cta_text'         => trim($validated['cta_text']),
+            'cta_url'          => $ctaUrl,
+            'ends_at'          => $endsAt,
+            'show_bar'         => $request->boolean('show_bar'),
+            'show_pricing'     => $request->boolean('show_pricing'),
+            'show_modal'       => $request->boolean('show_modal'),
+        ];
+
+        $offer = SpecialOffer::query()->orderBy('id')->first();
+        if ($offer) {
+            $offer->update($payload);
+        } else {
+            $offer = SpecialOffer::create($payload);
+        }
+
+        SpecialOffer::flushCache();
+
+        AuditLog::create([
+            'id'          => 'offer-' . now()->timestamp . '-' . bin2hex(random_bytes(4)),
+            'actor'       => Auth::user()->name ?? 'مدیر سامانه',
+            'action'      => 'special_offer_updated',
+            'entity_type' => 'special_offer',
+            'entity_id'   => (string) $offer->id,
+            'payload'     => [
+                'is_enabled'   => $offer->is_enabled,
+                'coupon_code'  => $offer->coupon_code,
+                'ends_at'      => $offer->endsAtIso(),
+                'show_bar'     => $offer->show_bar,
+                'show_pricing' => $offer->show_pricing,
+                'show_modal'   => $offer->show_modal,
+            ],
+            'created_at'  => now(),
+        ]);
+
+        $statusLabel = $offer->is_enabled ? 'فعال' : 'غیرفعال';
+        return back()->with('success', "تنظیمات پیشنهاد ویژه ذخیره شد (وضعیت: {$statusLabel}).");
     }
 
     /**

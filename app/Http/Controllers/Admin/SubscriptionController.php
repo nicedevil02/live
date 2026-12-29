@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Coupon;
 use App\Models\Payment;
+use App\Models\SpecialOffer;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Services\AdminBotNotificationService;
@@ -201,7 +202,7 @@ class SubscriptionController extends Controller
     /**
      * نمایش پرتال مدیریت اشتراک، انتخاب پکیج و سوابق پرداخت
      */
-    public function index()
+    public function index(Request $request)
     {
         $this->ensureTablesExist();
 
@@ -230,6 +231,27 @@ class SubscriptionController extends Controller
         $isWelcomePeriod = $user->isEligibleForWelcomeOffer();
         $welcomeHoursLeft = $user->welcomeOfferHoursLeft();
 
+        $activeOffer = SpecialOffer::active();
+        $showSpecialOffer = $activeOffer && $activeOffer->show_pricing && $activeOffer->isAvailableForUser($user);
+        $activeOfferCoupon = $showSpecialOffer ? $activeOffer->normalizedCouponCode() : '';
+        $activeOfferPlanSlug = $showSpecialOffer ? ($activeOffer->target_plan_slug ?: '12-months') : '';
+        $requestedCoupon = strtoupper(trim((string) ($request->query('coupon') ?? $request->query('coupon_code') ?? '')));
+
+        $initialAutoCoupon = '';
+        $initialAutoPlanSlug = '';
+        if ($requestedCoupon !== '') {
+            $initialAutoCoupon = $requestedCoupon;
+            $initialAutoPlanSlug = $activeOfferPlanSlug !== '' && $requestedCoupon === $activeOfferCoupon
+                ? $activeOfferPlanSlug
+                : '12-months';
+        } elseif ($showSpecialOffer && $activeOfferCoupon !== '') {
+            $initialAutoCoupon = $activeOfferCoupon;
+            $initialAutoPlanSlug = $activeOfferPlanSlug;
+        } elseif ($isWelcomePeriod) {
+            $initialAutoCoupon = 'WELCOME72';
+            $initialAutoPlanSlug = '12-months';
+        }
+
         return view('admin.subscription.index', compact(
             'user',
             'plans',
@@ -241,7 +263,13 @@ class SubscriptionController extends Controller
             'onlineGatewaysEnabled',
             'bankInfo',
             'isWelcomePeriod',
-            'welcomeHoursLeft'
+            'welcomeHoursLeft',
+            'activeOffer',
+            'showSpecialOffer',
+            'activeOfferCoupon',
+            'activeOfferPlanSlug',
+            'initialAutoCoupon',
+            'initialAutoPlanSlug'
         ));
     }
 
@@ -557,7 +585,8 @@ class SubscriptionController extends Controller
         $discountAmount = 0;
         $appliedCouponCode = '';
         $couponNotice = null;
-        $requestedCoupon = trim((string) $request->query('coupon_code', ''));
+        $requestedCoupon = trim((string) ($request->query('coupon_code') ?? $request->query('coupon') ?? ''));
+        $noCoupon = $request->boolean('no_coupon');
 
         if ($isApiPlan) {
             $pricing = app(\App\Services\ApiAccessService::class)->computeApiPlanPricing(
@@ -591,6 +620,18 @@ class SubscriptionController extends Controller
                     $appliedCouponCode = (string) ($couponResult['coupon']->code ?? $requestedCoupon);
                 } else {
                     $couponNotice = $couponResult['message'] ?? 'کد تخفیف واردشده معتبر نیست.';
+                }
+            } elseif (!$noCoupon) {
+                $activeOffer = SpecialOffer::active();
+                $offerCode = ($activeOffer && $activeOffer->show_pricing) ? $activeOffer->normalizedCouponCode() : '';
+                $offerPlanSlug = $activeOffer ? ($activeOffer->target_plan_slug ?: '12-months') : '';
+                if ($offerCode !== '' && $plan->slug === $offerPlanSlug && $activeOffer->isAvailableForUser($user)) {
+                    $couponResult = $couponService->applyCoupon($offerCode, $baseAmount, $user, true);
+                    if ($couponResult['success']) {
+                        $couponDiscountAmount = (int) $couponResult['discount_amount'];
+                        $discountAmount = $couponDiscountAmount;
+                        $appliedCouponCode = (string) ($couponResult['coupon']->code ?? $offerCode);
+                    }
                 }
             }
 

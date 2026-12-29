@@ -44,6 +44,66 @@
 @endsection
 
 @section('content')
+@php
+    $pricingOffer = \App\Models\SpecialOffer::active();
+    $hasPricingOffer = $pricingOffer
+        && $pricingOffer->show_pricing
+        && ($pricingOffer->target_plan_slug ?: '12-months') === '12-months'
+        && $pricingOffer->formattedTargetPrice()
+        && $pricingOffer->isAvailableForUser(auth()->user());
+    $pricingOfferCode = $hasPricingOffer ? $pricingOffer->normalizedCouponCode() : '';
+    $pricingOfferEndsIso = $hasPricingOffer ? $pricingOffer->endsAtIso() : null;
+    $pricingOfferMonthly = $hasPricingOffer && $pricingOffer->monthlyTargetPrice(12)
+        ? \App\Models\SpecialOffer::faDigits(number_format((int) (round($pricingOffer->monthlyTargetPrice(12) / 1000) * 1000)))
+        : null;
+    $pricingAnnualCtaUrl = auth()->check()
+        ? ($hasPricingOffer && $pricingOfferCode !== '' ? route('admin.subscription.index', ['coupon' => $pricingOfferCode]) : route('admin.subscription.index'))
+        : route('admin.register');
+@endphp
+@if($hasPricingOffer)
+<script>
+    (function() {
+        function initPricingOfferHelpers() {
+            if (window.__tlOfferHelpersReady) return;
+            window.__tlOfferHelpersReady = true;
+            document.addEventListener('click', function(ev) {
+                var t = ev.target;
+                while (t && t !== document) {
+                    if (t.getAttribute && t.getAttribute('data-tl-copy')) {
+                        var code = t.getAttribute('data-tl-copy') || '';
+                        var lbl = t.querySelector('[data-tl-copy-label]');
+                        var orig = lbl ? lbl.textContent : '';
+                        var done = function() { if (!lbl) return; lbl.textContent = 'کپی شد'; setTimeout(function() { lbl.textContent = orig; }, 1800); };
+                        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(code).then(done).catch(done); } else { done(); }
+                        return;
+                    }
+                    t = t.parentNode;
+                }
+            });
+            var pad2 = function(n) { return n < 10 ? '0' + n : String(n); };
+            var tick = function() {
+                var nodes = document.querySelectorAll('[data-tl-countdown]');
+                var now = Date.now();
+                for (var i = 0; i < nodes.length; i++) {
+                    var el = nodes[i];
+                    var target = Date.parse(el.getAttribute('data-tl-countdown') || '');
+                    if (!target) continue;
+                    var diff = Math.floor((target - now) / 1000);
+                    if (diff <= 0) { el.textContent = '00:00:00'; continue; }
+                    var d = Math.floor(diff / 86400);
+                    var h = Math.floor((diff % 86400) / 3600);
+                    var m = Math.floor((diff % 3600) / 60);
+                    var s = diff % 60;
+                    el.textContent = (d > 0 ? d + 'd ' + pad2(h) : pad2(h)) + ':' + pad2(m) + ':' + pad2(s);
+                }
+            };
+            tick();
+            setInterval(tick, 1000);
+        }
+        if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initPricingOfferHelpers); } else { initPricingOfferHelpers(); }
+    })();
+</script>
+@endif
 <div class="py-10 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-14 sm:space-y-16">
 
     {{-- هدر صفحه تعرفه‌ها --}}
@@ -195,18 +255,46 @@
                     <div class="flex items-center justify-between gap-2">
                         <div>
                             <h3 class="text-xl font-bold">اشتراک سالانه</h3>
-                            <p class="text-xs tl-wc-feat-gold font-semibold mt-0.5">بیشترین صرفه‌جویی اقتصادی</p>
+                            <p class="text-xs tl-wc-feat-gold font-semibold mt-0.5">{{ $hasPricingOffer ? $pricingOffer->title : 'بیشترین صرفه‌جویی اقتصادی' }}</p>
                         </div>
-                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold border tl-wc-feat-divider">۳۶۵ روز</span>
+                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold {{ $hasPricingOffer ? 'bg-amber-400 text-stone-950' : 'border tl-wc-feat-divider' }}" @if($hasPricingOffer) style="background:#f5c767;color:#141312;" @endif>
+                            {{ $hasPricingOffer ? $pricingOffer->badge_text : '۳۶۵ روز' }}
+                        </span>
                     </div>
-                    <div>
-                        <div class="flex items-baseline gap-1.5">
-                            <span class="text-3xl font-bold tl-wc-feat-gold tabular-nums">۴,۷۰۰,۰۰۰</span>
-                            <span class="text-xs font-semibold tl-wc-feat-muted">تومان</span>
+                    @if($hasPricingOffer)
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 text-xs tl-wc-feat-muted tabular-nums">
+                                <span style="text-decoration: line-through;">{{ $pricingOffer->formattedOriginalPrice() ?? '۴,۷۰۰,۰۰۰' }} تومان</span>
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-3xl font-bold tl-wc-feat-gold tabular-nums">{{ $pricingOffer->formattedTargetPrice() }}</span>
+                                <span class="text-xs font-semibold tl-wc-feat-muted">تومان</span>
+                            </div>
+                            @if($pricingOfferMonthly)
+                                <div class="text-[11px] tl-wc-feat-muted tabular-nums">معادل {{ $pricingOfferMonthly }} تومان / ماه با تخفیف ویژه</div>
+                            @endif
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                @if($pricingOfferEndsIso)
+                                    <span style="display:inline-flex;align-items:center;padding:3px 9px;border-radius:8px;background:rgba(245,199,103,0.14);border:1px solid rgba(245,199,103,0.35);color:#f5c767;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;" data-tl-countdown="{{ $pricingOfferEndsIso }}">--:--:--</span>
+                                @endif
+                                @if($pricingOfferCode !== '')
+                                    <button type="button" data-tl-copy="{{ $pricingOfferCode }}" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px dashed rgba(245,199,103,0.55);color:#faf8f4;font-family:monospace;font-size:11.5px;font-weight:700;cursor:pointer;">
+                                        <span dir="ltr">{{ $pricingOfferCode }}</span>
+                                        <span style="font-family:Vazirmatn,sans-serif;font-size:10.5px;color:#f5c767;" data-tl-copy-label>کپی</span>
+                                    </button>
+                                @endif
+                            </div>
                         </div>
-                        <div class="text-xs tl-wc-feat-muted mt-1 tabular-nums">تخفیف ۷۲ ساعت اول: ۳,۹۶۰,۰۰۰ تومان</div>
-                        <div class="text-[11px] tl-wc-feat-muted mt-0.5 tabular-nums">معادل ۳۳۰,۰۰۰ تومان / ماه در بازه تخفیف</div>
-                    </div>
+                    @else
+                        <div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-3xl font-bold tl-wc-feat-gold tabular-nums">۴,۷۰۰,۰۰۰</span>
+                                <span class="text-xs font-semibold tl-wc-feat-muted">تومان</span>
+                            </div>
+                            <div class="text-xs tl-wc-feat-muted mt-1 tabular-nums">تخفیف ۷۲ ساعت اول: ۳,۹۶۰,۰۰۰ تومان</div>
+                            <div class="text-[11px] tl-wc-feat-muted mt-0.5 tabular-nums">معادل ۳۳۰,۰۰۰ تومان / ماه در بازه تخفیف</div>
+                        </div>
+                    @endif
                     <ul class="space-y-2.5 text-xs border-t tl-wc-feat-divider pt-4">
                         <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span>پخش زنده 4K (حداکثر ۲ نمایشگر)</span></li>
                         <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span>فرمول‌ساز سود و مظنه</span></li>
@@ -214,8 +302,8 @@
                         <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span>کارکرد هوشمند در قطعی اینترنت</span></li>
                         <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'shield', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span class="font-bold">اولویت پشتیبانی و ضمانت بازگشت</span></li>
                     </ul>
-                    <a href="{{ auth()->check() ? route('admin.subscription.index') : route('admin.register') }}" class="w-full min-h-11 py-3 px-4 tl-wc-feat-btn text-xs font-bold flex items-center justify-center">
-                        {{ auth()->check() ? 'خرید سالانه و فعال‌سازی آنی' : 'ثبت‌نام و ۱۴ روز تست رایگان' }}
+                    <a href="{{ $pricingAnnualCtaUrl }}" class="w-full min-h-11 py-3 px-4 tl-wc-feat-btn text-xs font-bold flex items-center justify-center">
+                        {{ auth()->check() ? ($hasPricingOffer ? $pricingOffer->cta_text : 'خرید سالانه و فعال‌سازی آنی') : 'ثبت‌نام و ۱۴ روز تست رایگان' }}
                     </a>
                 </div>
             </div>
@@ -312,18 +400,46 @@
                 <div class="space-y-5">
                     <div class="flex items-center justify-between gap-2">
                         <h3 class="text-base font-bold">اشتراک سالانه</h3>
-                        <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border tl-wc-feat-divider">پیشنهاد سالانه</span>
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold {{ $hasPricingOffer ? 'font-bold' : 'border tl-wc-feat-divider' }}" @if($hasPricingOffer) style="background:#f5c767;color:#141312;" @endif>
+                            {{ $hasPricingOffer ? $pricingOffer->badge_text : 'پیشنهاد سالانه' }}
+                        </span>
                     </div>
-                    <div>
-                        <div class="flex items-baseline gap-1.5">
-                            <span class="text-3xl font-bold tl-wc-feat-gold tabular-nums">۴,۷۰۰,۰۰۰</span>
-                            <span class="text-xs font-semibold tl-wc-feat-muted">تومان</span>
+                    @if($hasPricingOffer)
+                        <div class="space-y-2">
+                            <div class="text-xs tl-wc-feat-muted tabular-nums" style="text-decoration: line-through;">
+                                {{ $pricingOffer->formattedOriginalPrice() ?? '۴,۷۰۰,۰۰۰' }} تومان
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-3xl font-bold tl-wc-feat-gold tabular-nums">{{ $pricingOffer->formattedTargetPrice() }}</span>
+                                <span class="text-xs font-semibold tl-wc-feat-muted">تومان</span>
+                            </div>
+                            @if($pricingOfferMonthly)
+                                <div class="text-[11px] tl-wc-feat-muted tabular-nums">معادل {{ $pricingOfferMonthly }} تومان / ماه</div>
+                            @endif
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                @if($pricingOfferEndsIso)
+                                    <span style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:7px;background:rgba(245,199,103,0.14);border:1px solid rgba(245,199,103,0.35);color:#f5c767;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;" data-tl-countdown="{{ $pricingOfferEndsIso }}">--:--:--</span>
+                                @endif
+                                @if($pricingOfferCode !== '')
+                                    <button type="button" data-tl-copy="{{ $pricingOfferCode }}" style="display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:7px;background:rgba(255,255,255,0.08);border:1px dashed rgba(245,199,103,0.55);color:#faf8f4;font-family:monospace;font-size:11px;font-weight:700;cursor:pointer;">
+                                        <span dir="ltr">{{ $pricingOfferCode }}</span>
+                                        <span style="font-family:Vazirmatn,sans-serif;font-size:10px;color:#f5c767;" data-tl-copy-label>کپی</span>
+                                    </button>
+                                @endif
+                            </div>
                         </div>
-                        <div class="text-xs tl-wc-feat-muted mt-1 tabular-nums">تخفیف ۷۲ ساعت اول: ۳,۹۶۰,۰۰۰ تومان</div>
-                        <div class="text-[11px] tl-wc-feat-muted mt-0.5 tabular-nums">معادل ۳۳۰,۰۰۰ تومان / ماه در بازه تخفیف</div>
-                    </div>
+                    @else
+                        <div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-3xl font-bold tl-wc-feat-gold tabular-nums">۴,۷۰۰,۰۰۰</span>
+                                <span class="text-xs font-semibold tl-wc-feat-muted">تومان</span>
+                            </div>
+                            <div class="text-xs tl-wc-feat-muted mt-1 tabular-nums">تخفیف ۷۲ ساعت اول: ۳,۹۶۰,۰۰۰ تومان</div>
+                            <div class="text-[11px] tl-wc-feat-muted mt-0.5 tabular-nums">معادل ۳۳۰,۰۰۰ تومان / ماه در بازه تخفیف</div>
+                        </div>
+                    @endif
                     <p class="text-xs tl-wc-feat-muted leading-relaxed">
-                        بیشترین صرفه اقتصادی برای یک سال کامل همراه با اولویت پشتیبانی.
+                        {{ $hasPricingOffer ? $pricingOffer->title . '. بیشترین صرفه اقتصادی برای یک سال کامل همراه با اولویت پشتیبانی.' : 'بیشترین صرفه اقتصادی برای یک سال کامل همراه با اولویت پشتیبانی.' }}
                     </p>
                     <ul class="space-y-2.5 text-xs border-t tl-wc-feat-divider pt-4">
                         <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'check', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span>پخش زنده 4K (حداکثر ۲ نمایشگر)</span></li>
@@ -333,8 +449,8 @@
                         <li class="flex items-center gap-2">@include('partials.ui-icon', ['name' => 'shield', 'class' => 'w-4 h-4 tl-wc-feat-gold shrink-0'])<span class="font-bold">ضمانت بازگشت وجه تا ۳۰ روز</span></li>
                     </ul>
                 </div>
-                <a href="{{ auth()->check() ? route('admin.subscription.index') : route('admin.register') }}" class="w-full min-h-11 py-2.5 px-4 tl-wc-feat-btn text-xs font-bold flex items-center justify-center">
-                    {{ auth()->check() ? 'خرید سالانه و فعال‌سازی آنی' : 'ثبت‌نام و ۱۴ روز تست رایگان' }}
+                <a href="{{ $pricingAnnualCtaUrl }}" class="w-full min-h-11 py-2.5 px-4 tl-wc-feat-btn text-xs font-bold flex items-center justify-center">
+                    {{ auth()->check() ? ($hasPricingOffer ? $pricingOffer->cta_text : 'خرید سالانه و فعال‌سازی آنی') : 'ثبت‌نام و ۱۴ روز تست رایگان' }}
                 </a>
             </div>
 

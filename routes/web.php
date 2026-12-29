@@ -159,6 +159,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
         Route::post('/transactions/{payment}/inquiry', [TransactionController::class, 'inquiryPayment'])->name('transactions.inquiry');
         Route::post('/transactions/coupons', [TransactionController::class, 'storeCoupon'])->name('transactions.coupons.store');
         Route::post('/transactions/coupons/{coupon}/toggle', [TransactionController::class, 'toggleCoupon'])->name('transactions.coupons.toggle');
+        Route::post('/transactions/special-offer', [TransactionController::class, 'updateSpecialOffer'])->name('transactions.special-offer');
 
         // تنظیمات اطلاع‌رسانی ثبت‌نام از طریق ربات بله و تلگرام (سوپر ادمین)
         Route::get('/notifications', [\App\Http\Controllers\Admin\NotificationSettingController::class, 'index'])->name('notifications');

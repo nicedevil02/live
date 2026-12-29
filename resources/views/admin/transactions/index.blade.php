@@ -148,6 +148,126 @@
         </div>
     </div>
 
+    {{-- کنترل کمپین پیشنهاد ویژه (نوار اعلان، تعرفه و مودال) --}}
+    @php
+        $offerEndsInput = $specialOffer && $specialOffer->ends_at
+            ? $specialOffer->ends_at->copy()->setTimezone('Asia/Tehran')->format('Y-m-d\TH:i')
+            : '';
+        $offerIsLive = $specialOffer && $specialOffer->isCurrentlyActive();
+    @endphp
+    <div x-data="{ openOfferPanel: false }" class="bg-white dark:bg-slate-900/90 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 class="text-sm font-black text-slate-900 dark:text-white">حالت پیشنهاد ویژه سایت (نوار اعلان، تعرفه و مودال)</h2>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold {{ $offerIsLive ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400' }}">
+                            {{ $offerIsLive ? 'در حال نمایش' : 'غیرفعال / منقضی' }}
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        @if($specialOffer)
+                            {{ $specialOffer->title }}
+                            @if($specialOffer->coupon_code)
+                                • کد: <span class="font-mono font-bold text-amber-600 dark:text-amber-400" dir="ltr">{{ $specialOffer->coupon_code }}</span>
+                            @endif
+                            @if($specialOffer->ends_at)
+                                • پایان: <span class="font-mono" dir="ltr">{{ $specialOffer->ends_at->copy()->setTimezone('Asia/Tehran')->format('Y-m-d H:i') }}</span>
+                            @endif
+                        @else
+                            هنوز کمپینی ثبت نشده است.
+                        @endif
+                    </p>
+                </div>
+            </div>
+            <button type="button"
+                    @click="openOfferPanel = !openOfferPanel; $nextTick(() => { if (window.lucide) window.lucide.createIcons(); })"
+                    class="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs cursor-pointer shrink-0">
+                <span x-text="openOfferPanel ? 'بستن تنظیمات' : 'ویرایش و کنترل کمپین'"></span>
+            </button>
+        </div>
+
+        <form x-show="openOfferPanel"
+              x-cloak
+              action="{{ route('admin.transactions.special-offer') }}"
+              method="POST"
+              class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4">
+            @csrf
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <label class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                    <input type="checkbox" name="is_enabled" value="1" {{ ($specialOffer?->is_enabled ?? false) ? 'checked' : '' }} class="w-4 h-4 accent-amber-500">
+                    <span class="font-bold text-slate-800 dark:text-slate-100">فعال‌سازی کل کمپین</span>
+                </label>
+                <label class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                    <input type="checkbox" name="show_bar" value="1" {{ ($specialOffer?->show_bar ?? true) ? 'checked' : '' }} class="w-4 h-4 accent-amber-500">
+                    <span class="font-bold text-slate-800 dark:text-slate-100">الف) نوار بالای سایت</span>
+                </label>
+                <label class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                    <input type="checkbox" name="show_pricing" value="1" {{ ($specialOffer?->show_pricing ?? true) ? 'checked' : '' }} class="w-4 h-4 accent-amber-500">
+                    <span class="font-bold text-slate-800 dark:text-slate-100">ب) تعرفه و اعمال خودکار</span>
+                </label>
+                <label class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                    <input type="checkbox" name="show_modal" value="1" {{ ($specialOffer?->show_modal ?? true) ? 'checked' : '' }} class="w-4 h-4 accent-amber-500">
+                    <span class="font-bold text-slate-800 dark:text-slate-100">ج) مودال روزانه</span>
+                </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">نشان تخفیف (Badge):</label>
+                    <input type="text" name="badge_text" value="{{ old('badge_text', $specialOffer?->badge_text ?? '۲۱٪ تخفیف') }}" required maxlength="60" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs">
+                </div>
+                <div class="lg:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">عنوان پیشنهاد:</label>
+                    <input type="text" name="title" value="{{ old('title', $specialOffer?->title ?? '') }}" required maxlength="160" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs">
+                </div>
+                <div class="sm:col-span-2 lg:col-span-3">
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">توضیح کوتاه (Subtitle):</label>
+                    <input type="text" name="subtitle" value="{{ old('subtitle', $specialOffer?->subtitle ?? '') }}" maxlength="255" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">کد تخفیف مرتبط:</label>
+                    <input type="text" name="coupon_code" value="{{ old('coupon_code', $specialOffer?->coupon_code ?? '') }}" dir="ltr" placeholder="NIBO21" class="w-full uppercase font-mono px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">قیمت عادی (تومان):</label>
+                    <input type="number" name="original_price" value="{{ old('original_price', $specialOffer?->original_price ?? 4700000) }}" min="0" class="w-full font-mono px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">قیمت با تخفیف (تومان):</label>
+                    <input type="number" name="target_price" value="{{ old('target_price', $specialOffer?->target_price ?? 3713000) }}" min="0" class="w-full font-mono px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">متن دکمه:</label>
+                    <input type="text" name="cta_text" value="{{ old('cta_text', $specialOffer?->cta_text ?? 'دریافت تخفیف ۲۱٪') }}" required maxlength="60" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">لینک دکمه (داخلی):</label>
+                    <input type="text" name="cta_url" value="{{ old('cta_url', $specialOffer?->cta_url ?? '/admin/subscription?coupon=NIBO21') }}" dir="ltr" class="w-full font-mono px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">زمان پایان (وقت تهران):</label>
+                    <input type="datetime-local" name="ends_at" value="{{ old('ends_at', $offerEndsInput) }}" dir="ltr" class="w-full font-mono px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs">
+                </div>
+            </div>
+
+            <input type="hidden" name="target_plan_slug" value="{{ $specialOffer?->target_plan_slug ?? '12-months' }}">
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                    پس از رسیدن به زمان پایان یا غیرفعال‌سازی کوپن مرتبط، هر سه بخش به‌صورت خودکار پنهان می‌شوند.
+                </p>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer shadow-sm shrink-0">
+                    ذخیره تنظیمات پیشنهاد ویژه
+                </button>
+            </div>
+        </form>
+    </div>
+
     {{-- نوار فیلتر و جستجوی پیشرفته --}}
     <div class="bg-white dark:bg-slate-900/90 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
         <form method="GET" action="{{ route('admin.transactions.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">

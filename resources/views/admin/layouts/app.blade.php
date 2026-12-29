@@ -174,6 +174,8 @@
                 </div>
             @endif
 
+            @include('partials.special-offer-bar', ['offerContext' => 'admin'])
+
             <header class="tl-admin-header h-16 shrink-0 flex items-center justify-between gap-2 px-3 sm:px-4 lg:px-8 border-b z-30">
                 <div class="flex items-center gap-2 sm:gap-4 min-w-0">
                     <button @click="mobileMenu = true" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-stone-800 text-slate-600 dark:text-stone-300 shrink-0 cursor-pointer">
@@ -483,6 +485,7 @@
             }
         })();
     </script>
+    @include('partials.special-offer-modal')
     @include('partials.analytics-tracker', ['analyticsScope' => 'admin'])
 </body>
 </html>

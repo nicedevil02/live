@@ -66,8 +66,90 @@
         </span>
     </a>
 
-    {{-- پیشنهاد ویژه ۷۲ ساعت اول ثبت‌نام --}}
-    @if(!empty($isWelcomePeriod))
+    {{-- پیشنهاد ویژه کمپین فعال یا ۷۲ ساعت اول ثبت‌نام --}}
+    @if(!empty($showSpecialOffer) && !empty($activeOffer))
+        @php
+            $subOfferEndsIso = $activeOffer->endsAtIso();
+            $subOfferCode = $activeOffer->normalizedCouponCode();
+        @endphp
+        <div style="background: linear-gradient(135deg, #141312, #231d14, #141312); border: 1.5px solid rgba(245, 199, 103, 0.55);" class="rounded-2xl p-4 sm:p-5 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span style="background:#f5c767;color:#141312;" class="px-2.5 py-0.5 rounded-full text-[11px] font-black">
+                        {{ $activeOffer->badge_text }}
+                    </span>
+                    <h3 class="text-sm sm:text-base font-black" style="color:#f5c767;">{{ $activeOffer->title }}</h3>
+                    @if($subOfferEndsIso)
+                        <span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:7px;background:rgba(245,199,103,0.15);border:1px solid rgba(245,199,103,0.35);color:#f5c767;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;" data-tl-countdown="{{ $subOfferEndsIso }}">--:--:--</span>
+                    @endif
+                </div>
+                <p class="text-xs text-slate-200 leading-relaxed">
+                    @if($activeOffer->subtitle)
+                        {{ $activeOffer->subtitle }}
+                    @endif
+                    @if($subOfferCode !== '')
+                        <span class="mx-1">•</span>
+                        کد تخفیف
+                        <button type="button" data-tl-copy="{{ $subOfferCode }}" style="display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:6px;background:rgba(245,199,103,0.18);border:1px dashed rgba(245,199,103,0.6);color:#f5c767;font-family:monospace;font-weight:800;cursor:pointer;">
+                            <span dir="ltr">{{ $subOfferCode }}</span>
+                            <span style="font-family:Vazirmatn,sans-serif;font-size:10px;color:#fff;" data-tl-copy-label>کپی</span>
+                        </button>
+                        به‌صورت خودکار روی اشتراک سالانه اعمال می‌شود.
+                    @endif
+                </p>
+            </div>
+            @if($activeOffer->formattedTargetPrice())
+                <div class="shrink-0 text-left tabular-nums">
+                    @if($activeOffer->formattedOriginalPrice())
+                        <div class="text-[11px] text-slate-400" style="text-decoration:line-through;">{{ $activeOffer->formattedOriginalPrice() }} تومان</div>
+                    @endif
+                    <div class="text-xl font-black" style="color:#f5c767;">{{ $activeOffer->formattedTargetPrice() }} تومان</div>
+                </div>
+            @endif
+        </div>
+        <script>
+            (function() {
+                function initSubOfferHelpers() {
+                    if (window.__tlOfferHelpersReady) return;
+                    window.__tlOfferHelpersReady = true;
+                    document.addEventListener('click', function(ev) {
+                        var t = ev.target;
+                        while (t && t !== document) {
+                            if (t.getAttribute && t.getAttribute('data-tl-copy')) {
+                                var code = t.getAttribute('data-tl-copy') || '';
+                                var lbl = t.querySelector('[data-tl-copy-label]');
+                                var orig = lbl ? lbl.textContent : '';
+                                var done = function() { if (!lbl) return; lbl.textContent = 'کپی شد'; setTimeout(function() { lbl.textContent = orig; }, 1800); };
+                                if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(code).then(done).catch(done); } else { done(); }
+                                return;
+                            }
+                            t = t.parentNode;
+                        }
+                    });
+                    var pad2 = function(n) { return n < 10 ? '0' + n : String(n); };
+                    var tick = function() {
+                        var nodes = document.querySelectorAll('[data-tl-countdown]');
+                        var now = Date.now();
+                        for (var i = 0; i < nodes.length; i++) {
+                            var el = nodes[i];
+                            var target = Date.parse(el.getAttribute('data-tl-countdown') || '');
+                            if (!target) continue;
+                            var diff = Math.floor((target - now) / 1000);
+                            if (diff <= 0) { el.textContent = '00:00:00'; continue; }
+                            var d = Math.floor(diff / 86400);
+                            var h = Math.floor((diff % 86400) / 3600);
+                            var m = Math.floor((diff % 3600) / 60);
+                            var s = diff % 60;
+                            el.textContent = (d > 0 ? d + 'd ' + pad2(h) : pad2(h)) + ':' + pad2(m) + ':' + pad2(s);
+                        }
+                    };
+                    tick();
+                    setInterval(tick, 1000);
+                }
+                if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initSubOfferHelpers); } else { initSubOfferHelpers(); }
+            })();
+        </script>
+    @elseif(!empty($isWelcomePeriod))
         <div class="rounded-2xl p-4 sm:p-5 border-2 border-amber-500/60 bg-gradient-to-r from-amber-500/15 via-slate-900 to-amber-950/30 text-white shadow-xl shadow-amber-500/10 flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center font-black text-2xl shrink-0 shadow-md shadow-amber-500/30">
@@ -233,6 +315,7 @@
             <form action="{{ route('admin.subscription.review') }}" method="GET" class="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
                 <input type="hidden" name="plan_id" :value="selectedPlanId">
                 <input type="hidden" name="coupon_code" :value="appliedCouponCode">
+                <input type="hidden" name="no_coupon" :value="userRemovedCoupon ? '1' : '0'">
 
                 <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800 flex-wrap">
                     <div class="flex items-center gap-2">
@@ -303,7 +386,7 @@
                                type="text"
                                x-model="inputCouponCode"
                                :disabled="couponApplied"
-                               placeholder="کد تخفیف (مثلاً TALALIVE10 یا WELCOME72)"
+                               placeholder="کد تخفیف خود را وارد کنید"
                                dir="ltr"
                                class="flex-1 uppercase font-mono text-xs px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-amber-500">
 
@@ -732,8 +815,11 @@ function subscriptionPage() {
         selectedPlanOriginalPrice: {{ (int) ($defaultPlan?->original_price ?? $defaultPlan?->price ?? 0) }},
         selectedPlanName: @js($defaultPlan?->name ?? 'بسته فعالی موجود نیست'),
         selectedPlanDays: {{ (int) ($defaultPlan?->duration_days ?? 30) }},
+        selectedPlanSlug: @js($defaultPlan?->slug ?? ''),
         paymentMethod: '{{ $onlineGatewaysEnabled ? "online" : "card" }}',
         isWelcomePeriod: {{ !empty($isWelcomePeriod) ? "true" : "false" }},
+        initialAutoCoupon: @js($initialAutoCoupon ?? ''),
+        initialAutoPlanSlug: @js($initialAutoPlanSlug ?? ''),
 
         cardNumberRaw: @js($bankCardRaw),
         cardCopied: false,
@@ -767,9 +853,22 @@ function subscriptionPage() {
         isSubmitting: false,
 
         init() {
-            if (this.isWelcomePeriod && this.selectedPlanPrice >= 4000000) {
-                this.inputCouponCode = 'WELCOME72';
-                this.applyCoupon(true);
+            if (this.initialAutoCoupon) {
+                const targetPlan = this.initialAutoPlanSlug
+                    ? this.plans.find((p) => p.slug === this.initialAutoPlanSlug)
+                    : null;
+                if (targetPlan && this.selectedPlanId !== Number(targetPlan.id)) {
+                    this.selectedPlanId = Number(targetPlan.id);
+                    this.selectedPlanPrice = Number(targetPlan.price);
+                    this.selectedPlanOriginalPrice = Number(targetPlan.original_price || targetPlan.price);
+                    this.selectedPlanName = targetPlan.name;
+                    this.selectedPlanDays = Number(targetPlan.duration_days || 30);
+                    this.selectedPlanSlug = targetPlan.slug || '';
+                }
+                if (!targetPlan || this.selectedPlanSlug === this.initialAutoPlanSlug) {
+                    this.inputCouponCode = this.initialAutoCoupon;
+                    this.applyCoupon(true);
+                }
             }
             this.$nextTick(() => {
                 if (window.lucide) { window.lucide.createIcons(); }
@@ -807,8 +906,13 @@ function subscriptionPage() {
             this.selectedPlanName = name;
             this.selectedPlanOriginalPrice = originalPrice;
             this.selectedPlanDays = days;
+            const matchedPlan = this.plans.find((p) => Number(p.id) === Number(id));
+            this.selectedPlanSlug = matchedPlan ? (matchedPlan.slug || '') : '';
 
             if (this.couponApplied && this.appliedCouponCode) {
+                this.applyCoupon(true);
+            } else if (this.initialAutoCoupon && !this.userRemovedCoupon && (!this.initialAutoPlanSlug || this.selectedPlanSlug === this.initialAutoPlanSlug)) {
+                this.inputCouponCode = this.initialAutoCoupon;
                 this.applyCoupon(true);
             } else if (this.isWelcomePeriod && !this.userRemovedCoupon && price >= 4000000) {
                 this.inputCouponCode = 'WELCOME72';

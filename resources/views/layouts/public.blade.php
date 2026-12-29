@@ -171,6 +171,13 @@
             }
         }
         html { scroll-padding-top: 6rem; }
+        html.has-tl-offer-bar { scroll-padding-top: 8.5rem; }
+        html.has-tl-offer-bar header.tl-site-header { top: var(--tl-offer-bar-h, 40px) !important; }
+        html.has-tl-offer-bar header.tl-site-header.is-hdr-scrolled { top: calc(var(--tl-offer-bar-h, 40px) + 6px) !important; }
+        html.has-tl-offer-bar .tl-header-spacer { height: calc(78px + var(--tl-offer-bar-h, 40px)); }
+        @media (min-width: 640px) {
+            html.has-tl-offer-bar .tl-header-spacer { height: calc(90px + var(--tl-offer-bar-h, 40px)); }
+        }
         body {
             font-family: var(--font-sans);
             background-color: var(--tl-bg);
@@ -207,9 +214,12 @@
         پرش به محتوای اصلی
     </a>
 
+    {{-- نوار اعلان پیشنهاد ویژه (در صورت فعال بودن کمپین) --}}
+    @include('partials.special-offer-bar', ['offerContext' => 'public'])
+
     {{-- هدر کپسولی شناور شیشه‌ای اپل (در صفحه اصلی و بالای صفحه: شفاف و یکپارچه روی هیرو) --}}
     @php $isSeamlessHero = View::hasSection('seamless_header'); @endphp
-    <header class="fixed inset-x-0 z-50 pointer-events-none transition-all duration-300 {{ $isSeamlessHero ? 'tl-hdr-wrap-seamless' : 'top-1.5 sm:top-3 px-2 sm:px-4 lg:px-6' }}"
+    <header class="tl-site-header fixed inset-x-0 z-50 pointer-events-none transition-all duration-300 {{ $isSeamlessHero ? 'tl-hdr-wrap-seamless' : 'top-1.5 sm:top-3 px-2 sm:px-4 lg:px-6' }}"
             @if($isSeamlessHero) :class="{ 'is-hdr-scrolled': !isAtHeroTop }" @endif>
         <div class="pointer-events-auto transition-all duration-300 {{ $isSeamlessHero ? 'tl-header-seamless-top' : 'max-w-7xl mx-auto rounded-2xl sm:rounded-[24px] tl-glass-capsule px-3 sm:px-5 lg:px-6' }}"
              @if($isSeamlessHero) :class="{ 'is-hdr-scrolled': !isAtHeroTop }" @endif>
@@ -328,7 +338,7 @@
 
     {{-- نگهدارنده ثابت ارتفاع هدر شناور (در هیرو یکپارچه صفحه اصلی حذف می‌شود تا رنگ هیرو از y=0 شروع شود) --}}
     @unless($isSeamlessHero)
-    <div class="h-[78px] sm:h-[90px] pointer-events-none shrink-0" aria-hidden="true"></div>
+    <div class="tl-header-spacer h-[78px] sm:h-[90px] pointer-events-none shrink-0" aria-hidden="true"></div>
     @endunless
 
     {{-- محتوای اصلی صفحه --}}
@@ -721,6 +731,7 @@
             });
         }
     </script>
+    @include('partials.special-offer-modal')
     @include('partials.analytics-tracker', ['analyticsScope' => 'public'])
 </body>
 </html>
