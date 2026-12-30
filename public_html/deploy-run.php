@@ -270,6 +270,7 @@ $criticalSyncFiles = [
     'database/migrations/2026_12_29_000005_create_special_offers_table.php',
     'public_html/uploads/receipts/.htaccess',
     'public_html/llms.txt',
+    'public_html/BingSiteAuth.xml',
     'public_html/js/public-motion.js',
     'app/Models/DisplayItem.php',
     'public_html/vendor/sortable.min.js',
