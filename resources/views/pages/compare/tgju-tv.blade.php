@@ -16,7 +16,7 @@
         'url' => 'https://talalive.ir/compare/tgju-tv',
         'datePublished' => '2026-04-11T09:00:00+03:30',
         'dateModified' => '2026-09-16T11:30:00+03:30',
-        'image' => 'https://talalive.ir/images/og-guide.jpg',
+        'image' => 'https://talalive.ir/images/og-cover.png',
     ])
 @endsection
 

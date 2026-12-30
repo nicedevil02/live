@@ -3,7 +3,12 @@
 @section('title', $info['title'] ?? ('تابلو طلا فروشی در ' . $info['name'] . ' | طلالایو'))
 @section('meta_description', $info['meta_description'] ?? ('سامانه ابری تابلوی هوشمند طلافروشی ویژه گالری‌های طلا و جواهر در شهر ' . $info['name'] . '. نمایش لحظه‌ای نرخ طلا و سکه بدون مینی‌کیس.'))
 @section('canonical', 'https://talalive.ir/cities/' . $city)
-@if(empty($info['union_text']) || empty($info['bazaar_text']))
+@php
+    $indexedCitySlugs = config('seo.indexed_cities', []);
+    $isCityIndexable = !empty($info['union_text']) && !empty($info['bazaar_text'])
+        && (empty($indexedCitySlugs) || in_array($city, $indexedCitySlugs, true));
+@endphp
+@if(!$isCityIndexable)
 @section('meta_robots', 'noindex, follow')
 @endif
 
@@ -252,6 +257,11 @@
                 'url' => route('public.tv-setup-guide'),
                 'title' => 'راهنمای اتصال تلویزیون مغازه',
                 'desc' => 'آموزش گام‌به‌گام اتصال مرورگر تلویزیون سامسونگ، ال‌جی یا اندرویدی به تابلو.'
+            ],
+            [
+                'url' => route('public.cities.index'),
+                'title' => 'فهرست شهرهای قطب بازار طلا',
+                'desc' => 'مشاهده پوشش سامانه تابلوی هوشمند طلالایو در استان‌ها و بازارهای زرگری ایران.'
             ]
         ]
     ])

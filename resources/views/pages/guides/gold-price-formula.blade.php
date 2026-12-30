@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', $guide['title'] . ' | پایگاه دانش طلالایو')
+@section('title', $guide['title'] . ' | طلالایو')
 @section('meta_description', $guide['description'])
 @section('canonical', 'https://talalive.ir/guides/' . $slug)
 @section('og_image', asset($guide['image']))
@@ -19,7 +19,7 @@
         "{{ url($guide['image']) }}"
       ],
       "datePublished": "2025-09-10",
-      "dateModified": "2026-09-12",
+      "dateModified": "2026-12-30",
       "author": {
         "@@type": "Organization",
         "name": "تیم تحریریه طلالایو"
@@ -90,10 +90,10 @@
     <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-10 shadow-sm space-y-6 text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed">
         <h2 class="text-xl font-bold text-stone-900 dark:text-white">فرمول استاندارد محاسبه قیمت طلا در مغازه طلا فروشی</h2>
         <p>
-            یکی از مهم‌ترین چالش‌های خریداران و فروشندگان در مغازه طلا فروشی، نحوه دقیق محاسبه فاکتور نهایی طلا بر اساس آخرین مقررات مالیاتی است. طبق قانون مصوب اتحادیه، اصل طلا از پرداخت هرگونه مالیات معاف است و مالیات ارزش افزوده (۹ درصد) منحصراً به <strong>مجموع اجرت ساخت و سود طلا فروشی</strong> تعلق می‌گیرد.
+            یکی از مهم‌ترین چالش‌های خریداران و فروشندگان در مغازه طلا فروشی، نحوه دقیق محاسبه فاکتور نهایی طلا بر اساس آخرین مقررات مالیاتی است. طبق قانون مالیات بر ارزش افزوده در سال ۱۴۰۴ و ۱۴۰۵، اصل طلا از پرداخت هرگونه مالیات معاف است و مالیات ارزش افزوده (۱۰ درصد) منحصراً به <strong>مجموع اجرت ساخت، سود فروشنده و حق‌العمل</strong> تعلق می‌گیرد.
         </p>
         <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs sm:text-sm font-mono dir-ltr text-center font-bold text-amber-700 dark:text-amber-300">
-            قیمت نهایی = وزن × [ نرخ خام ۱۸ عیار + اجرت ] + سود ۷٪ + ۹٪ مالیات (روی اجرت و سود)
+            قیمت نهایی = وزن × [ نرخ خام ۱۸ عیار + اجرت ] + سود ۷٪ + ۱۰٪ مالیات (روی اجرت و سود)
         </div>
         <p>
             همچنین در صورت خرید و فروش <strong>طلای دست دوم</strong> یا <strong>طلای کم‌اجرت</strong>، اجرت ساخت به ترتیب صفر یا حداقل (بین ۳ تا ۷ درصد) لحاظ شده و تنها سود مصوب فروشنده محاسبه می‌گردد.

@@ -13,7 +13,7 @@
     "{{ $image ?? asset('images/logo.png') }}"
   ],
   "datePublished": "{{ $datePublished ?? '2025-01-01' }}",
-  "dateModified": "{{ $dateModified ?? date('Y-m-d') }}",
+  "dateModified": "{{ $dateModified ?? ($datePublished ?? '2025-01-01') }}",
   "author": {
     "@@type": "Organization",
     "name": "{{ $author ?? 'تیم تحریریه و کارشناسان طلالایو' }}",

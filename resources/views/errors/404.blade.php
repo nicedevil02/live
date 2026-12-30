@@ -2,6 +2,7 @@
 
 @section('title', 'صفحه مورد نظر یافت نشد (خطای ۴۰۴) | طلالایو')
 @section('meta_robots', 'noindex, nofollow')
+@section('suppress_canonical', '1')
 @section('meta_description', 'صفحه‌ای که به دنبال آن بودید یافت نشد یا به آدرس جدیدی منتقل شده است.')
 
 @section('content')

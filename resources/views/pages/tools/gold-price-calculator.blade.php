@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'ماشین حساب محاسبه قیمت طلا در مغازه طلا فروشی | محاسبه آنلاین طلا با اجرت | طلالایو')
-@section('meta_description', 'ابزار محاسبه قیمت طلا در مغازه طلا فروشی بر اساس فرمول اتحادیه. محاسبه انلاین قیمت طلا، طلای دست دوم و کم اجرت، سود ۷٪ طلا فروشی و مالیات با نرخ لحظه ای طلالایو.')
+@section('title', 'محاسبه قیمت طلا با اجرت و مالیات ۱۰٪ | طلالایو')
+@section('meta_description', 'ابزار محاسبه قیمت طلا در طلافروشی بر اساس فرمول اتحادیه: طلای دست دوم، کم‌اجرت، سود ۷٪ و مالیات ۱۰٪ بر اجرت و سود با نرخ روز.')
 
 @section('canonical', 'https://talalive.ir/tools/gold-price-calculator')
 
@@ -25,7 +25,7 @@
       "url": "https://talalive.ir/tools/gold-price-calculator",
       "applicationCategory": "FinanceApplication",
       "operatingSystem": "All",
-      "description": "ابزار محاسبه فاکتور خرید طلا با احتساب وزن، اجرت ساخت، طلای دست دوم و کم اجرت، سود ۷ درصد مغازه طلا فروشی و مالیات ۹ درصد طبق آخرین مصوبه اتحادیه طلا و جواهر."
+      "description": "ابزار محاسبه فاکتور خرید طلا با احتساب وزن، اجرت ساخت، طلای دست دوم و کم‌اجرت، سود ۷ درصد طلافروشی و مالیات ۱۰ درصد بر اجرت و سود طبق مقررات ۱۴۰۵."
     },
     {
       "@@type": "BreadcrumbList",
@@ -76,7 +76,7 @@
         </div>
         <h1 class="text-3xl sm:text-4xl font-black text-stone-900 dark:text-stone-50 leading-tight">
             ماشین‌حساب آنلاین محاسبه قیمت طلا <br>
-            <span class="text-amber-700 dark:text-amber-400">با اجرت ساخت، سود ۷٪ و مالیات ۹٪</span>
+            <span class="text-amber-700 dark:text-amber-400">با اجرت ساخت، سود ۷٪ و مالیات ۱۰٪</span>
         </h1>
         @if(!empty($hasRealRates))
             <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl tl-neu-inset text-xs sm:text-sm text-stone-700 dark:text-stone-300">
@@ -94,7 +94,7 @@
         ratePerGram: {{ !empty($hasRealRates) && $rates['gold18'] > 0 ? $rates['gold18'] : "''" }},
         ojratPercent: 18,
         profitPercent: 7,
-        vatPercent: 9,
+        vatPercent: 10,
         get rawGoldPrice() { return (this.weight || 0) * (this.ratePerGram || 0); },
         get ojratAmount() { return this.rawGoldPrice * ((this.ojratPercent || 0) / 100); },
         get profitAmount() { return (this.rawGoldPrice + this.ojratAmount) * ((this.profitPercent || 0) / 100); },
@@ -138,7 +138,7 @@
                     <div class="font-black text-stone-900 dark:text-stone-100 mt-1 tabular-nums text-sm" x-text="Math.round(profitAmount).toLocaleString('fa-IR') + ' تومان'"></div>
                 </div>
                 <div class="p-4 rounded-2xl tl-neu-inset">
-                    <span class="text-stone-600 dark:text-stone-400">مالیات ۹٪ (اجرت+سود):</span>
+                    <span class="text-stone-600 dark:text-stone-400">مالیات ۱۰٪ (اجرت+سود):</span>
                     <div class="font-black text-rose-700 dark:text-rose-400 mt-1 tabular-nums text-sm" x-text="Math.round(vatAmount).toLocaleString('fa-IR') + ' تومان'"></div>
                 </div>
             </div>

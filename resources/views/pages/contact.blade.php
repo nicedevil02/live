@@ -1,9 +1,23 @@
 @extends('layouts.public')
 
-@section('title', 'تماس با ما و پشتیبانی | مشاوره تابلو طلا فروشی و تابلوی هوشمند | طلالایو')
+@section('title', 'تماس با طلالایو و پشتیبانی تابلو طلا')
 @section('meta_description', 'ارتباط مستقیم با تیم پشتیبانی فنی سامانه طلالایو جهت مشاوره خرید و راه‌اندازی تابلو طلا فروشی و تابلوی هوشمند طلافروشی برای گالری‌های سراسر کشور.')
 
 @section('canonical', 'https://talalive.ir/contact')
+
+@section('schema')
+<script type="application/ld+json">
+{
+  "@@context": "https://schema.org",
+  "@@type": "ContactPage",
+  "name": "تماس با ما و پشتیبانی طلالایو",
+  "url": "https://talalive.ir/contact",
+  "mainEntity": {
+    "@@id": "https://talalive.ir/#organization"
+  }
+}
+</script>
+@endsection
 
 @section('content')
 <div class="py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-12">

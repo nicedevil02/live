@@ -1,0 +1,41 @@
+# طلالایو (TalaLive)
+
+> سامانه ابری مدیریت تابلوی هوشمند نرخ طلا، سکه و ارز برای تلویزیون مغازه‌های طلافروشی در ایران، بدون نیاز به خرید مینی‌کیس یا دستگاه سخت‌افزاری واسط.
+
+## صفحات اصلی محصول
+- [صفحه اصلی طلالایو](https://talalive.ir/): معرفی سامانه ابری تابلوی هوشمند طلافروشی با ۱۴ روز تست رایگان.
+- [تابلوی هوشمند طلافروشی](https://talalive.ir/smart-gold-board): ویژگی‌ها، اتصال بی‌سیم به تلویزیون و مقایسه با تابلوهای سنتی.
+- [تعرفه و قیمت اشتراک](https://talalive.ir/pricing): تعرفه پلن‌های ۱ ماهه، ۳ ماهه، ۶ ماهه و سالانه.
+- [دانلود اپلیکیشن اندروید تی‌وی](https://talalive.ir/app): نسخه Android TV و اندروید باکس.
+- [راهنمای اتصال تلویزیون](https://talalive.ir/tv-setup-guide): آموزش گام‌به‌گام راه‌اندازی روی مرورگر تلویزیون.
+- [مقایسه تابلو LED با تلویزیون هوشمند](https://talalive.ir/led-vs-smart-board): بررسی هزینه و امکانات.
+- [شهرهای قطب بازار طلا](https://talalive.ir/cities): صفحات محلی شهرهای منتخب ایران.
+
+## ابزارهای محاسباتی طلا
+- [ماشین حساب جامع طلا](https://talalive.ir/gold-calculator): مجموعه ابزارهای محاسباتی طلا و سکه.
+- [محاسبه قیمت طلا با اجرت و مالیات ۱۰٪](https://talalive.ir/tools/gold-price-calculator): محاسبه فاکتور خرید طلا طبق نرخ مالیات بر ارزش افزوده ۱۰٪ (فقط روی اجرت ساخت و سود).
+- [محاسبه اجرت ساخت طلا](https://talalive.ir/tools/wage-calculator): محاسبه اجرت درصدی و تومانی.
+- [محاسبه حباب سکه](https://talalive.ir/tools/coin-bubble): ارزش ذاتی و حباب انواع سکه.
+- [تبدیل مظنه به گرم](https://talalive.ir/tools/mesghal): تبدیل مثقال ۱۷ عیار (ضریب ۴.۳۳۱۸) به گرم ۱۸ عیار.
+- [محاسبه طلای آبشده](https://talalive.ir/tools/melted-gold): محاسبه وزن شرطی و عیار انگ.
+- [تبدیل عیار طلا](https://talalive.ir/tools/karat-converter): تبدیل عیارهای ۷۰۵، ۷۴۰، ۷۵۰ و ۹۹۹.
+- [محاسبه طلای دست دوم](https://talalive.ir/tools/second-hand-gold): قیمت‌گذاری طلای مستعمل و کم‌اجرت.
+- [عکس‌ساز استوری نرخ روز طلا](https://talalive.ir/tools/gold-rate-story-maker): ساخت استوری با نام و لوگوی گالری.
+
+## پایگاه دانش و راهنماها
+- [دانشنامه طلالایو](https://talalive.ir/guides): فهرست مقالات و آموزش‌های صنف طلا.
+- [فرمول محاسبه قیمت طلا ۱۸ عیار](https://talalive.ir/guides/gold-price-formula-18k): فرمول استاندارد فاکتور طلا.
+- [سود قانونی طلافروشی در ۱۴۰۵](https://talalive.ir/guides/goldsmith-legal-profit): سود ۷٪، اجرت و مالیات ۱۰٪.
+- [قانون مالیات طلا و سامانه مودیان](https://talalive.ir/guides/gold-tax-regulations): تکالیف مالیاتی صنف طلا.
+- [بهترین تلویزیون برای مغازه طلافروشی](https://talalive.ir/guides/best-tv-for-jewelry-shop): راهنمای انتخاب سایز و پنل.
+
+## مقایسه راهکارها
+- [تابان گوهر یا طلالایو](https://talalive.ir/compare/tabangohar)
+- [TGJU TV یا طلالایو](https://talalive.ir/compare/tgju-tv)
+- [اپ تابلو طلا یا طلالایو](https://talalive.ir/compare/tablotala)
+
+## اطلاعات تماس و اعتماد
+- [درباره ما](https://talalive.ir/about)
+- [تماس با ما](https://talalive.ir/contact): تلفن پشتیبانی `09001114025` و `08135229063` | همدان، کبودرآهنگ، خیابان مطهری، پاساژ علاءالدین.
+- [قوانین و مقررات](https://talalive.ir/terms)
+- [حریم خصوصی](https://talalive.ir/privacy)

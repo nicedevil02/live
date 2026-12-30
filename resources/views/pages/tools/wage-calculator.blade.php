@@ -94,7 +94,7 @@
         wagePercent: 16,
         wageFixedPerGram: 600000,
         profitPercent: 7,
-        vatPercent: 9,
+        vatPercent: 10,
 
         get rawGoldTotal() {
             const w = parseFloat(this.weight) || 0;
@@ -218,9 +218,9 @@
             </div>
 
             <div class="p-4 rounded-2xl tl-neu-inset">
-                <span class="text-xs text-stone-600 dark:text-stone-400">مالیات بر ارزش افزوده (۹٪):</span>
+                <span class="text-xs text-stone-600 dark:text-stone-400">مالیات بر ارزش افزوده (۱۰٪):</span>
                 <div class="text-base sm:text-lg font-black text-stone-900 dark:text-stone-50 mt-1 tabular-nums" x-text="formatNumber(vatTotal) + ' تومان'"></div>
-                <span class="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold">۹٪ روی (اجرت + سود)</span>
+                <span class="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold">۱۰٪ روی (اجرت + سود)</span>
             </div>
         </div>
 
@@ -325,13 +325,13 @@
                 فرمول دقیق محاسبه فاکتور طلا با اجرت و مالیات قانونی
             </h2>
             <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                طبق آخرین اصلاحیه قانون مالیات بر ارزش افزوده مصوب مجلس شورای اسلامی، <strong>اصل طلای خام ۱۸ عیار از پرداخت ۹٪ مالیات معاف است</strong>. بنابراین فاکتور استاندارد طلافروشی طبق این رابطه ریاضی تنظیم می‌شود:
+                طبق آخرین اصلاحیه قانون مالیات بر ارزش افزوده (نرخ ۱۰ درصد در سال‌های ۱۴۰۴ و ۱۴۰۵)، <strong>اصل طلای خام ۱۸ عیار از پرداخت مالیات معاف است</strong>. بنابراین فاکتور استاندارد طلافروشی طبق این رابطه ریاضی تنظیم می‌شود:
             </p>
             <div class="p-4 rounded-2xl tl-neu-inset font-mono text-xs text-amber-700 dark:text-amber-400 leading-loose" dir="ltr">
                 1. Raw Gold = Weight × Rate18<br>
                 2. Wage = Raw Gold × (Wage% / 100)<br>
                 3. Profit = (Raw Gold + Wage) × 7%<br>
-                4. VAT = (Wage + Profit) × 9%<br>
+                4. VAT = (Wage + Profit) × 10%<br>
                 5. Total = Raw Gold + Wage + Profit + VAT
             </div>
             <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">

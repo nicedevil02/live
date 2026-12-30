@@ -196,7 +196,7 @@
                         <td class="p-4 sm:p-5 font-bold">آبشده نقدی</td>
                         <td class="p-4 sm:p-5 text-emerald-700 dark:text-emerald-400 font-bold">دارای کد انگ رسمی و جواب قطعی</td>
                         <td class="p-4 sm:p-5 text-xs text-stone-500 dark:text-stone-400">تسویه آنی طبق نرخ زنده سبزه میدان</td>
-                        <td class="p-4 sm:p-5 text-xs text-emerald-700 dark:text-emerald-400 font-bold">معاف از اجرت و ۹٪ ارزش افزوده</td>
+                        <td class="p-4 sm:p-5 text-xs text-emerald-700 dark:text-emerald-400 font-bold">معاف از اجرت و ۱۰٪ ارزش افزوده</td>
                         <td class="p-4 sm:p-5 text-xs text-stone-500 dark:text-stone-400">پشتوانه ویترین و دادوستد بنکداری</td>
                     </tr>
                     <tr class="hover:bg-stone-50 dark:hover:bg-stone-800/40">

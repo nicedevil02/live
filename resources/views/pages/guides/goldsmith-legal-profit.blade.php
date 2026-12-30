@@ -12,7 +12,7 @@
     'description' => 'بررسی کامل مصوبه اتحادیه طلا درباره سود قانونی ۷ درصدی طلافروشان، نحوه تفکیک اجرت ساخت و مالیات بر ارزش افزوده در فاکتور رسمی.',
     'image' => 'https://talalive.ir/images/guides/goldsmith-legal-profit.webp',
     'datePublished' => '2026-03-25',
-    'dateModified' => date('Y-m-d'),
+    'dateModified' => '2026-12-30',
     'author' => 'تیم حقوقی و قوانین صنفی طلالایو',
     'url' => 'https://talalive.ir/guides/goldsmith-legal-profit'
 ])
@@ -85,9 +85,9 @@
                     </p>
                 </div>
                 <div class="p-5 rounded-2xl bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700/80 space-y-2">
-                    <div class="text-emerald-600 dark:text-emerald-400 font-black text-base">۳. مالیات بر ارزش افزوده (۹٪)</div>
+                    <div class="text-emerald-600 dark:text-emerald-400 font-black text-base">۳. مالیات بر ارزش افزوده (۱۰٪)</div>
                     <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                        طبق قانون دائمی مالیات بر ارزش افزوده مصوب مجلس شورای اسلامی، اصل طلای خام از مالیات معاف است و مالیات ۹ درصدی تنها به «اجرت ساخت + سود طلافروش» تعلق می‌گیرد.
+                        طبق قانون مالیات بر ارزش افزوده (نرخ ۱۰ درصد در سال ۱۴۰۴ و ۱۴۰۵)، اصل طلای خام از مالیات معاف است و مالیات ۱۰ درصدی تنها به «اجرت ساخت + سود طلافروش + حق‌العمل» تعلق می‌گیرد.
                     </p>
                 </div>
             </div>
@@ -138,8 +138,8 @@
                         <tr class="hover:bg-stone-50 dark:hover:bg-stone-800/40">
                             <td class="p-3.5 sm:p-4">۴</td>
                             <td class="p-3.5 sm:p-4 font-bold text-emerald-600 dark:text-emerald-400">مالیات ارزش افزوده</td>
-                            <td class="p-3.5 sm:p-4">(اجرت ساخت + سود طلافروش) × ۹٪</td>
-                            <td class="p-3.5 sm:p-4 font-black">۹ درصد (معافیت اصل طلا)</td>
+                            <td class="p-3.5 sm:p-4">(اجرت ساخت + سود طلافروش) × ۱۰٪</td>
+                            <td class="p-3.5 sm:p-4 font-black">۱۰ درصد (معافیت اصل طلا)</td>
                             <td class="p-3.5 sm:p-4 text-stone-500">قانون مالیات مودیان</td>
                         </tr>
                     </tbody>
@@ -157,7 +157,7 @@
             </p>
 
             <div class="p-5 rounded-2xl bg-stone-100 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 font-mono text-xs sm:text-sm text-stone-900 dark:text-stone-100 leading-loose text-left" dir="ltr">
-                قیمت کل = [وزن × نرخ ۱۸ عیار] + اجرت ساخت + سود ۷٪ + مالیات ۹٪ اجرت و سود
+                قیمت کل = [وزن × نرخ ۱۸ عیار] + اجرت ساخت + سود ۷٪ + مالیات ۱۰٪ اجرت و سود
             </div>
 
             <div class="p-6 rounded-3xl bg-emerald-500/10 border border-emerald-500/30 space-y-3 text-sm text-stone-800 dark:text-stone-200">
@@ -172,9 +172,9 @@
                     <p>۱. قیمت طلای خام: ۵ × ۵,۰۰۰,۰۰۰ = <strong>۲۵,۰۰۰,۰۰۰ تومان</strong></p>
                     <p>۲. مبلغ کل اجرت: ۵ × ۵۰۰,۰۰۰ = <strong>۲,۵۰۰,۰۰۰ تومان</strong></p>
                     <p>۳. سود قانونی طلافروش (۷٪): (۲۵,۰۰۰,۰۰۰ + ۲,۵۰۰,۰۰۰) × ۷٪ = <strong>۱,۹۲۵,۰۰۰ تومان</strong></p>
-                    <p>۴. مالیات ارزش افزوده (۹٪): (۲,۵۰۰,۰۰۰ + ۱,۹۲۵,۰۰۰) × ۹٪ = <strong>۳۹۸,۲۵۰ تومان</strong></p>
+                    <p>۴. مالیات ارزش افزوده (۱۰٪): (۲,۵۰۰,۰۰۰ + ۱,۹۲۵,۰۰۰) × ۱۰٪ = <strong>۴۴۲,۵۰۰ تومان</strong></p>
                     <div class="pt-2 text-base font-black text-emerald-800 dark:text-emerald-300">
-                        مبلغ نهایی پرداختی مشتری: ۲۹,۸۲۳,۲۵۰ تومان
+                        مبلغ نهایی پرداختی مشتری: ۲۹,۸۶۷,۵۰۰ تومان
                     </div>
                 </div>
             </div>
@@ -218,7 +218,7 @@
                 [
                     'title' => 'ماشین‌حساب قیمت طلا با اجرت و مالیات',
                     'url' => route('public.tools.gold-price'),
-                    'desc' => 'محاسبه آنی فاکتور خرید طلا با درصد سود قانونی ۷٪ و مالیات ۹ درصدی.'
+                    'desc' => 'محاسبه آنی فاکتور خرید طلا با درصد سود قانونی ۷٪ و مالیات ۱۰ درصدی.'
                 ],
                 [
                     'title' => 'قانون جدید مالیات طلا در سامانه مودیان',

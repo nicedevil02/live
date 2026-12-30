@@ -16,7 +16,7 @@
         'url' => 'https://talalive.ir/compare/tabangohar',
         'datePublished' => '2026-04-10T09:00:00+03:30',
         'dateModified' => '2026-09-16T11:00:00+03:30',
-        'image' => 'https://talalive.ir/images/og-guide.jpg',
+        'image' => 'https://talalive.ir/images/og-cover.png',
     ])
 @endsection
 

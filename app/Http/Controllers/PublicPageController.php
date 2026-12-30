@@ -270,28 +270,28 @@ class PublicPageController extends Controller
     {
         $guides = [
             'gold-price-formula-18k' => [
-                'title' => 'فرمول دقیق محاسبه قیمت طلا ۱۸ عیار با اجرت، طلای دست دوم و سود در طلا فروشی',
-                'description' => 'آموزش گام‌به‌گام نحوه محاسبه فاکتور طلا، طلای دست دوم، طلای کم‌اجرت، سود ۷ درصد مغازه طلا فروشی و قانون جدید مالیات در سال ۱۴۰۵.',
+                'title' => 'فرمول محاسبه قیمت طلا ۱۸ عیار با اجرت و سود',
+                'description' => 'آموزش گام‌به‌گام محاسبه فاکتور طلا، طلای دست دوم، سود ۷ درصد طلافروشی و مالیات ۱۰ درصد بر اجرت و سود در سال ۱۴۰۵.',
                 'date' => '۱۴۰۴/۰۶/۲۰',
                 'image' => 'images/guides/gold-price-formula-18k.webp',
                 'view' => 'pages.guides.gold-price-formula',
             ],
             'gold-tax-regulations' => [
-                'title' => 'قانون جدید مالیات طلا و اجرت در سامانه مودیان صنف طلا و مغازه طلا فروشی',
-                'description' => 'بررسی کامل تکالیف مالیاتی طلافروشان و مغازه‌های طلا فروشی، نحوه محاسبه مالیات ۹ درصدی روی اجرت و سود، و ثبت در پایانه فروشگاهی.',
+                'title' => 'قانون مالیات طلا و اجرت در سامانه مودیان',
+                'description' => 'بررسی تکالیف مالیاتی طلافروشان، نحوه محاسبه مالیات ۱۰ درصدی ارزش افزوده روی اجرت و سود، و ثبت در پایانه فروشگاهی.',
                 'date' => '۱۴۰۴/۰۶/۱۸',
                 'image' => 'images/guides/gold-tax-regulations.webp',
                 'view' => 'pages.guides.gold-tax-regulations',
             ],
             'best-tv-for-jewelry-shop' => [
-                'title' => 'راهنمای انتخاب بهترین تلویزیون برای تابلو طلا فروشی و مغازه طلافروشی',
-                'description' => 'مقایسه تلویزیون‌های مناسب تابلو طلا فروشی و تابلوی طلافروشی (سامسونگ، ال‌جی، سونی و اسنوا) از نظر زاویه دید، طول عمر پنل و روشنایی در ویترین.',
+                'title' => 'بهترین تلویزیون برای مغازه طلافروشی: راهنمای ۱۴۰۵',
+                'description' => 'مقایسه تلویزیون‌های مناسب تابلو طلا فروشی (سامسونگ، ال‌جی، سونی و اسنوا) از نظر زاویه دید، طول عمر پنل و روشنایی در ویترین.',
                 'date' => '۱۴۰۴/۰۶/۱۵',
                 'image' => 'images/guides/best-tv-gold-shop.webp',
                 'view' => 'pages.guides.best-tv-for-jewelry-shop',
             ],
             'how-to-calculate-coin-bubble' => [
-                'title' => 'فرمول محاسبه حباب سکه امامی، بهار آزادی، نیم سکه و ربع سکه با انس جهانی',
+                'title' => 'فرمول محاسبه حباب انواع سکه با انس جهانی',
                 'description' => 'نحوه محاسبه ارزش ذاتی و حباب سکه امامی، تمام بهار آزادی، نیم سکه و ربع سکه بر اساس وزن، عیار ۹۰۰ و نرخ لحظه ای طلا و تتر دیجیتال.',
                 'date' => '۱۴۰۴/۰۶/۱۲',
                 'image' => 'images/guides/coin-bubble-calculation.webp',
@@ -362,9 +362,13 @@ class PublicPageController extends Controller
     public function citiesIndex()
     {
         $allCities = config('cities', []);
-        $featuredCities = array_filter($allCities, function (array $info): bool {
+        $indexedSlugs = config('seo.indexed_cities', []);
+        $featuredCities = array_filter($allCities, function (array $info, string $slug) use ($indexedSlugs): bool {
+            if (!empty($indexedSlugs)) {
+                return in_array($slug, $indexedSlugs, true) && !empty($info['union_text']) && !empty($info['bazaar_text']);
+            }
             return !empty($info['union_text']) && !empty($info['bazaar_text']);
-        });
+        }, ARRAY_FILTER_USE_BOTH);
 
         uasort($featuredCities, function (array $a, array $b): int {
             return (int) !empty($b['is_capital']) <=> (int) !empty($a['is_capital']);

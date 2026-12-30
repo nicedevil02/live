@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', $guide['title'] . ' | پایگاه دانش طلالایو')
+@section('title', $guide['title'] . ' | طلالایو')
 @section('meta_description', $guide['description'])
 @section('canonical', 'https://talalive.ir/guides/' . $slug)
 @section('og_image', asset($guide['image']))

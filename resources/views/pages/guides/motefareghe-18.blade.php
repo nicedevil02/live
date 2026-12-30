@@ -12,7 +12,7 @@
     'description' => 'راهنمای جامع تعویض و خرید متفرقه ۱۸ عیار در بازار طلا، مقایسه حاشیه سود و نمونه فاکتور محاسبه برای طلافروشان.',
     'image' => 'https://talalive.ir/images/guides/motefareghe-18.webp',
     'datePublished' => '2026-03-22',
-    'dateModified' => date('Y-m-d'),
+    'dateModified' => '2026-03-22',
     'author' => 'تیم تحریریه و محاسبات صنفی طلالایو',
     'url' => 'https://talalive.ir/guides/motefareghe-18'
 ])

@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'دانشنامه و مقالات تخصصی صنف طلا، تابلو طلا فروشی و تابلوی طلافروشی | طلالایو')
+@section('title', 'دانشنامه و راهنماهای طلافروشی و تابلو طلا | طلالایو')
 @section('meta_description', 'مجموعه مقالات و راهنماهای تخصصی درباره تابلو طلا فروشی، تابلوی هوشمند طلافروشی، راهنمای اتصال تلویزیون مغازه، فرمول‌های محاسبه طلای آب شده، مظنه و مالیات طلا.')
 @section('canonical', 'https://talalive.ir/guides')
 
@@ -323,6 +323,18 @@
             </a>
         </article>
 
+    </div>
+
+    {{-- لینک‌های کمکی به ابزارهای رایگان و شهرهای فعال --}}
+    <div class="rounded-3xl p-6 sm:p-8 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-4">
+        <h2 class="text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100">ابزارهای کاربردی و صفحات منطقه‌ای طلالایو</h2>
+        <div class="flex flex-wrap gap-2.5 text-xs font-bold">
+            <a href="{{ route('public.tools.story-maker') }}" class="px-4 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 transition-colors">عکس‌ساز استوری نرخ طلا</a>
+            <a href="{{ route('public.tools.coin-bubble') }}" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 hover:text-amber-700 dark:hover:text-amber-400 transition-colors">محاسبه‌گر حباب سکه</a>
+            <a href="{{ route('public.tools.gold-price') }}" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 hover:text-amber-700 dark:hover:text-amber-400 transition-colors">محاسبه قیمت طلا با اجرت</a>
+            <a href="{{ route('public.cities.index') }}" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 hover:text-amber-700 dark:hover:text-amber-400 transition-colors">تابلو طلا در شهرهای ایران</a>
+            <a href="{{ route('public.online-gold-price-board') }}" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 hover:text-amber-700 dark:hover:text-amber-400 transition-colors">تابلو آنلاین قیمت طلا</a>
+        </div>
     </div>
 
     {{-- بنر مشاوره و راه‌اندازی --}}

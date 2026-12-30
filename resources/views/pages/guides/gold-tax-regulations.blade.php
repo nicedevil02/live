@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', $guide['title'] . ' | پایگاه دانش طلالایو')
+@section('title', $guide['title'] . ' | طلالایو')
 @section('meta_description', $guide['description'])
 @section('canonical', 'https://talalive.ir/guides/' . $slug)
 @section('og_image', asset($guide['image']))
@@ -19,7 +19,7 @@
         "{{ url($guide['image']) }}"
       ],
       "datePublished": "2025-09-10",
-      "dateModified": "2026-09-12",
+      "dateModified": "2026-12-30",
       "author": {
         "@@type": "Organization",
         "name": "تیم تحریریه طلالایو"

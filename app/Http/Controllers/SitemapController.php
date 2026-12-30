@@ -78,8 +78,9 @@ class SitemapController extends Controller
     {
         $cityDate = $this->getViewLastMod('pages.cities.hub');
 
-        // فقط شهرهایی که محتوای یکتای اتحادیه و بازار دارند در نقشه سایت درج می‌شوند (هم‌تراز با meta_robots صفحه)
+        // فقط شهرهای قطب منتخب که محتوای اختصاصی دارند در نقشه سایت درج می‌شوند (هم‌تراز با meta_robots)
         $cities = config('cities', []);
+        $indexedSlugs = config('seo.indexed_cities', []);
 
         $urls = [];
         $urls[] = [
@@ -88,6 +89,9 @@ class SitemapController extends Controller
         ];
         foreach ($cities as $citySlug => $info) {
             if (empty($info['union_text']) || empty($info['bazaar_text'])) {
+                continue;
+            }
+            if (!empty($indexedSlugs) && !in_array($citySlug, $indexedSlugs, true)) {
                 continue;
             }
             $urls[] = [
@@ -250,19 +254,56 @@ class SitemapController extends Controller
     }
 
     /**
-     * دریافت تاریخ واقعی آخرین تغییر فایل یک ویو به صورت Y-m-d
+     * تاریخ واقعی آخرین تغییر محتوای هر صفحه (به‌جای filemtime که با هر دیپلوی بازنویسی می‌شود)
      */
     protected function getViewLastMod(string $view): string
     {
-        $path = resource_path('views/' . str_replace('.', '/', $view) . '.blade.php');
-        if (file_exists($path)) {
-            return date('Y-m-d', filemtime($path));
-        }
-        $routesPath = base_path('routes/web.php');
-        if (file_exists($routesPath)) {
-            return date('Y-m-d', filemtime($routesPath));
-        }
-        return date('Y-m-d');
+        $map = [
+            'pages.home'                        => '2026-12-30',
+            'pages.smart-gold-board'            => '2026-12-27',
+            'pages.led-vs-smart-board'          => '2026-09-16',
+            'pages.pricing'                     => '2026-12-30',
+            'pages.tv-setup-guide'              => '2026-12-30',
+            'pages.digital-rate-board'          => '2026-09-16',
+            'pages.gold-board-without-device'   => '2026-09-16',
+            'pages.online-gold-price-board'     => '2026-09-16',
+            'pages.gold-rate-display-system'    => '2026-09-16',
+            'pages.silver-bullion-board'        => '2026-09-16',
+            'pages.compare.tabangohar'          => '2026-09-16',
+            'pages.compare.tgju-tv'             => '2026-09-16',
+            'pages.compare.tablotala'           => '2026-09-16',
+            'pages.about'                       => '2026-12-30',
+            'pages.contact'                     => '2026-12-30',
+            'pages.terms'                       => '2026-12-27',
+            'pages.privacy'                     => '2026-12-27',
+            'pages.app'                         => '2026-12-30',
+            'pages.gold-calculator'             => '2026-12-30',
+            'pages.tools.gold-price-calculator' => '2026-12-30',
+            'pages.tools.coin-bubble'           => '2026-09-16',
+            'pages.tools.mesghal'               => '2026-12-30',
+            'pages.tools.melted-gold'           => '2026-12-30',
+            'pages.tools.karat-converter'       => '2026-12-30',
+            'pages.tools.wage-calculator'       => '2026-12-30',
+            'pages.tools.second-hand-gold'      => '2026-09-16',
+            'pages.tools.story-maker'           => '2026-09-16',
+            'pages.guides-index'                => '2026-12-30',
+            'pages.guides.gold-price-formula'   => '2026-12-30',
+            'pages.guides.gold-tax-regulations' => '2026-12-30',
+            'pages.guides.best-tv-for-jewelry-shop' => '2026-09-16',
+            'pages.guides.coin-bubble-calculation'  => '2026-09-12',
+            'pages.guides.mazaneh-fardaei'          => '2026-03-20',
+            'pages.guides.motefareghe-18'           => '2026-03-22',
+            'pages.guides.goldsmith-legal-profit'   => '2026-12-30',
+            'pages.guides.led-board-price-1405'     => '2026-09-16',
+            'pages.guides.gold-hallmark-inquiry'    => '2026-04-11',
+            'pages.android-tv-gold-board'           => '2026-12-30',
+            'pages.guides.samsung-tizen-gold-board' => '2026-12-30',
+            'pages.guides.lg-webos-gold-board'      => '2026-09-16',
+            'pages.cities.index'                    => '2026-12-30',
+            'pages.cities.hub'                      => '2026-12-30',
+        ];
+
+        return $map[$view] ?? '2026-09-16';
     }
 
     /**

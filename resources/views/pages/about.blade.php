@@ -5,6 +5,20 @@
 
 @section('canonical', 'https://talalive.ir/about')
 
+@section('schema')
+<script type="application/ld+json">
+{
+  "@@context": "https://schema.org",
+  "@@type": "AboutPage",
+  "name": "درباره طلالایو",
+  "url": "https://talalive.ir/about",
+  "mainEntity": {
+    "@@id": "https://talalive.ir/#organization"
+  }
+}
+</script>
+@endsection
+
 @section('content')
 <div class="py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-12">
 

@@ -12,7 +12,7 @@
     'description' => 'بررسی جامع مفهوم مظنه فردایی، مظنه نقدی و مظنه جهانی در بازار طلا همراه با فرمول تبدیل مثقال به گرم ۱۸ عیار.',
     'image' => 'https://talalive.ir/images/guides/mazaneh-fardaei.webp',
     'datePublished' => '2026-03-20',
-    'dateModified' => date('Y-m-d'),
+    'dateModified' => '2026-03-20',
     'author' => 'تیم تحریریه و تحلیل بازار طلالایو',
     'url' => 'https://talalive.ir/guides/mazaneh-fardaei'
 ])
