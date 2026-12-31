@@ -157,6 +157,37 @@
         </div>
     </div>
 
+    {{-- راهنمای محاسبه و چک‌لیست کنترل فاکتور طلا --}}
+    <section class="relative z-10 tl-neu-card rounded-3xl p-6 sm:p-10 space-y-6 text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+        <div class="space-y-2">
+            <h2 class="text-xl sm:text-2xl font-black text-stone-900 dark:text-stone-50">راهنمای گام‌به‌گام فرمول فاکتور رسمی طلا (مالیات ۱۰٪)</h2>
+            <p>
+                در این ماشین‌حساب می‌توانید پیش از نهایی‌کردن خرید یا صدور فاکتور در طلافروشی، سهم واقعی هر جزء را جداگانه ببینید. بر اساس مقررات مالیاتی سال ۱۴۰۴ و ۱۴۰۵، اصل ارزش طلای خام از مالیات معاف است و نرخ ۱۰ درصد تنها روی جمع «اجرت ساخت + سود فروشنده» اعمال می‌شود.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="p-4 rounded-2xl tl-neu-inset space-y-1.5">
+                <h3 class="font-bold text-stone-900 dark:text-stone-100">۱. ترتیب صحیح محاسبه</h3>
+                <p>ابتدا وزن (به گرم) در نرخ هر گرم ۱۸ عیار ضرب می‌شود، سپس اجرت ساخت افزوده می‌گردد. سود فروشنده (سقف مصوب معمولاً ۷٪) روی جمع طلای خام و اجرت محاسبه می‌شود و در نهایت مالیات ۱۰٪ فقط به اجرت و سود تعلق می‌گیرد.</p>
+            </div>
+            <div class="p-4 rounded-2xl tl-neu-inset space-y-1.5">
+                <h3 class="font-bold text-stone-900 dark:text-stone-100">۲. طلای دست دوم و نگین‌دار</h3>
+                <p>برای طلای کم‌اجرت یا دست دوم، درصد اجرت را روی صفر یا مقدار توافقی قرار دهید. همچنین در مصنوعات نگین‌دار یا دارای سنگ، وزن سنگ و نگین باید پیش از محاسبه طلای خام از وزن کل کسر شود.</p>
+            </div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-stone-200 dark:border-stone-800">
+            <h3 class="text-base font-bold text-stone-900 dark:text-stone-100">چک‌لیست کنترل فاکتور خرید طلا</h3>
+            <ul class="list-disc list-inside space-y-1.5 text-xs sm:text-sm">
+                <li>تطابق وزن درج‌شده در فاکتور با وزن ترازوی دیجیتال بدون وزن نگین غیرطلا.</li>
+                <li>درج عیار واقعی (۷۵۰ برای طلای ۱۸ عیار) و نام یا کد استاندارد کارگاه سازنده.</li>
+                <li>تفکیک واضح مبلغ اجرت، درصد سود و مالیات ۱۰ درصدی (عدم محاسبه مالیات روی کل فاکتور).</li>
+                <li>بررسی تفاوت قیمت طلای خام با <a href="{{ route('public.guides.show', 'gold-price-formula-18k') }}" class="text-amber-700 dark:text-amber-400 font-bold underline">راهنمای فرمول طلای ۱۸ عیار</a> و <a href="{{ route('public.guides.show', 'gold-tax-regulations') }}" class="text-amber-700 dark:text-amber-400 font-bold underline">قوانین مالیات طلا در سامانه مودیان</a>.</li>
+            </ul>
+        </div>
+    </section>
+
     {{-- بنر تبدیل به مشتری B2B --}}
     <div class="relative z-10 rounded-3xl tl-neu-card-gold p-8 text-center space-y-4">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl tl-neu-icon-orb text-amber-700 dark:text-amber-400 mx-auto">

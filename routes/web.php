@@ -304,6 +304,7 @@ Route::get('/cities', [PublicPageController::class, 'citiesIndex'])->name('publi
 Route::get('/cities/{city}', [PublicPageController::class, 'cityHub'])->name('public.cities.hub');
 
 // مسیرهای عمومی نمایش رایگان نرخ‌ها مسدود و به ثبت‌نام/تعرفه‌ها هدایت می‌شوند
+Route::redirect('/sitemaps/tools.xml', '/sitemap-tools.xml', 301);
 Route::redirect('/demo', '/admin/register', 301);
 Route::redirect('/widget', '/pricing', 301);
 Route::get('/widget/embed', [PublicPageController::class, 'widgetEmbed'])->middleware('noindex');

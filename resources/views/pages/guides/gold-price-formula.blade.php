@@ -19,7 +19,7 @@
         "{{ url($guide['image']) }}"
       ],
       "datePublished": "2025-09-10",
-      "dateModified": "2026-12-30",
+      "dateModified": "2026-12-31",
       "author": {
         "@@type": "Organization",
         "name": "تیم تحریریه طلالایو"
@@ -88,18 +88,65 @@
     </figure>
 
     <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-10 shadow-sm space-y-6 text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed">
-        <h2 class="text-xl font-bold text-stone-900 dark:text-white">فرمول استاندارد محاسبه قیمت طلا در مغازه طلا فروشی</h2>
+        <h2 class="text-xl font-bold text-stone-900 dark:text-white">فرمول استاندارد محاسبه قیمت طلا در مغازه طلافروشی</h2>
         <p>
-            یکی از مهم‌ترین چالش‌های خریداران و فروشندگان در مغازه طلا فروشی، نحوه دقیق محاسبه فاکتور نهایی طلا بر اساس آخرین مقررات مالیاتی است. طبق قانون مالیات بر ارزش افزوده در سال ۱۴۰۴ و ۱۴۰۵، اصل طلا از پرداخت هرگونه مالیات معاف است و مالیات ارزش افزوده (۱۰ درصد) منحصراً به <strong>مجموع اجرت ساخت، سود فروشنده و حق‌العمل</strong> تعلق می‌گیرد.
+            یکی از مهم‌ترین چالش‌های خریداران و فروشندگان در مغازه طلافروشی، نحوه دقیق محاسبه فاکتور نهایی طلا بر اساس مقررات مالیاتی و مصوبات صنفی است. طبق قانون مالیات بر ارزش افزوده در سال ۱۴۰۴ و ۱۴۰۵، اصل طلا از پرداخت هرگونه مالیات معاف است و مالیات ارزش افزوده (۱۰ درصد) منحصراً به <strong>مجموع اجرت ساخت، سود فروشنده و حق‌العمل</strong> تعلق می‌گیرد.
         </p>
-        <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs sm:text-sm font-mono dir-ltr text-center font-bold text-amber-700 dark:text-amber-300">
-            قیمت نهایی = وزن × [ نرخ خام ۱۸ عیار + اجرت ] + سود ۷٪ + ۱۰٪ مالیات (روی اجرت و سود)
+        <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs sm:text-sm font-mono dir-ltr text-center font-bold text-amber-800 dark:text-amber-300">
+            قیمت نهایی = [وزن × نرخ خام ۱۸ عیار] + اجرت ساخت + سود ۷٪ + ۱۰٪ مالیات (روی اجرت و سود)
         </div>
+
+        <h2 class="text-xl font-bold text-stone-900 dark:text-white pt-2">مقایسه فرمول طلای نو، دست دوم و آب‌شده</h2>
+        <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-stone-800">
+            <table class="w-full text-right text-xs sm:text-sm">
+                <thead class="bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-white font-bold">
+                    <tr>
+                        <th class="p-3.5">نوع طلا</th>
+                        <th class="p-3.5">اجرت ساخت</th>
+                        <th class="p-3.5">سود فروشنده</th>
+                        <th class="p-3.5">مالیات بر ارزش افزوده (۱۰٪)</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-200 dark:divide-stone-800">
+                    <tr>
+                        <td class="p-3.5 font-bold">طلای نو ویترین</td>
+                        <td class="p-3.5">درصدی یا مبلغی توافقی</td>
+                        <td class="p-3.5">حداکثر ۷٪ روی طلا + اجرت</td>
+                        <td class="p-3.5">روی اجرت + سود</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3.5 font-bold">طلای دست دوم (مستعمل)</td>
+                        <td class="p-3.5">صفر</td>
+                        <td class="p-3.5">مطابق توافق و سقف صنفی</td>
+                        <td class="p-3.5">فقط روی سود (نه اصل طلا)</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3.5 font-bold">طلای آب‌شده</td>
+                        <td class="p-3.5">صفر</td>
+                        <td class="p-3.5">کارمزد اندک معاملاتی</td>
+                        <td class="p-3.5">معاف</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="text-xl font-bold text-stone-900 dark:text-white pt-2">مثال عددی یک فاکتور ۵ گرمی (آموزشی)</h2>
+        <div class="p-5 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 space-y-1.5 text-xs sm:text-sm">
+            <p class="text-stone-500 dark:text-stone-400">با فرض وزن ۵ گرم، نرخ هر گرم طلای ۱۸ عیار ۵,۰۰۰,۰۰۰ تومان، اجرت ۱۰٪ و سود ۷٪:</p>
+            <p>۱. طلای خام: ۵ × ۵,۰۰۰,۰۰۰ = <strong>۲۵,۰۰۰,۰۰۰ تومان</strong></p>
+            <p>۲. اجرت ساخت (۱۰٪): <strong>۲,۵۰۰,۰۰۰ تومان</strong></p>
+            <p>۳. سود فروشنده (۷٪ روی خام + اجرت): (۲۵,۰۰۰,۰۰۰ + ۲,۵۰۰,۰۰۰) × ۷٪ = <strong>۱,۹۲۵,۰۰۰ تومان</strong></p>
+            <p>۴. مالیات ۱۰٪ (فقط روی اجرت + سود): (۲,۵۰۰,۰۰۰ + ۱,۹۲۵,۰۰۰) × ۱۰٪ = <strong>۴۴۲,۵۰۰ تومان</strong></p>
+            <p class="pt-1 font-bold text-emerald-700 dark:text-emerald-400">مبلغ نهایی فاکتور: ۲۹,۸۶۷,۵۰۰ تومان</p>
+        </div>
+
+        <h2 class="text-xl font-bold text-stone-900 dark:text-white pt-2">نحوه محاسبه خرید طلای متفرقه از مشتری</h2>
         <p>
-            همچنین در صورت خرید و فروش <strong>طلای دست دوم</strong> یا <strong>طلای کم‌اجرت</strong>، اجرت ساخت به ترتیب صفر یا حداقل (بین ۳ تا ۷ درصد) لحاظ شده و تنها سود مصوب فروشنده محاسبه می‌گردد.
+            در زمان فروش طلای استفاده‌شده به مغازه، اجرت ساخت، سود و مالیات پرداخت‌شده هنگام خرید اولیه کسر شده و تنها وزن خالص طلا (بدون نگین و اجزای غیرطلا) بر اساس نرخ خرید یا عیار ۷۴۰ و ۷۵۰ توافقی بین طرفین محاسبه می‌شود. همچنین در مصنوعات نگین‌دار یا دارای سنگ و مروارید، وزن دقیق متعلقات غیرطلا باید در فاکتور جداگانه قید و پیش از ضرب در مظنه از وزن کل کسر گردد. برای آشنایی دقیق‌تر، راهنمای <a href="{{ route('public.guides.show', 'motefareghe-18') }}" class="text-amber-700 dark:text-amber-400 font-bold underline">تعویض و خرید متفرقه ۱۸ عیار</a> را مطالعه کنید.
         </p>
-        <p>
-            برای سادگی محاسبات، می‌توانید از <a href="{{ route('public.tools.gold-price') }}" class="text-amber-700 dark:text-amber-400 font-bold underline">ماشین حساب طلا و محاسبه‌گر قیمت طلای طلالایو</a> استفاده فرمایید. همچنین اگر مایلید این قیمت‌ها با فرمول و سود قانونی شما مستقیماً روی <strong>تابلو طلا فروشی</strong> و تلویزیون گالری پخش شوند، سامانه ابری طلالایو این فرایند را تمام‌خودکار انجام می‌دهد.
+
+        <p class="pt-2 border-t border-stone-200 dark:border-stone-800 text-sm">
+            برای محاسبه آنی فاکتور، از <a href="{{ route('public.tools.gold-price') }}" class="text-amber-700 dark:text-amber-400 font-bold underline">ماشین حساب محاسبه قیمت طلا با اجرت و مالیات ۱۰٪</a> و برای طلای کارکرده از <a href="{{ route('public.tools.second-hand-gold') }}" class="text-amber-700 dark:text-amber-400 font-bold underline">محاسبه‌گر طلای دست دوم</a> استفاده کنید. همچنین اگر مایلید قیمت‌ها با فرمول خرید و فروش اختصاصی گالری روی تلویزیون مغازه نمایش داده شوند، صفحه <a href="{{ route('public.smart-gold-board') }}" class="text-amber-700 dark:text-amber-400 font-bold underline">تابلوی هوشمند طلافروشی</a> را بررسی فرمایید.
         </p>
     </div>
 

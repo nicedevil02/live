@@ -62,7 +62,7 @@
 
     <title>{{ $resolvedInitialTab === 'register' ? 'ثبت‌نام طلافروشی جدید (۱۴ روز تست رایگان) | طلالایو' : 'ورود به پنل تابلوی زنده | طلالایو' }}</title>
     <meta name="description" content="ورود و ثبت‌نام فوری تابلوی اختصاصی هوشمند نرخ طلا و سکه برای گالری طلافروشی در سامانه طلالایو همراه با ۱۴ روز تست رایگان.">
-    <meta name="robots" content="noindex, follow">
+    <meta name="robots" content="noindex, nofollow">
 
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}?v=2">
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">

@@ -478,6 +478,16 @@
         </div>
     </section>
 
+    {{-- راهنمای تفکیک هدف صفحه: امکانات فنی و ماشین‌حساب‌های رایگان --}}
+    <section class="max-w-5xl mx-auto tl-wc-card-subtle p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm tl-wc-secondary">
+        <span>این صفحه ویژه <strong>مقایسه قیمت پلن‌ها، مهلت تست ۱۴ روزه و فعال‌سازی اشتراک</strong> (تا سقف ۲ نمایشگر) است.</span>
+        <div class="flex flex-wrap items-center gap-3 font-bold shrink-0">
+            <a href="{{ route('public.online-gold-price-board') }}" class="tl-wc-gold hover:underline">امکانات و ردیف‌های تابلو آنلاین</a>
+            <span aria-hidden="true">|</span>
+            <a href="{{ route('public.gold-calculator') }}" class="tl-wc-gold hover:underline">ابزارهای رایگان محاسبه طلا</a>
+        </div>
+    </section>
+
     {{-- بخش مقایسه با سایر راه‌حل‌ها --}}
     <section class="pt-10 tl-wc-border-t space-y-8 max-w-6xl mx-auto">
         <div class="text-center space-y-2 tl-reveal">

@@ -52,6 +52,33 @@
                 <div class="text-xs text-stone-600 dark:text-stone-400 mt-1 font-bold">نیاز به سخت‌افزار جانبی</div>
             </div>
         </div>
+
+        <div class="pt-6 border-t border-stone-100 dark:border-stone-800 space-y-4">
+            <h2 class="text-lg sm:text-xl font-black text-stone-900 dark:text-white">مأموریت و رویکرد فنی طلالایو</h2>
+            <p>
+                در طلافروشی‌های امروزی، شفافیت نرخ و نظم بصری ویترین نقش مستقیم در اعتماد خریدار دارد. تمرکز ما در طلالایو حذف هزینه‌های سنگین تعمیر، خرید ماژول، پاور و مینی‌کیس و جایگزینی آن‌ها با یک پنل مدیریتی تحت وب است که مستقیماً از مرورگر تلویزیون هوشمند یا اندروید باکس اجرا می‌شود.
+            </p>
+            <p>
+                هر اشتراک با سقف اتصال حداکثر <strong>۲ نمایشگر فعال</strong> ارائه می‌شود و شامل نمایش نرخ‌های طلا، سکه و ارز، اسلایدر محصولات ویترین، کش هوشمند محلی برای حفظ آخرین نرخ هنگام قطعی اینترنت و لینک یک‌بارمصرف اتصال سریع روی تلویزیون است.
+            </p>
+        </div>
+
+        <div class="pt-6 border-t border-stone-100 dark:border-stone-800 space-y-4">
+            <h2 class="text-lg sm:text-xl font-black text-stone-900 dark:text-white">حدود فعالیت و شفافیت حقوقی</h2>
+            <ul class="list-disc list-inside space-y-2 text-sm">
+                <li><strong>ماهیت اطلاع‌رسانی:</strong> طلالایو صرفاً سامانه دریافت، پردازش و نمایش دیجیتال نرخ است و هیچ‌گونه خریدوفروش طلا، سکه، ارز یا دارایی مالی انجام نمی‌دهد.</li>
+                <li><strong>منبع نرخ‌ها و مسئولیت معامله:</strong> نرخ‌های نمایش‌داده‌شده از مراجع تأمین‌کننده داده دریافت می‌شوند و جنبه اطلاع‌رسانی دارند؛ تطبیق نهایی نرخ معامله بر عهده طلافروش و خریدار است.</li>
+                <li><strong>پرداخت امن بانکی:</strong> کلیه پرداخت‌های اشتراک از طریق درگاه رسمی زیبال و صفحه شاپرک (<span dir="ltr" class="font-mono">shaparak.ir</span>) انجام می‌شود و اطلاعات کارت بانکی در طلالایو ذخیره نمی‌گردد.</li>
+                <li><strong>پشتیبانی و هویت پاسخ‌گو:</strong> دفتر مجموعه در همدان، کبودرآهنگ، خیابان مطهری، پاساژ علاءالدین مستقر است و پشتیبانی مستقیم تلفنی و پیام‌رسانی از طریق شماره‌های رسمی ارائه می‌شود.</li>
+            </ul>
+        </div>
+
+        <div class="pt-6 border-t border-stone-100 dark:border-stone-800 space-y-3">
+            <h2 class="text-lg sm:text-xl font-black text-stone-900 dark:text-white">مسیرهای مفید برای آشنایی بیشتر</h2>
+            <p class="text-sm">
+                برای بررسی امکانات کامل نمایشگر، صفحه <a href="{{ route('public.smart-gold-board') }}" class="text-amber-700 dark:text-amber-400 font-bold underline">تابلوی هوشمند طلافروشی</a> را ببینید. جهت مشاهده دوره‌های اشتراک به <a href="{{ route('public.pricing') }}" class="text-amber-700 dark:text-amber-400 font-bold underline">تعرفه‌ها و خرید اشتراک</a> و برای مطالعه چارچوب قانونی به <a href="{{ route('public.terms') }}" class="text-amber-700 dark:text-amber-400 font-bold underline">قوانین استفاده</a>، <a href="{{ route('public.privacy') }}" class="text-amber-700 dark:text-amber-400 font-bold underline">حریم خصوصی</a> و <a href="{{ route('public.contact') }}" class="text-amber-700 dark:text-amber-400 font-bold underline">صفحه تماس با ما</a> مراجعه کنید.
+            </p>
+        </div>
     </div>
 
 </div>

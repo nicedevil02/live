@@ -272,7 +272,7 @@
                         </svg>
                     </button>
 
-                    <a href="{{ route('admin.login') }}"
+                    <a href="{{ route('admin.login') }}" rel="nofollow"
                        class="hidden sm:inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-xl tl-neu-btn text-stone-800 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 font-semibold text-xs whitespace-nowrap">
                         @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-3.5 h-3.5 text-amber-700 dark:text-amber-400'])
                         <span>ورود طلافروشان</span>
@@ -328,7 +328,7 @@
                     @include('partials.ui-icon', ['name' => 'tv', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400'])
                     <span>اتصال به تلویزیون هوشمند</span>
                 </a>
-                <a href="{{ route('admin.login') }}" class="w-full min-h-11 flex items-center justify-center rounded-xl tl-neu-btn text-stone-800 dark:text-stone-100 text-xs font-semibold">
+                <a href="{{ route('admin.login') }}" rel="nofollow" class="w-full min-h-11 flex items-center justify-center rounded-xl tl-neu-btn text-stone-800 dark:text-stone-100 text-xs font-semibold">
                     ورود طلافروشان به پنل
                 </a>
                 <a href="{{ route('admin.register') }}" class="w-full min-h-11 flex items-center justify-center rounded-xl tl-btn-bullion text-xs font-bold">

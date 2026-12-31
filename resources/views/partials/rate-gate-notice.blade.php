@@ -5,7 +5,7 @@
 @endphp
 
 @if($isCompact)
-    <a href="{{ route('admin.login') }}"
+    <a href="{{ route('admin.login') }}" rel="nofollow"
        class="min-h-11 inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl tl-wc-card-subtle text-xs sm:text-sm font-semibold text-stone-800 dark:text-stone-100 hover:border-amber-600/50 transition-colors">
         @include('partials.ui-icon', ['name' => 'lock', 'class' => 'w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0'])
         <span>برای نرخ لحظه‌ای وارد شوید</span>
@@ -22,7 +22,7 @@
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <a href="{{ route('admin.login') }}" class="min-h-11 inline-flex items-center justify-center px-5 py-2 tl-wc-btn-primary text-xs font-bold whitespace-nowrap">
+            <a href="{{ route('admin.login') }}" rel="nofollow" class="min-h-11 inline-flex items-center justify-center px-5 py-2 tl-wc-btn-primary text-xs font-bold whitespace-nowrap">
                 ورود به حساب
             </a>
             @if($showRegister)

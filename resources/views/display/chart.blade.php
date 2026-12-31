@@ -4,13 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="{{ $isLightTheme ? '#f7f5f0' : '#0b0c0e' }}">
-    @if($isEmbed || $isTv || $username === 'demo')
-        <meta name="robots" content="noindex, follow">
-    @else
-        <meta name="robots" content="index, follow">
+    <meta name="robots" content="noindex, nofollow">
+    @if(!($isEmbed || $isTv || $username === 'demo'))
         <title>نمودار قیمت {{ $chartData['label'] }} | {{ $galleryDisplayName }} | طلالایو</title>
         <meta name="description" content="نمودار نوسانات ۱ روزه، ۷ روزه، ۳۰ روزه و ۱ ساله {{ $chartData['label'] }} در {{ $galleryDisplayName }} {{ $cityFullDisplay }}.">
-        <link rel="canonical" href="{{ $standaloneUrl }}">
     @endif
     <link rel="stylesheet" href="{{ asset('fonts/vazirmatn.css') }}">
     <style>

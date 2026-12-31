@@ -67,7 +67,9 @@ class AuthController extends Controller
             return redirect()->route('admin.dashboard');
         }
         $initialTab = request('tab') === 'register' ? 'register' : 'login';
-        return view('admin.auth', compact('initialTab'));
+        return response()
+            ->view('admin.auth', compact('initialTab'))
+            ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     public function login(Request $request)
@@ -406,7 +408,9 @@ class AuthController extends Controller
             return redirect()->route('admin.dashboard');
         }
         $initialTab = request('tab') === 'login' ? 'login' : 'register';
-        return view('admin.auth', compact('initialTab'));
+        return response()
+            ->view('admin.auth', compact('initialTab'))
+            ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     /**

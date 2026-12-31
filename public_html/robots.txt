@@ -1,4 +1,5 @@
 User-agent: *
+Allow: /admin/login$
 Disallow: /admin/
 Disallow: /deploy/
 Disallow: /pair/

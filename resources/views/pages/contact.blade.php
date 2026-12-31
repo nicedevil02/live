@@ -71,5 +71,48 @@
         </div>
     </div>
 
+    <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-10 shadow-sm space-y-6 text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+        <div class="space-y-3">
+            <h2 class="text-lg sm:text-xl font-black text-stone-900 dark:text-white">برای پیگیری سریع‌تر در پشتیبانی چه اطلاعاتی ارسال کنید؟</h2>
+            <p>
+                برای این‌که تیم فنی طلالایو بتواند در همان پاسخ نخست مشکل یا درخواست شما را برطرف کند، هنگام ارسال پیام در تلگرام، روبیکا، بله یا ایتا لطفاً موارد زیر را قید کنید:
+            </p>
+            <ul class="list-disc list-inside space-y-2">
+                <li><strong>نام گالری و شماره موبایل ثبت‌نامی:</strong> جهت شناسایی دقیق حساب و بررسی وضعیت اشتراک.</li>
+                <li><strong>نوع و برند تلویزیون یا اندروید باکس:</strong> مثلاً سامسونگ تایزن، ال‌جی webOS یا تلویزیون اندرویدی (برای رفع سریع مشکلات نمایشگر).</li>
+                <li><strong>تصویر خطا یا کد پیگیری پرداخت زیبال:</strong> در موارد مربوط به فعال‌سازی، تمدید یا تطبیق تراکنش بانکی.</li>
+            </ul>
+        </div>
+
+        <div class="pt-6 border-t border-stone-100 dark:border-stone-800 space-y-3">
+            <h2 class="text-lg sm:text-xl font-black text-stone-900 dark:text-white">دسترسی سریع پیش از تماس</h2>
+            <p>
+                پاسخ بسیاری از پرسش‌های متداول را می‌توانید همین‌جا در کمتر از یک دقیقه پیدا کنید:
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <a href="{{ route('public.tv-setup-guide') }}" class="p-4 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 hover:border-amber-500/50 transition-colors block">
+                    <div class="font-bold text-stone-900 dark:text-white">راهنمای راه‌اندازی تلویزیون</div>
+                    <div class="text-xs text-stone-500 dark:text-stone-400 mt-1">مراحل اتصال با لینک یک‌بارمصرف در کمتر از ۳ دقیقه</div>
+                </a>
+                <a href="{{ route('public.pricing') }}" class="p-4 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 hover:border-amber-500/50 transition-colors block">
+                    <div class="font-bold text-stone-900 dark:text-white">تعرفه‌ها و مهلت تست ۱۴ روزه</div>
+                    <div class="text-xs text-stone-500 dark:text-stone-400 mt-1">مقایسه پلن‌های ۱، ۳، ۶ و ۱۲ ماهه و شرایط تمدید</div>
+                </a>
+                <a href="{{ route('public.terms') }}" class="p-4 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 hover:border-amber-500/50 transition-colors block">
+                    <div class="font-bold text-stone-900 dark:text-white">قوانین استفاده و لغو اشتراک</div>
+                    <div class="text-xs text-stone-500 dark:text-stone-400 mt-1">شرایط نمایشگرها، سقف ۲ دستگاه و استرداد وجه</div>
+                </a>
+                <a href="{{ route('public.privacy') }}" class="p-4 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 hover:border-amber-500/50 transition-colors block">
+                    <div class="font-bold text-stone-900 dark:text-white">حریم خصوصی و امنیت داده‌ها</div>
+                    <div class="text-xs text-stone-500 dark:text-stone-400 mt-1">نحوه حفاظت از حساب کاربری و ثبت درخواست ویرایش</div>
+                </a>
+            </div>
+        </div>
+
+        <p class="text-xs text-stone-500 dark:text-stone-400 pt-2 border-t border-stone-100 dark:border-stone-800">
+            توجه: طلالایو هیچ‌گاه برای احراز هویت یا پشتیبانی از شما رمز دوم کارت بانکی، اطلاعات CVV2 یا کد تأیید ورود سایر سرویس‌ها را درخواست نمی‌کند.
+        </p>
+    </div>
+
 </div>
 @endsection

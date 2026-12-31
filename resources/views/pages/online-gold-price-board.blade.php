@@ -93,6 +93,16 @@
         </div>
     </header>
 
+    {{-- راهنمای تفکیک هدف صفحه برای جلوگیری از هم‌پوشانی جست‌وجو --}}
+    <div class="bg-stone-50 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-stone-700 dark:text-stone-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <span>این صفحه صرفاً برای معرفی <strong>امکانات فنی، ردیف‌های نرخ و نحوه پخش زنده روی تلویزیون</strong> است.</span>
+        <div class="flex flex-wrap items-center gap-3 font-bold shrink-0">
+            <a href="{{ route('public.pricing') }}" class="text-amber-700 dark:text-amber-400 hover:underline">قیمت و تعرفه اشتراک</a>
+            <span class="text-stone-300 dark:text-stone-700">|</span>
+            <a href="{{ route('public.gold-calculator') }}" class="text-amber-700 dark:text-amber-400 hover:underline">ماشین‌حساب رایگان طلا</a>
+        </div>
+    </div>
+
     {{-- محتوای اصلی لندینگ --}}
     <article class="space-y-10 text-stone-700 dark:text-stone-300 leading-loose">
 

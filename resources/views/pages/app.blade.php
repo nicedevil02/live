@@ -547,7 +547,7 @@
                 <div class="p-5 rounded-2xl tl-neu-inset">
                     <h3 class="text-sm sm:text-base font-bold text-amber-700 dark:text-amber-400 mb-2">۳. چگونه نسخه وب را در گوشی ذخیره کنیم؟</h3>
                     <p class="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
-                        با مرورگر گوشی به آدرس <a href="/admin/login" class="text-amber-700 dark:text-amber-400 underline font-bold">talalive.ir/admin/login</a> بروید و گزینه «Add to Home screen» (افزودن به صفحه اصلی) را بزنید تا همانند یک اپلیکیشن روی صفحه ظاهر شود.
+                        با مرورگر گوشی به آدرس <a href="/admin/login" rel="nofollow" class="text-amber-700 dark:text-amber-400 underline font-bold">talalive.ir/admin/login</a> بروید و گزینه «Add to Home screen» (افزودن به صفحه اصلی) را بزنید تا همانند یک اپلیکیشن روی صفحه ظاهر شود.
                     </p>
                 </div>
 
@@ -753,7 +753,7 @@
 
             <!-- دکمه‌های فوتر مودال -->
             <div class="pt-3 border-t border-stone-300/60 dark:border-stone-800 flex items-center justify-between gap-2.5">
-                <a href="/admin/login" class="flex-1 min-h-11 py-2.5 px-3 rounded-xl tl-btn-bullion font-bold text-xs text-center inline-flex items-center justify-center">
+                <a href="/admin/login" rel="nofollow" class="flex-1 min-h-11 py-2.5 px-3 rounded-xl tl-btn-bullion font-bold text-xs text-center inline-flex items-center justify-center">
                     ورود به پنل وب (/admin)
                 </a>
                 <button onclick="closePwaModal()" type="button" class="min-h-11 py-2.5 px-4 rounded-xl tl-neu-btn text-stone-700 dark:text-stone-200 font-bold text-xs cursor-pointer">

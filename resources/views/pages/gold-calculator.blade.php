@@ -118,6 +118,9 @@
         <p class="text-stone-700 dark:text-stone-300 text-xs sm:text-sm leading-relaxed p-5 rounded-3xl tl-glass-deck text-justify sm:text-center">
             <strong>ماشین حساب طلا</strong> مجموعه‌ای از ابزارهای آنلاین و تخصصی محاسباتی برای طلافروشان و خریداران است که بر مبنای فرمول‌های رسمی اتحادیه، نرخ طلای خام، سود ۷ درصد قانونی، اجرت ساخت، ارزش ذاتی و حباب سکه را شفاف و دقیق محاسبه می‌کند.
         </p>
+        <p class="text-xs text-stone-600 dark:text-stone-400">
+            اگر به‌دنبال <strong>نمایشگر زنده نرخ روی تلویزیون مغازه</strong> هستید <a href="{{ route('public.online-gold-price-board') }}" class="text-amber-700 dark:text-amber-400 font-bold underline">امکانات تابلو آنلاین</a> را ببینید؛ برای هزینه اشتراک نیز صفحه <a href="{{ route('public.pricing') }}" class="text-amber-700 dark:text-amber-400 font-bold underline">تعرفه‌ها و پلن‌ها</a> در دسترس است.
+        </p>
     </div>
 
     {{-- نوار نرخ‌های بازار (فقط برای کاربران واردشده) یا اعلان ورود --}}

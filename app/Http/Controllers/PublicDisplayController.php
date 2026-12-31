@@ -122,7 +122,8 @@ class PublicDisplayController extends Controller
             && !$isApp
             && !$isPreview;
         $isWelcome = $isOwnerOnWeb && $request->boolean('welcome');
-        $isNoIndex = $isExpired || $isTv || $isApp || $request->has('welcome') || $isPreview;
+        // پیش‌فرض noindex, nofollow برای تمام نمایشگرهای اختصاصی مشتریان تا از کنیبالیزیشن با صفحات شهری و تجاری جلوگیری شود
+        $isNoIndex = true;
 
         $response = response()->view('display.live', [
             'snapshot'           => $snapshot,
@@ -149,7 +150,7 @@ class PublicDisplayController extends Controller
         ]);
 
         if ($isNoIndex) {
-            $response->header('X-Robots-Tag', 'noindex, follow');
+            $response->header('X-Robots-Tag', 'noindex, nofollow');
         }
 
         return $response;
@@ -640,9 +641,7 @@ class PublicDisplayController extends Controller
             'switchItems'        => $resolved['switchItems'],
         ])->header('X-Frame-Options', 'SAMEORIGIN');
 
-        if ($isEmbed || $isTv) {
-            $response->header('X-Robots-Tag', 'noindex, follow');
-        }
+        $response->header('X-Robots-Tag', 'noindex, nofollow');
 
         return $response;
     }
